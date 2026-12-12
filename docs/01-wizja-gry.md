@@ -25,39 +25,52 @@ Na start zwykłe, pełne zasady szachowe, bez zmian. Postacie zmieniają tylko
 **wygląd**, nie sposób ruchu. Dodatkowe zasady (np. specjalne umiejętności)
 można rozważyć później, jako osobny tryb.
 
-## Frakcje (propozycja, do decyzji)
+## Rasy ✅ (ustalone 2026-12-12)
 
-Białe i czarne to dwie armie.
+- Jest **kilka ras**. **Każdy gracz sam wybiera swoją** przed grą.
+- **Rasy mogą się powtarzać**, np. białe i czarne mogą obie grać orkami.
+- Żeby przy tej samej rasie odróżnić armie, każda strona ma **kolor drużyny**:
+  - **Białe**: kremowy z **złotym** obramowaniem,
+  - **Czarne**: ciemny z **czerwonym** obramowaniem.
+  Kolor drużyny jest na podstawkach figur, tarczach (później też na sztandarach i pelerynach).
+- Postacie stoją twarzą do przeciwnika (gracz widzi swoje figury od tyłu, a wrogie od przodu).
 
-### Białe: Krasnoludy z gór ✅ (ustalone: pionki to krasnoludy)
+Rasy na start (w kodzie: `src/game/races.ts`):
 
-| Figura | Postać (propozycja) |
+| Rasa | Klimat |
 |---|---|
-| Pionek | Krasnolud z toporem i tarczą ✅ |
+| **Krasnoludy** | brody, hełmy z rogami, topory, złoto i stal |
+| **Orkowie** | zielona skóra, kolce, czerwień i ciemne żelazo |
+| **Nieumarli** | kości, upiorna zielona poświata |
+| **Mroczne elfy** | smukłe, fiolet i srebro |
+
+### Krasnoludy: postacie (propozycja)
+
+| Figura | Postać |
+|---|---|
+| Pionek | Krasnolud z toporem i okrągłą tarczą ✅ (jest wersja testowa) |
 | Wieża | Kamienny golem albo krasnoludzka wieża-twierdza na kołach |
 | Skoczek | Krasnolud jadący na górskim baranie |
 | Goniec | Krasnoludzki kapłan/runiczny mag |
 | Hetman | Królowa-wojowniczka z młotem |
 | Król | Stary król krasnoludów z koroną i długą brodą |
 
-### Czarne: do wyboru (jeszcze NIE ustalone)
+Postacie dla pozostałych ras: do wymyślenia.
 
-Pomysły:
-- **Orkowie / gobliny**: zielona skóra, kolce, czerwień i czerń,
-- **Nieumarli**: szkielety, upiory, fioletowa i zielona magia,
-- **Mroczne elfy**: smukłe, fioletowo-srebrne.
+## Tryby gry ✅ (ustalone 2026-12-12)
+
+Na pewno będą trzy:
+1. **Na jednym telefonie**: dwie osoby na zmianę (działa).
+2. **Z komputerem**: gra przeciwko telefonowi (Etap 4).
+3. **Online**: z innym graczem przez internet (Etap 7).
 
 ## Co jeszcze może być w grze (pomysły na później)
 
-- gra z komputerem (różne poziomy trudności),
-- gra we dwie osoby na jednym telefonie,
-- gra przez internet,
 - animacje ataku przy biciu figury,
-- dźwięki i muzyka,
-- wybór frakcji.
+- dźwięki i muzyka.
 
 ## Otwarte decyzje
 
-- [ ] Jaka frakcja gra czarnymi?
+- [x] Rasy: wybór dla każdego gracza, mogą się powtarzać ✅
 - [ ] Nazwa gry
 - [x] Widok: **pełne 3D**, kamera zza planszy, tak jakby gracz siedział przy prawdziwej szachownicy ✅ (ustalone 2026-12-12)

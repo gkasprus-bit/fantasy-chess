@@ -1,8 +1,10 @@
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
+import { RACES, type RaceId } from '../game/races'
+import type { Color } from 'chess.js'
 
 type Game = ReturnType<typeof useChessGame>
 
@@ -12,7 +14,7 @@ function initialCamera(): [number, number, number] {
   return portrait ? [0, 13, 12] : [0, 8.5, 9.5]
 }
 
-export function Scene({ game }: { game: Game }) {
+export function Scene({ game, races }: { game: Game; races: Record<Color, RaceId> }) {
   return (
     <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
       <color attach="background" args={['#1b1712']} />
@@ -32,6 +34,13 @@ export function Scene({ game }: { game: Game }) {
         shadow-camera-top={7}
         shadow-camera-bottom={-7}
       />
+      {/* Soft surroundings for metal to reflect (built in code, nothing downloaded) */}
+      <Environment resolution={256} environmentIntensity={0.6}>
+        <Lightformer form="rect" intensity={3} color="#ffd9a8" position={[0, 6, 6]} scale={[12, 4, 1]} />
+        <Lightformer form="rect" intensity={1.5} color="#ffb070" position={[-8, 3, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.2} color="#9a80ff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
+        <Lightformer form="circle" intensity={2} color="#fff2dd" position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={4} />
+      </Environment>
       <pointLight position={[-6, 4, -6]} intensity={30} color="#8a6cff" distance={20} />
 
       <Board
@@ -42,7 +51,7 @@ export function Scene({ game }: { game: Game }) {
         onSquareClick={game.onSquareClick}
       />
       {game.pieces.map((p) => (
-        <Piece key={p.id} piece={p} lifted={p.square === game.selected} onClick={() => game.onSquareClick(p.square)} />
+        <Piece key={p.id} piece={p} race={RACES[races[p.color]]} lifted={p.square === game.selected} onClick={() => game.onSquareClick(p.square)} />
       ))}
 
       <OrbitControls

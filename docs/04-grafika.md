@@ -1,6 +1,24 @@
 # Grafika postaci
 
-Potrzebujemy **12 postaci** (6 rodzajów figur × 2 armie) oraz planszy i tła.
+Gra jest w **3D**, więc potrzebujemy **modeli 3D** (nie płaskich rysunków).
+Każda rasa ma 6 postaci (pionek, wieża, skoczek, goniec, hetman, król).
+Przy 4 rasach to **24 modele**. Kolor drużyny (białe/czarne) dokładamy w grze,
+więc nie trzeba robić każdej postaci dwa razy.
+
+> Uwaga: część poniżej o rysunkach PNG pochodzi z czasu, gdy gra miała być 2D.
+> Dla 3D zasady są te same, tylko zamiast PNG potrzebujemy plików **GLB**.
+
+## Test krasnoluda-pionka (2026-12-12)
+
+Pierwszy krasnolud jest **zbudowany w kodzie z prostych brył** (kule, walce, stożki):
+broda, hełm z rogami, topór, tarcza w kolorze drużyny. To nie jest docelowa grafika,
+tylko sprawdzenie wielkości, kamery i ogólnego wrażenia. Wynik: na planszy wygląda czytelnie,
+a telefon nie powinien mieć problemu.
+
+**Następny test:** prawdziwy model z generatora AI 3D (np. Meshy, Tripo).
+Autor musi założyć tam konto (Claude nie ma dostępu do tych stron),
+wygenerować postać i zapisać plik **.glb** w folderze `public/models/`.
+Claude wczyta go do gry w miejsce krasnoluda z brył.
 
 ## Najważniejsza zasada: tylko własne lub legalne grafiki
 

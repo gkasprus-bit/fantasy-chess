@@ -29,10 +29,23 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Kod: logika w `src/game/useChessGame.ts` (funkcja `makeMove` to jedyne miejsce
   wykonywania ruchów), wygląd w `src/components/` (`Scene`, `Board`, `Piece`).
 
+- **Git** założony, pierwszy zapis wersji. Autor zapisów: dane autora projektu (tylko w tym repo).
+- Autor zdecydował: **kilka ras**, każdy gracz wybiera swoją, mogą się powtarzać.
+  Armie odróżnia **kolor drużyny** (białe: kremowo-złote, czarne: ciemno-czerwone).
+- Autor zdecydował: **3 tryby gry**: na jednym telefonie, z komputerem, online.
+- Zrobione **menu startowe**: wybór trybu (działa „na jednym telefonie”, reszta „wkrótce”)
+  i wybór rasy (Krasnoludy, Orkowie, Nieumarli, Mroczne elfy) dla białych i czarnych.
+- Zrobiony **test krasnoluda-pionka** z prostych brył w kodzie. Pozostałe figury
+  to zastępcze bryły w kolorach rasy.
+- Dodane „otoczenie” sceny, żeby metal błyszczał.
+- Claude używa automatycznej przeglądarki (Playwright, w folderze tymczasowym) do zrzutów ekranu gry,
+  żeby sam sprawdzać, jak wygląda 3D.
+
 **Do decyzji przez autora:**
-- Jaka frakcja gra czarnymi (orkowie / nieumarli / mroczne elfy / inna)?
+- Wygląd postaci dla orków, nieumarłych i mrocznych elfów (do wymyślenia).
 
 **Następny krok:**
-- Git, czyli zapisywanie wersji projektu (Claude to zaproponował).
+- Autor ocenia krasnoluda testowego.
+- Test prawdziwego modelu AI (autor generuje plik .glb, Claude go wczytuje).
 - Wybór figury przy promocji pionka.
 - Etap 2: wygoda na telefonie.

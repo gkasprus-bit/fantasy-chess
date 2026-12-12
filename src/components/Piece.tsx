@@ -3,18 +3,21 @@ import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
+import { TEAM, type Race } from '../game/races'
+import { DwarfPawn } from './models/DwarfPawn'
 
 type Props = {
   piece: PieceState
+  race: Race
   lifted: boolean
   onClick: () => void
 }
 
 /**
- * Placeholder figure built from simple shapes. Later each piece type will be
- * replaced by a real 3D character model (dwarves for white).
+ * One chess piece. Pieces that already have a character model use it (dwarf pawn for now);
+ * the rest are placeholders built from simple shapes in the race's colours.
  */
-export function Piece({ piece, lifted, onClick }: Props) {
+export function Piece({ piece, race, lifted, onClick }: Props) {
   const ref = useRef<Group>(null)
   const [x, z] = squareToPosition(piece.square)
   const targetY = lifted ? 0.45 : 0.1
@@ -29,34 +32,38 @@ export function Piece({ piece, lifted, onClick }: Props) {
     g.position.y += (targetY - g.position.y) * t
   })
 
-  const white = piece.color === 'w'
-  const material = white ? (
-    <meshStandardMaterial color="#e8dcc0" metalness={0.15} roughness={0.45} />
-  ) : (
-    <meshStandardMaterial color="#2a2233" metalness={0.3} roughness={0.4} />
-  )
-  const accent = white ? (
-    <meshStandardMaterial color="#d4a63a" metalness={0.9} roughness={0.25} />
-  ) : (
-    <meshStandardMaterial color="#8e3bd1" metalness={0.6} roughness={0.3} emissive="#3a0a5a" />
-  )
+  const team = TEAM[piece.color]
+  const material = <meshStandardMaterial color={race.body} metalness={0.3} roughness={0.45} />
+  const accent = <meshStandardMaterial color={race.accent} metalness={0.8} roughness={0.3} />
+  const hasModel = race.id === 'dwarves' && piece.type === 'p'
 
   return (
     <group
       ref={ref}
       position={[x, 0.1, z]}
-      rotation={[0, white ? 0 : Math.PI, 0]}
+      // Models face +z, so White turns around to face Black across the board.
+      rotation={[0, piece.color === 'w' ? Math.PI : 0, 0]}
       onClick={(e) => {
         e.stopPropagation()
         onClick()
       }}
     >
-      {/* Base shared by all pieces */}
-      <mesh position={[0, 0.06, 0]} castShadow>
-        <cylinderGeometry args={[0.36, 0.4, 0.12, 24]} />
-        {accent}
+      {/* Base in the team colour, so both armies are easy to tell apart even with the same race */}
+      <mesh position={[0, 0.05, 0]} castShadow>
+        <cylinderGeometry args={[0.38, 0.42, 0.1, 24]} />
+        <meshStandardMaterial color={team.main} roughness={0.5} />
       </mesh>
-      <Body type={piece.type} material={material} accent={accent} />
+      <mesh position={[0, 0.1, 0]}>
+        <torusGeometry args={[0.36, 0.025, 8, 32]} />
+        <meshStandardMaterial color={team.trim} metalness={0.8} roughness={0.3} />
+      </mesh>
+      {hasModel ? (
+        <group position={[0, 0.08, 0]}>
+          <DwarfPawn color={piece.color} />
+        </group>
+      ) : (
+        <Body type={piece.type} material={material} accent={accent} />
+      )}
     </group>
   )
 }

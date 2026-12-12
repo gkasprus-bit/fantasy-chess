@@ -15,7 +15,9 @@ zobaczyć. Odhaczamy `[x]`, gdy krok jest skończony.
 - [x] Instalacja Node.js na komputerze autora
 - [x] Założenie projektu React + Vite + React Three Fiber
 - [x] Pierwsza plansza 3D z kamerą zza planszy (figury zastępcze z prostych brył)
-- [ ] Decyzja: która frakcja gra czarnymi (patrz [01-wizja-gry.md](01-wizja-gry.md))
+- [x] Decyzja: kilka ras do wyboru, mogą się powtarzać (patrz [01-wizja-gry.md](01-wizja-gry.md))
+- [x] Git: zapisywanie wersji projektu
+- [x] Menu startowe: wybór trybu gry i rasy dla każdego gracza
 
 ## Etap 1: Szachy, które działają naprawdę
 
@@ -39,9 +41,11 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 ## Etap 3: Grafika fantasy (najprzyjemniejsza część)
 
-- [ ] Tymczasowe rysunki postaci (żeby sprawdzić, jak wyglądają na planszy)
+- [x] Test: krasnolud-pionek zbudowany w kodzie z prostych brył (`src/components/models/DwarfPawn.tsx`)
+- [ ] Test: prawdziwy model krasnoluda (np. wygenerowany przez AI) wczytany z pliku GLB
+- [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
 - [ ] Ładna plansza: kamień, drewno, ozdobna rama
-- [ ] Docelowe rysunki 12 postaci (6 białych + 6 czarnych)
+- [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
 - [ ] Proste animacje: ruch, bicie, mat
 
 ## Etap 4: Gra z komputerem

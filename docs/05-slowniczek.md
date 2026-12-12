@@ -37,4 +37,9 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **node_modules** | Folder z pobranymi bibliotekami. Jest duży, nie ruszamy go ręcznie. |
 | **package.json** | Plik z listą bibliotek i komend projektu. |
 | **Kompilacja / build** | Sprawdzenie kodu i złożenie go w gotową wersję (`npm run build`). |
+| **Commit** | Jeden zapis wersji w Gicie, jak punkt zapisu w grze. |
+| **Repozytorium (repo)** | Folder projektu razem z całą historią zapisów Gita. |
+| **GitHub** | Strona internetowa, na której można trzymać kopię repozytorium. |
+| **Kolor drużyny** | Kolor na podstawkach i tarczach, który odróżnia białe od czarnych przy tej samej rasie. |
+| **Environment / otoczenie** | Niewidzialne „tło”, które odbijają metalowe przedmioty, żeby błyszczały. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |
