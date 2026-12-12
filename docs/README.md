@@ -1,0 +1,30 @@
+# Dokumentacja projektu „Szachy Fantasy”
+
+Ten folder to **pamięć projektu**. Zapisujemy tu wszystko, co ustaliliśmy,
+żeby w każdej kolejnej rozmowie z Claude można było kontynuować pracę
+bez tłumaczenia wszystkiego od nowa.
+
+## Spis plików
+
+| Plik | O czym jest |
+|---|---|
+| [01-wizja-gry.md](01-wizja-gry.md) | Jaka ma być gra: styl, frakcje, postacie |
+| [02-plan-krok-po-kroku.md](02-plan-krok-po-kroku.md) | Etapy pracy, od pierwszego kroku do sklepu z aplikacjami |
+| [03-technologia.md](03-technologia.md) | Z czego budujemy grę i dlaczego (prostym językiem) |
+| [04-grafika.md](04-grafika.md) | Skąd wziąć rysunki postaci i na co uważać |
+| [05-slowniczek.md](05-slowniczek.md) | Trudne słowa wytłumaczone po ludzku |
+| [06-komendy-claude.md](06-komendy-claude.md) | Podstawowe komendy Claude Code (/compact, /context, /usage, /clear) |
+| [07-jak-uruchomic-gre.md](07-jak-uruchomic-gre.md) | Jak włączyć grę na komputerze i telefonie |
+| [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
+
+## O autorze projektu
+
+- Autor **nie jest programistą** i nie ma doświadczenia w programowaniu.
+- Wszystko trzeba tłumaczyć **krok po kroku, prostym językiem, po polsku**.
+- Claude pisze kod, a autor testuje, ocenia wygląd i podejmuje decyzje.
+
+## Jak zacząć nową sesję
+
+Napisz do Claude na przykład: *„Przeczytaj folder docs i kontynuujmy grę”*.
+Claude sprawdzi plik [dziennik.md](dziennik.md) i plan, a potem zaproponuje
+kolejny krok.

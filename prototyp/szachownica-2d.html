@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Szachownica</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      font-family: system-ui, sans-serif;
+      background: #2b2b2b;
+      color: #f0f0f0;
+    }
+    h1 { margin: 0; font-weight: 600; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 56px);
+      grid-template-rows: repeat(8, 56px);
+      border: 6px solid #5a3e2b;
+      border-radius: 4px;
+    }
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .light { background: #f0d9b5; }
+    .dark  { background: #b58863; }
+    .sq.selected { outline: 3px solid #4caf50; outline-offset: -3px; }
+    .white { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+    .black { color: #111; }
+    p { margin: 0; opacity: 0.7; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Szachownica</h1>
+  <div class="board" id="board"></div>
+  <p>Kliknij figurę, a potem pole, aby ją przesunąć.</p>
+
+  <script>
+    const back = ['♜','♞','♝','♛','♚','♝','♞','♜'];
+    const state = Array.from({ length: 8 }, () => Array(8).fill(null));
+    for (let c = 0; c < 8; c++) {
+      state[0][c] = { p: back[c], side: 'black' };
+      state[1][c] = { p: '♟', side: 'black' };
+      state[6][c] = { p: '♟', side: 'white' };
+      state[7][c] = { p: back[c], side: 'white' };
+    }
+
+    const board = document.getElementById('board');
+    let selected = null;
+
+    function render() {
+      board.innerHTML = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('div');
+          sq.className = 'sq ' + ((r + c) % 2 ? 'dark' : 'light');
+          if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
+          const piece = state[r][c];
+          if (piece) {
+            sq.textContent = piece.p;
+            sq.classList.add(piece.side);
+          }
+          sq.onclick = () => onClick(r, c);
+          board.appendChild(sq);
+        }
+      }
+    }
+
+    function onClick(r, c) {
+      if (selected) {
+        const [sr, sc] = selected;
+        if (sr !== r || sc !== c) {
+          state[r][c] = state[sr][sc];
+          state[sr][sc] = null;
+        }
+        selected = null;
+      } else if (state[r][c]) {
+        selected = [r, c];
+      }
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+# Plan krok po kroku
+
+Robimy grę **małymi krokami**. Po każdym kroku mamy coś, co działa i co można
+zobaczyć. Odhaczamy `[x]`, gdy krok jest skończony.
+
+---
+
+## Etap 0: Przygotowanie (już zaczęte)
+
+- [x] Folder projektu `szachy` na komputerze
+- [x] Pierwsza prosta szachownica w przeglądarce (`index.html`)
+- [x] Folder `docs` z opisem projektu
+- [x] Wybór stacku (patrz [03-technologia.md](03-technologia.md))
+- [x] Decyzja: gra w 3D, widok zza planszy
+- [x] Instalacja Node.js na komputerze autora
+- [x] Założenie projektu React + Vite + React Three Fiber
+- [x] Pierwsza plansza 3D z kamerą zza planszy (figury zastępcze z prostych brył)
+- [ ] Decyzja: która frakcja gra czarnymi (patrz [01-wizja-gry.md](01-wizja-gry.md))
+
+## Etap 1: Szachy, które działają naprawdę
+
+Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
+
+- [x] Figury ruszają się tylko zgodnie z zasadami
+- [x] Podświetlanie pól, na które można się ruszyć
+- [x] Szach, mat, pat, roszada, bicie w przelocie
+- [ ] Promocja pionka z wyborem figury (na razie zawsze zamienia się w hetmana)
+- [x] Na zmianę: białe, czarne
+- [x] Przycisk „Nowa gra”
+- [x] Autor przetestował i zaakceptował pierwszą wersję 3D („na początek pasuje”)
+
+**Co robisz Ty:** otwierasz stronę i grasz, zgłaszasz, co nie działa.
+
+## Etap 2: Wygląd na telefon
+
+- [ ] Plansza dopasowuje się do ekranu telefonu
+- [ ] Wygodne dotykanie palcem
+- [ ] Możliwość otwarcia gry na telefonie (przez internet, bez sklepu)
+
+## Etap 3: Grafika fantasy (najprzyjemniejsza część)
+
+- [ ] Tymczasowe rysunki postaci (żeby sprawdzić, jak wyglądają na planszy)
+- [ ] Ładna plansza: kamień, drewno, ozdobna rama
+- [ ] Docelowe rysunki 12 postaci (6 białych + 6 czarnych)
+- [ ] Proste animacje: ruch, bicie, mat
+
+## Etap 4: Gra z komputerem
+
+- [ ] Przeciwnik komputerowy (gotowy „mózg szachowy”, nie piszemy go sami)
+- [ ] Poziomy trudności
+
+## Etap 5: Dźwięk i szlif
+
+- [ ] Dźwięki ruchu, bicia, szacha
+- [ ] Muzyka w tle
+- [ ] Menu główne, ustawienia
+
+## Etap 6: Prawdziwa aplikacja w sklepie
+
+- [ ] Zamiana strony w aplikację na Androida i iPhone'a
+- [ ] Konto deweloperskie Google Play (jednorazowo ok. 25 USD)
+- [ ] Konto Apple Developer (ok. 99 USD rocznie, potrzebny komputer Mac, który już masz)
+- [ ] Publikacja
+
+## Etap 7 (opcjonalnie): Gra przez internet
+
+To najtrudniejsza część, zostawiamy na sam koniec.
+
+Propozycja (do potwierdzenia): gotowa usługa **Supabase**, która daje konta graczy,
+bazę danych i przesyłanie ruchów na żywo, więc nie trzeba stawiać własnego serwera.
+
+- [ ] Konta graczy (logowanie)
+- [ ] Pokój gry / zaproszenie znajomego przez link
+- [ ] Przesyłanie ruchów na żywo
+- [ ] Sprawdzanie ruchów na serwerze (ochrona przed oszukiwaniem)
+- [ ] Zegar szachowy, wznowienie gry po utracie internetu
+- [ ] Wyszukiwanie przypadkowego przeciwnika
+
+**Ważne od początku:** kod gry piszemy tak, żeby ruch „przychodził” z jednego miejsca,
+niezależnie od tego, czy wykonał go gracz, komputer, czy przeciwnik z internetu.
+Dzięki temu gra online da się później łatwo dołożyć.
+
+---
+
+**Następny krok:** Etap 1, czyli prawdziwe zasady szachów.

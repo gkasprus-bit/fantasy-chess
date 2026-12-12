@@ -1,0 +1,40 @@
+# Słowniczek
+
+Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
+
+| Słowo | Co to znaczy |
+|---|---|
+| **HTML** | Język, którym opisuje się, *co* jest na stronie (napisy, przyciski, plansza). |
+| **CSS** | Język, którym opisuje się, *jak* to wygląda (kolory, rozmiary, ułożenie). |
+| **JavaScript (JS)** | Język, który sprawia, że strona *coś robi* (np. figura się rusza po kliknięciu). |
+| **Przeglądarka** | Program do stron internetowych: Safari, Chrome, Firefox. |
+| **Plik** | Jeden dokument na komputerze, np. `index.html`. |
+| **Folder** | „Szuflada” na pliki. |
+| **Terminal** | Okienko, w którym wpisuje się polecenia tekstowe dla komputera. |
+| **Biblioteka** | Gotowy kawałek kodu napisany przez kogoś innego, którego możemy użyć (np. chess.js). |
+| **Silnik gry** | Duży program do tworzenia gier (np. Unity, Godot). Na razie go nie używamy. |
+| **Silnik szachowy** | Program, który „myśli” jak szachista i wybiera ruchy (np. Stockfish). |
+| **Asset** | Każdy „materiał” gry: obrazek, dźwięk, czcionka. |
+| **PNG** | Rodzaj pliku z obrazkiem, który może mieć przezroczyste tło. |
+| **Aplikacja natywna** | Aplikacja instalowana ze sklepu (Google Play / App Store). |
+| **Capacitor** | Narzędzie, które zamienia naszą stronę w aplikację do sklepu. |
+| **Git** | „Wehikuł czasu” dla kodu: zapisuje wersje, żeby można było wrócić do poprzedniej. |
+| **Stack** | Zestaw narzędzi, z których budujemy aplikację. |
+| **Node.js** | Program, który pozwala uruchamiać narzędzia do budowania aplikacji na komputerze. |
+| **npm** | „Sklep” z darmowymi bibliotekami, instalowany razem z Node.js. |
+| **React** | Biblioteka do budowania aplikacji z „klocków” (komponentów). |
+| **Komponent** | Jeden „klocek” aplikacji, np. plansza, figura, przycisk. |
+| **TypeScript** | JavaScript z dodatkowymi podpowiedziami, dzięki którym łatwiej uniknąć błędów. |
+| **Vite** | Narzędzie, które uruchamia grę na komputerze podczas pracy i składa ją do wydania. |
+| **React Three Fiber** | Narzędzie do grafiki 3D w React (oparte na Three.js). |
+| **Model 3D (GLB/glTF)** | Plik z trójwymiarową postacią lub przedmiotem. |
+| **Low-poly** | Model 3D o prostym kształcie, „lekki” dla telefonu. |
+| **Serwer** | Komputer w internecie, który pośredniczy np. w przesyłaniu ruchów między graczami. |
+| **Supabase** | Gotowy serwer do wynajęcia: logowanie, baza danych, przesyłanie na żywo. |
+| **Serwer deweloperski** | Program uruchamiany komendą `npm run dev`, który „podaje” grę przeglądarce podczas pracy. |
+| **localhost** | Adres oznaczający „ten komputer”. `localhost:5173` to gra działająca u Ciebie. |
+| **Port (np. 5173)** | Numer „drzwi”, przez które przeglądarka łączy się z programem na komputerze. |
+| **node_modules** | Folder z pobranymi bibliotekami. Jest duży, nie ruszamy go ręcznie. |
+| **package.json** | Plik z listą bibliotek i komend projektu. |
+| **Kompilacja / build** | Sprawdzenie kodu i złożenie go w gotową wersję (`npm run build`). |
+| **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

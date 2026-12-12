@@ -1,0 +1,53 @@
+# Technologia, czyli z czego budujemy grę
+
+## Decyzja ✅ (ustalone 2026-12-12)
+
+Gra w **pełnym 3D** (kamera zza planszy), zbudowana jako aplikacja webowa w **React**,
+a na końcu zapakowana w aplikację na telefon.
+
+| Narzędzie | Do czego | Kiedy |
+|---|---|---|
+| **Node.js** | „Silnik”, na którym działają wszystkie poniższe narzędzia | od razu |
+| **React + TypeScript** | Cała aplikacja: menu, przyciski, ekrany | od razu |
+| **Vite** | Uruchamia grę na komputerze i „składa” ją do wydania | od razu |
+| **React Three Fiber + Drei** | Scena 3D: plansza, postacie, światło, kamera | od razu |
+| **chess.js** | Pilnuje zasad szachów | Etap 1 |
+| **Stockfish** | Przeciwnik komputerowy | Etap 4 |
+| **Capacitor** | Zamienia grę w aplikację na Androida i iPhone'a | Etap 6 |
+| **Supabase** | Konta graczy i gra online (gotowy serwer do wynajęcia) | Etap 7 |
+
+## Dlaczego tak? (prostym językiem)
+
+- **React**: aplikację składa się z „klocków” (komponentów). Autor projektu lubi Reacta.
+- **React Three Fiber**: to Three.js (najpopularniejsze narzędzie 3D w przeglądarce)
+  w wersji dla Reacta. Plansza i postacie to też „klocki”.
+- **Vite zamiast Next.js**: Next.js jest do stron z serwerem (sklepy, blogi).
+  Aplikacja na telefon nie ma serwera, więc Next.js tylko by przeszkadzał.
+  Vite to lekkie „opakowanie” dla Reacta. Kod piszemy w zwykłym React.
+- **Bez Godot/Unity**: wymagałyby klikania w dużym edytorze przez autora.
+  Tu Claude może napisać całą grę sam, a autor testuje w przeglądarce.
+
+## Zasada budowy kodu (ważne na przyszłość)
+
+Ruch na planszy zawsze przechodzi przez **jedno miejsce** w kodzie, niezależnie
+od tego, kto go wykonał (gracz, komputer, przeciwnik online). Dzięki temu
+gra z komputerem i gra online dadzą się później łatwo dołożyć.
+
+## Grafika 3D
+
+Modele postaci w formacie **GLB/glTF** (standardowy format 3D dla przeglądarek).
+Na start są proste figurki zastępcze, a potem prawdziwe postacie (szczegóły w [04-grafika.md](04-grafika.md)).
+Postacie muszą być „lekkie” (low-poly), bo na telefonie jest naraz 32 figury.
+
+## Jak będzie wyglądał folder projektu (plan)
+
+```
+szachy/
+├── index.html        ← punkt startowy aplikacji
+├── package.json      ← lista użytych narzędzi
+├── src/              ← kod gry (React)
+│   ├── components/   ← „klocki”: plansza, figury, menu
+│   └── game/         ← logika gry (zasady, ruchy)
+├── public/models/    ← modele 3D postaci
+└── docs/             ← ta dokumentacja
+```
