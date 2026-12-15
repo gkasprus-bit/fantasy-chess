@@ -35,9 +35,10 @@ To jest **wzór**, do którego dążymy. Najważniejsze cechy:
 
 - Skybox AI okazał się za drogi. Autor zrobił **szeroki obraz (2:1) w ChatGPT** na podstawie konceptu:
   `public/arenas/kopalnia-tlo.png` (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
-- To nie jest prawdziwa panorama 360°, więc gra **owija obraz wokół sceny jak tapetę na walcu**
-  i pokazuje go **dwa razy, drugi raz w lustrzanym odbiciu**, dzięki temu krawędzie zawsze się łączą.
-  Środek obrazu (otchłań z łukiem) jest **przed graczem**.
+- Zamysł autora: **plansza, figury i łańcuchy w 3D, a tło to obraz z ChatGPT rozciągnięty dookoła.**
+- Gra **rozciąga jeden obraz na całe 360°** (walec, zachowane proporcje 2:1).
+  Środek obrazu (otchłań z łukiem) jest **przed graczem**; krawędzie stykają się **za graczem**
+  i są **płynnie przenikane** (prawa krawędź przechodzi w lustrzane odbicie lewej), więc nie widać linii.
 - Zrezygnowaliśmy z moich ścian szybu, pomostów i kryształów 3D (są w obrazie).
   Zostały **światła** latarni i kryształów, żeby oświetlały planszę.
 - Kod: `Backdrop` w `src/components/arena/MineArena.tsx`.

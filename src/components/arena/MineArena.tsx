@@ -5,9 +5,10 @@ import {
   AdditiveBlending,
   BackSide,
   BufferAttribute,
+  CanvasTexture,
   InstancedMesh,
   Matrix4,
-  MirroredRepeatWrapping,
+  RepeatWrapping,
   SRGBColorSpace,
   PointLight,
   Points,
@@ -183,24 +184,58 @@ const BACKDROP_URL = '/arenas/kopalnia-tlo.png'
 const BACKDROP_RADIUS = 32
 
 /**
- * The far cavern: a painted picture wrapped around the scene like wallpaper on a cylinder.
- * It is shown twice (the second copy mirrored), so its left and right edges always meet
- * without a seam. The middle of the picture (the abyss with the arch) is in front of the player.
+ * The far cavern: one painted picture stretched all the way around the scene, like wallpaper
+ * on a cylinder. The middle of the picture (the abyss with the arch) is in front of the player;
+ * its left and right edges (both rock walls) meet behind the player.
  */
+/**
+ * The picture's left and right edges show different things, so where they meet there would be
+ * a hard line. This blends the right edge into a mirrored copy of the left edge, so the two
+ * edges continue smoothly into each other.
+ */
+function blendSeam(image: HTMLImageElement | ImageBitmap): HTMLCanvasElement {
+  const w = image.width
+  const h = image.height
+  const band = Math.round(w * 0.1)
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const g = canvas.getContext('2d')!
+  g.drawImage(image, 0, 0)
+  // The left edge, mirrored, faded in towards the right edge.
+  const strip = document.createElement('canvas')
+  strip.width = band
+  strip.height = h
+  const sg = strip.getContext('2d')!
+  sg.translate(band, 0)
+  sg.scale(-1, 1)
+  sg.drawImage(image, 0, 0, band, h, 0, 0, band, h)
+  sg.setTransform(1, 0, 0, 1, 0, 0)
+  const fade = sg.createLinearGradient(0, 0, band, 0)
+  fade.addColorStop(0, 'rgba(0,0,0,0)')
+  fade.addColorStop(1, 'rgba(0,0,0,1)')
+  sg.globalCompositeOperation = 'destination-in'
+  sg.fillStyle = fade
+  sg.fillRect(0, 0, band, h)
+  g.drawImage(strip, w - band, 0)
+  return canvas
+}
+
 function Backdrop() {
   const picture = useTexture(BACKDROP_URL)
   const texture = useMemo(() => {
-    const t = picture.clone()
+    const t = new CanvasTexture(blendSeam(picture.image as HTMLImageElement))
     t.colorSpace = SRGBColorSpace
-    t.wrapS = MirroredRepeatWrapping
-    t.repeat.set(2, 1)
+    t.wrapS = RepeatWrapping
+    // Seen from inside the cylinder the picture would be flipped; -1 turns it the right way round.
+    t.repeat.set(-1, 1)
     t.needsUpdate = true
     return t
   }, [picture])
-  // Each copy covers half the circle; keep the picture's 2:1 shape.
-  const height = (Math.PI * BACKDROP_RADIUS) / 2
+  // The picture covers the whole circle; keep its 2:1 shape (circumference = 2 × height).
+  const height = Math.PI * BACKDROP_RADIUS
   return (
-    <mesh position={[0, -7, 0]} rotation-y={Math.PI / 2} raycast={() => null}>
+    <mesh position={[0, -10, 0]} raycast={() => null}>
       <cylinderGeometry args={[BACKDROP_RADIUS, BACKDROP_RADIUS, height, 96, 1, true]} />
       <meshBasicMaterial map={texture} side={BackSide} fog={false} toneMapped={false} color={[0.85, 0.85, 0.85]} />
     </mesh>
