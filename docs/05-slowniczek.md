@@ -53,4 +53,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Arena** | Otoczenie planszy dopasowane do rasy (np. kuźnia krasnoludów). |
 | **Cząsteczki (particles)** | Setki małych punktów (iskry, pył), które razem tworzą efekt. |
 | **Web Audio** | Wbudowany w przeglądarkę „syntezator”, którym tworzymy dźwięki bez plików. |
+| **Panorama 360° (equirectangular)** | Obraz „dookoła”, rozciągnięty na prostokąt 2:1, który gra owija wokół sceny jako tło. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

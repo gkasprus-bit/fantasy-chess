@@ -18,6 +18,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [08-meshy-instrukcja.md](08-meshy-instrukcja.md) | Krok po kroku: jak zrobić model krasnoluda w Meshy |
 | [09-animacje.md](09-animacje.md) | Animacje postaci: chód, atak, śmierć, scenariusz bicia |
 | [10-postacie-krasnoludy.md](10-postacie-krasnoludy.md) | Opisy do Meshy: wieża, skoczek, goniec, hetman, król |
+| [11-arena-kopalnia.md](11-arena-kopalnia.md) | Arena krasnoludów (kopalnia): co jest i co dorobić |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 
 ## O autorze projektu

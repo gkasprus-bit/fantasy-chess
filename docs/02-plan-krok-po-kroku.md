@@ -47,7 +47,9 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Tarcza w kolorze drużyny (na razie: broń czarnych przyciemniona jak postać)
 - [ ] Odchudzenie pliku modelu dla telefonu (teraz 13,9 MB, głównie tekstury 4096)
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
-- [ ] 4 areny (po jednej na rasę), zrobimy **po** postaciach i animacjach
+- [ ] 4 areny (po jednej na rasę)
+  - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
+  - [ ] Kopalnia: panorama 360° i przedmioty z Meshy
 - [ ] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)

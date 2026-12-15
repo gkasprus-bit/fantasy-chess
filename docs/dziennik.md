@@ -48,7 +48,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor: większa plansza, za szybki chód, król za duży. Zrobione: pola 1,3× większe,
   stałe tempo chodu (dłuższy ruch = dłużej), kroki dopasowane do tempa.
 
+- Autor: przed kolejnymi figurami zrobić **pierwszą arenę** (kopalnia krasnoludów), wybrał opcję C
+  (3D blisko planszy + panorama w oddali). Zrobiona część 3D w kodzie: kamienna plansza z runami,
+  skalny podest, stemple z migoczącymi latarniami, kryształy, pył. Arena wg rasy białych.
+
 **Następny krok:**
+- Autor: panorama 360° kopalni (np. Skybox AI) i przedmioty z Meshy (opisy w `11-arena-kopalnia.md`).
 - Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.

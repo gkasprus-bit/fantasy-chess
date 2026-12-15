@@ -30,7 +30,7 @@ const STYLES: Partial<Record<EffectKind, BurstStyle>> = {
 
 /** Soft round dot, drawn once, used for all particles. */
 let dotTexture: Texture | null = null
-function dot(): Texture {
+export function dot(): Texture {
   if (!dotTexture) {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 64

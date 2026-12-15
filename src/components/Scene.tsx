@@ -1,11 +1,14 @@
 import { Canvas } from '@react-three/fiber'
-import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
 import { Effects } from './Effects'
 import { SQUARE } from '../game/coords'
 import { RACES, type RaceId } from '../game/races'
+import { arenaFor } from '../game/arenas'
+import { DefaultArena } from './arena/DefaultArena'
+import { MineArena } from './arena/MineArena'
 import type { Color } from 'chess.js'
 
 type Game = ReturnType<typeof useChessGame>
@@ -26,33 +29,11 @@ function initialCamera(): [number, number, number] {
 }
 
 export function Scene({ game, races, sound }: { game: Game; races: Record<Color, RaceId>; sound: boolean }) {
+  // The battle takes place in the home arena of the race playing White.
+  const arena = arenaFor(races.w)
   return (
     <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
-      <color attach="background" args={['#1b1712']} />
-      <fog attach="fog" args={['#1b1712', 18 * SQUARE, 40 * SQUARE]} />
-
-      {/* Warm "torch" light plus a soft fill light */}
-      <ambientLight intensity={0.35} color="#ffe6c4" />
-      <hemisphereLight args={['#ffd9a0', '#2a1a10', 0.5]} />
-      <directionalLight
-        position={[5, 12, 6]}
-        intensity={2.2}
-        color="#ffe2b8"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-7 * SQUARE}
-        shadow-camera-right={7 * SQUARE}
-        shadow-camera-top={7 * SQUARE}
-        shadow-camera-bottom={-7 * SQUARE}
-      />
-      {/* Soft surroundings for metal to reflect (built in code, nothing downloaded) */}
-      <Environment resolution={256} environmentIntensity={0.6}>
-        <Lightformer form="rect" intensity={3} color="#ffd9a8" position={[0, 6, 6]} scale={[12, 4, 1]} />
-        <Lightformer form="rect" intensity={1.5} color="#ffb070" position={[-8, 3, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#9a80ff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
-        <Lightformer form="circle" intensity={2} color="#fff2dd" position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={4} />
-      </Environment>
-      <pointLight position={[-6, 4, -6]} intensity={30} color="#8a6cff" distance={20} />
+      {arena.id === 'mine' ? <MineArena /> : <DefaultArena />}
 
       <Board
         selected={game.selected}
@@ -60,6 +41,7 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
         lastMove={game.lastMove}
         checkedKingSquare={game.checkedKingSquare}
         onSquareClick={game.onSquareClick}
+        style={arena.board}
       />
       {game.pieces.map((p) => (
         <Piece key={p.id} piece={p} race={RACES[races[p.color]]} lifted={p.square === game.selected} onClick={() => game.onSquareClick(p.square)} />
@@ -69,7 +51,7 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
 
       <OrbitControls
         enablePan={false}
-        maxDistance={22 * SQUARE}
+        maxDistance={arena.maxCameraDistance}
         minPolarAngle={0.2}
         maxPolarAngle={1.3}
         target={debugCam?.target ?? [0, 0, 0]}
