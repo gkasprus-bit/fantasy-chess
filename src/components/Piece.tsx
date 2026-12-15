@@ -1,12 +1,13 @@
-import { Suspense, useRef, type ReactNode } from 'react'
+import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
+import { characterModel } from '../game/models'
+import { isActive, poseAt, type Phase } from '../game/choreography'
 import { DwarfPawn } from './models/DwarfPawn'
 import { GltfCharacter } from './models/GltfCharacter'
-import { characterModel } from '../game/models'
 
 type Props = {
   piece: PieceState
@@ -15,23 +16,70 @@ type Props = {
   onClick: () => void
 }
 
+const BASE_Y = 0.1
+const LIFT = 0.35
+
+/** Turns `from` towards `to` by fraction t, the short way round. */
+function turnTowards(from: number, to: number, t: number): number {
+  const diff = Math.atan2(Math.sin(to - from), Math.cos(to - from))
+  return from + diff * t
+}
+
 /**
  * One chess piece. Pieces that have a character model (see game/models.ts) use it;
  * the rest are placeholders built from simple shapes in the race's colours.
+ *
+ * Every frame it asks the choreography where to stand and what to do. If the model
+ * has a matching animation (walk, attack, death...) it plays it; otherwise simple
+ * stand-in movement is used (a forward lunge, falling over).
  */
 export function Piece({ piece, race, lifted, onClick }: Props) {
   const ref = useRef<Group>(null)
+  const body = useRef<Group>(null)
   const [x, z] = squareToPosition(piece.square)
-  const targetY = lifted ? 0.45 : 0.1
+  /** Resting direction: models face +z, so White turns around to face Black. */
+  const restYaw = piece.color === 'w' ? Math.PI : 0
+  const yaw = useRef(restYaw)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const phaseRef = useRef<Phase>('idle')
+  const supported = useRef<Set<Phase>>(new Set())
+  const onSupported = useCallback((phases: Set<Phase>) => {
+    supported.current = phases
+  }, [])
 
-  // Glide smoothly to the target square instead of jumping.
   useFrame((_, delta) => {
     const g = ref.current
-    if (!g) return
-    const t = 1 - Math.pow(0.0001, delta)
-    g.position.x += (x - g.position.x) * t
-    g.position.z += (z - g.position.z) * t
-    g.position.y += (targetY - g.position.y) * t
+    const b = body.current
+    if (!g || !b) return
+    const now = performance.now()
+    const pose = poseAt(piece.square, piece.motion, piece.dying, now)
+    const smooth = 1 - Math.pow(0.0001, delta)
+
+    if (isActive(piece.motion, piece.dying, now)) {
+      g.position.x = pose.x
+      g.position.z = pose.z
+      g.position.y = BASE_Y + pose.y
+    } else {
+      // At rest: settle on the square (also after "New game"), lift when selected.
+      g.position.x += (pose.x - g.position.x) * smooth
+      g.position.z += (pose.z - g.position.z) * smooth
+      g.position.y += (BASE_Y + (lifted ? LIFT : 0) - g.position.y) * smooth
+    }
+
+    yaw.current = turnTowards(yaw.current, pose.yaw ?? restYaw, 1 - Math.pow(0.00001, delta))
+    g.rotation.y = yaw.current
+
+    // Stand-in movement when the model has no animation of its own
+    b.position.z = pose.lunge
+    b.rotation.x = supported.current.has('death') ? 0 : -pose.fall * 1.4
+    const size = 1 - pose.vanish
+    g.scale.setScalar(Math.max(size, 0.001))
+    g.position.y -= pose.vanish * 0.3
+
+    if (pose.phase !== phaseRef.current) {
+      phaseRef.current = pose.phase
+      setPhase(pose.phase)
+    }
   })
 
   const team = TEAM[piece.color]
@@ -42,9 +90,8 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
   return (
     <group
       ref={ref}
-      position={[x, 0.1, z]}
-      // Models face +z, so White turns around to face Black across the board.
-      rotation={[0, piece.color === 'w' ? Math.PI : 0, 0]}
+      position={[x, BASE_Y, z]}
+      rotation={[0, restYaw, 0]}
       onClick={(e) => {
         e.stopPropagation()
         onClick()
@@ -59,22 +106,19 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
         <torusGeometry args={[0.36, 0.025, 8, 32]} />
         <meshStandardMaterial color={team.trim} metalness={0.8} roughness={0.3} />
       </mesh>
-      {model ? (
-        // While the GLB file loads, the dwarf built from shapes stands in.
-        <Suspense
-          fallback={
-            <group position={[0, 0.08, 0]}>
-              <DwarfPawn color={piece.color} />
-            </group>
-          }
-        >
-          <group position={[0, 0.1, 0]}>
-            <GltfCharacter url={model.url} height={model.height} />
+      {/* The body can lean, lunge and fall over without moving the base */}
+      <group ref={body} position={[0, 0.1, 0]}>
+        {model ? (
+          // While the GLB file loads, the dwarf built from shapes stands in.
+          <Suspense fallback={<DwarfPawn color={piece.color} />}>
+            <GltfCharacter url={model.url} height={model.height} phase={phase} onSupported={onSupported} />
+          </Suspense>
+        ) : (
+          <group position={[0, -0.1, 0]}>
+            <Body type={piece.type} material={material} accent={accent} />
           </group>
-        </Suspense>
-      ) : (
-        <Body type={piece.type} material={material} accent={accent} />
-      )}
+        )}
+      </group>
     </group>
   )
 }

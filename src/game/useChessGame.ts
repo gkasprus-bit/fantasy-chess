@@ -1,13 +1,21 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
+import { DURATION, type Dying, type Motion } from './choreography'
 
-/** One piece on the board. The id stays the same for the whole game, so the 3D figure can glide between squares. */
+/** One piece on the board. The id stays the same for the whole game, so the 3D figure can walk between squares. */
 export type PieceState = {
   id: string
   type: PieceSymbol
   color: Color
   square: Square
+  /** The move this piece is currently performing (walking, attacking) */
+  motion?: Motion
+  /** Set when the piece was captured and is playing its death */
+  dying?: Dying
 }
+
+export type AnimSpeed = 'normal' | 'fast' | 'off'
+const SPEED_FACTOR: Record<AnimSpeed, number> = { normal: 1, fast: 0.45, off: 0 }
 
 export type GameStatus = {
   turn: Color
@@ -27,8 +35,12 @@ function initialPieces(chess: Chess): PieceState[] {
   return pieces
 }
 
-/** Updates the list of pieces after a move: captures, en passant, castling and promotion. */
-function applyMove(pieces: PieceState[], move: Move): PieceState[] {
+/**
+ * Updates the list of pieces after a move: captures, en passant, castling and promotion.
+ * With animations on, the moving pieces get a motion and the captured piece stays
+ * on the board (marked as dying) until its death is over.
+ */
+function applyMove(pieces: PieceState[], move: Move, now: number, factor: number): { pieces: PieceState[]; victimId: string | null; duration: number } {
   const capturedSquare: Square | null = move.flags.includes('e')
     ? ((move.to[0] + move.from[1]) as Square)
     : move.captured
@@ -42,17 +54,43 @@ function applyMove(pieces: PieceState[], move: Move): PieceState[] {
       ? [`a${rank}` as Square, `d${rank}` as Square]
       : null
 
-  return pieces
-    .filter((p) => p.square !== capturedSquare)
-    .map((p) => {
-      if (p.square === move.from) return { ...p, square: move.to, type: move.promotion ?? p.type }
-      if (rookMove && p.square === rookMove[0]) return { ...p, square: rookMove[1] }
+  const animate = factor > 0
+  const moveMs = DURATION.move * factor * 1000
+  const captureMs = DURATION.capture * factor * 1000
+  const victimId = capturedSquare ? (pieces.find((p) => p.square === capturedSquare && !p.dying)?.id ?? null) : null
+
+  const next = pieces
+    .filter((p) => animate || p.id !== victimId)
+    .map((p): PieceState => {
+      if (p.id === victimId) return { ...p, dying: { start: now, duration: captureMs, attackerFrom: move.from } }
+      if (p.square === move.from && !p.dying) {
+        const motion: Motion | undefined = !animate
+          ? undefined
+          : capturedSquare
+            ? { kind: 'capture', from: move.from, to: move.to, victim: capturedSquare, start: now, duration: captureMs }
+            : { kind: 'move', from: move.from, to: move.to, start: now, duration: moveMs, hop: p.type === 'n' }
+        return { ...p, square: move.to, type: move.promotion ?? p.type, motion }
+      }
+      if (rookMove && p.square === rookMove[0]) {
+        const motion: Motion | undefined = animate
+          ? { kind: 'move', from: rookMove[0], to: rookMove[1], start: now, duration: moveMs, hop: false }
+          : undefined
+        return { ...p, square: rookMove[1], motion }
+      }
       return p
     })
+
+  return { pieces: next, victimId: animate ? victimId : null, duration: animate ? (capturedSquare ? captureMs : moveMs) : 0 }
 }
 
-export function useChessGame() {
+export function useChessGame(animSpeed: AnimSpeed = 'normal') {
   const chessRef = useRef(new Chess())
+  const speedRef = useRef(animSpeed)
+  speedRef.current = animSpeed
+  /** Until this moment (ms) a move is still being animated and taps are ignored. */
+  const busyUntil = useRef(0)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const [pieces, setPieces] = useState(() => initialPieces(chessRef.current))
   const [selected, setSelected] = useState<Square | null>(null)
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null)
@@ -74,7 +112,16 @@ export function useChessGame() {
     try {
       // For now a pawn reaching the last rank always becomes a queen.
       const move = chessRef.current.move({ from, to, promotion: 'q' })
-      setPieces((prev) => applyMove(prev, move))
+      const now = performance.now()
+      setPieces((prev) => {
+        const result = applyMove(prev, move, now, SPEED_FACTOR[speedRef.current])
+        busyUntil.current = now + result.duration
+        if (result.victimId) {
+          const id = result.victimId
+          timers.current.push(window.setTimeout(() => setPieces((cur) => cur.filter((p) => p.id !== id)), result.duration))
+        }
+        return result.pieces
+      })
       setLastMove({ from: move.from, to: move.to })
       setVersion((v) => v + 1)
       return true
@@ -85,6 +132,7 @@ export function useChessGame() {
 
   const onSquareClick = useCallback(
     (square: Square) => {
+      if (performance.now() < busyUntil.current) return
       if (selected && legalTargets.includes(square)) {
         makeMove(selected, square)
         setSelected(null)
@@ -103,6 +151,9 @@ export function useChessGame() {
   const clearSelection = useCallback(() => setSelected(null), [])
 
   const newGame = useCallback(() => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    busyUntil.current = 0
     chessRef.current = new Chess()
     setPieces(initialPieces(chessRef.current))
     setSelected(null)
@@ -119,7 +170,7 @@ export function useChessGame() {
   }
 
   const checkedKingSquare = status.inCheck
-    ? (pieces.find((p) => p.type === 'k' && p.color === status.turn)?.square ?? null)
+    ? (pieces.find((p) => p.type === 'k' && p.color === status.turn && !p.dying)?.square ?? null)
     : null
 
   return { pieces, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame }

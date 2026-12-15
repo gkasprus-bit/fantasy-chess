@@ -49,4 +49,6 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Animacja** | Zapis ruchu kości szkieletu, np. zamach toporem. |
 | **Idle** | Animacja spoczynku: postać stoi i lekko się rusza. |
 | **Mixamo** | Darmowa strona Adobe z gotowymi animacjami postaci. |
+| **Reżyseria / choreografia ruchów** | Część kodu, która decyduje, gdzie stoi postać i co robi w każdej chwili ruchu. |
+| **Arena** | Otoczenie planszy dopasowane do rasy (np. kuźnia krasnoludów). |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

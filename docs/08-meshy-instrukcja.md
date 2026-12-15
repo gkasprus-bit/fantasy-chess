@@ -154,6 +154,29 @@ i zrobi zrzut ekranu, żebyście mogli porównać.
 
 ---
 
+## Broń: topór i tarcza (osobne modele)
+
+W Meshy użyj **Text to 3D** (to przedmioty, więc **bez** rigu i animacji).
+Rozmiar tekstury **1024**, low-poly **„mniej”**, pobierz jako **GLB**.
+
+Topór:
+```
+Stylized fantasy one-handed dwarven battle axe, single wide steel blade
+with simple engraved runes, short wooden handle wrapped in leather,
+hand-painted texture style, bold saturated colors, game asset,
+isolated single object, plain background
+```
+
+Tarcza:
+```
+Stylized fantasy round wooden shield, wooden planks with a steel rim
+and a steel boss in the center, no emblem, plain painted surface,
+hand-painted texture style, bold saturated colors, game asset,
+isolated single object, plain background
+```
+
+Pliki wrzuć do `public/models/`. Tarcza jest gładka, bo kolor drużyny nałoży gra.
+
 ## Doświadczenia z pierwszego modelu (2026-12-15)
 
 - Agent pyta o model obrazka: wybraliśmy **Nano Banana**.

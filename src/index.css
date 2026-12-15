@@ -166,3 +166,11 @@ body,
   font-size: 22px;
   padding: 12px 48px;
 }
+
+.btn.speed {
+  position: absolute;
+  right: 12px;
+  bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
+  font-size: 13px;
+  padding: 6px 12px;
+}

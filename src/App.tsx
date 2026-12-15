@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Scene } from './components/Scene'
 import { Menu, type GameSettings } from './components/Menu'
-import { useChessGame, type GameStatus } from './game/useChessGame'
+import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
 
 function statusText(s: GameStatus): string {
@@ -13,8 +13,14 @@ function statusText(s: GameStatus): string {
   return `Ruch: ${side}`
 }
 
+const SPEED_LABEL: Record<AnimSpeed, string> = { normal: 'Animacje: normalne', fast: 'Animacje: szybkie', off: 'Animacje: wyłączone' }
+const NEXT_SPEED: Record<AnimSpeed, AnimSpeed> = { normal: 'fast', fast: 'off', off: 'normal' }
+
 export default function App() {
-  const game = useChessGame()
+  const [animSpeed, setAnimSpeed] = useState<AnimSpeed>('normal')
+  const game = useChessGame(animSpeed)
+  // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
+  if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
   const [screen, setScreen] = useState<'menu' | 'game'>('menu')
   const [settings, setSettings] = useState<GameSettings>({
     mode: 'local',
@@ -46,6 +52,9 @@ export default function App() {
           Nowa gra
         </button>
       </div>
+      <button className="btn speed" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
+        {SPEED_LABEL[animSpeed]}
+      </button>
       <div className="matchup">
         {RACES[settings.races.w].name} (białe) vs {RACES[settings.races.b].name} (czarne)
       </div>

@@ -46,11 +46,15 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Topór i tarcza jako osobne modele, trzymane w dłoniach (tarcza w kolorze drużyny)
 - [ ] Odchudzenie pliku modelu dla telefonu (teraz 13,9 MB, głównie tekstury 4096)
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
-- [ ] Ładna plansza: kamień, drewno, ozdobna rama
+- [ ] 4 areny (po jednej na rasę), zrobimy **po** postaciach i animacjach
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
 - [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
-- [ ] Test: pionek bije pionka z pełną animacją, iskrami i pyłem
-- [ ] Przełącznik „szybkie animacje / bez animacji”
+- [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
+- [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)
+- [x] Skoczek przeskakuje łukiem
+- [x] Przełącznik „Animacje: normalne / szybkie / wyłączone”
+- [ ] Prawdziwe animacje krasnoluda z Meshy lub Mixamo
+- [ ] Iskry, pył i dźwięki przy biciu
 
 ## Etap 4: Gra z komputerem
 

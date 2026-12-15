@@ -64,6 +64,12 @@ Na pewno będą trzy:
 2. **Z komputerem**: gra przeciwko telefonowi (Etap 4).
 3. **Online**: z innym graczem przez internet (Etap 7).
 
+## Areny ✅ (ustalone 2026-12-15, do zrobienia później)
+
+- Będą **4 areny**, po jednej dla każdej rasy (tak jak 4 drużyny).
+- Plansza i otoczenie zmienią się na pasujące do tematu (np. krasnoludzka kuźnia w górach).
+- Kolejność: **najpierw postacie i animacje**, areny później.
+
 ## Co jeszcze może być w grze (pomysły na później)
 
 - animacje ataku przy biciu figury,

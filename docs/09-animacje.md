@@ -47,9 +47,23 @@ rodzaj szkieletu. Wtedy **jeden zestaw animacji pasuje do wszystkich**: nie trze
 animować każdej postaci osobno. Osobne animacje potrzebne tylko dla nietypowych
 postaci (np. golem, krasnolud na baranie).
 
+## Co już działa w kodzie (2026-12-15)
+
+- **Reżyseria ruchów** (`src/game/choreography.ts`): w każdej chwili ruchu gra wie,
+  gdzie stoi postać, w którą stronę patrzy i co robi (`idle`, `walk`, `attack`, `hit`, `death`).
+- Zwykły ruch: postać obraca się i idzie (0,6 s). Skoczek skacze łukiem.
+- Bicie (2 s): podejście, atak, ofiara pada i znika, zwycięzca wchodzi na pole.
+  Ofiara odwraca się w stronę atakującego.
+- Gdy model **nie ma** animacji: zastępczy „wypad” do przodu i przewracanie się.
+- Gdy model **ma** animacje: gra sama je znajdzie po nazwach (np. „Idle”, „Walking”,
+  „Attack”, „Hit_Reaction”, „Death”) i odtworzy (`src/components/models/GltfCharacter.tsx`).
+  Wystarczy podmienić plik GLB na wersję z animacjami.
+- Przycisk w prawym dolnym rogu: **Animacje: normalne / szybkie / wyłączone**.
+- Podczas animacji nie da się wykonać kolejnego ruchu.
+
 ## Plan
 
-1. Najpierw: krasnolud z Meshy **bez animacji**, sprawdzamy wygląd w grze.
+1. ✅ Krasnolud z Meshy **bez animacji** w grze, wygląd zaakceptowany.
 2. Potem: szkielet i animacje dla tego jednego krasnoluda (spoczynek, chód, atak, śmierć).
 3. Test: **pionek-krasnolud bije pionka-krasnoluda**, cały scenariusz z iskrami.
 4. Gdy test się spodoba, robimy tak samo z kolejnymi postaciami.

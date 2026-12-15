@@ -14,9 +14,17 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Powstały instrukcje: `08-meshy-instrukcja.md` (z doświadczeniami) i `09-animacje.md`.
 - Ustalone: animacje z Meshy albo z Mixamo (szkielet zgodny z Mixamo).
 
+- Autor: krasnolud „super”. Decyzja: **4 areny** (po jednej na rasę), ale **później**.
+  Teraz priorytet: dopracowanie postaci, animacje i reszta.
+- Zrobiona **reżyseria ruchów**: postacie chodzą, obracają się, skoczek skacze,
+  przy biciu atakujący podchodzi i uderza, ofiara pada i znika (animacje zastępcze,
+  dopóki model nie ma własnych). Przełącznik szybkości animacji.
+- Gra sama rozpozna animacje w pliku GLB po nazwach i je odtworzy.
+
 **Następny krok:**
-- Autor ocenia krasnoluda w grze.
-- Animacje krasnoluda (spoczynek, chód, atak, trafienie, śmierć) w Meshy lub Mixamo.
+- Autor: animacje krasnoluda w Meshy (spoczynek, chód, atak, trafienie, śmierć),
+  pobranie GLB z „Wszystko dodane”.
+- Autor: topór i tarcza w Meshy (opisy w `08-meshy-instrukcja.md`).
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.
 
