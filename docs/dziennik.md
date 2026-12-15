@@ -36,9 +36,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   dźwięki (świst, brzęk, tąpnięcie, kroki) stworzone w kodzie. Przycisk dźwięku.
 - Tryb zwolnionego tempa `?slow=10` do sprawdzania animacji na zrzutach.
 
+- Efekty zaakceptowane („pasuje na razie”).
+- Powstały opisy do Meshy dla reszty krasnoludów (`10-postacie-krasnoludy.md`).
+- **Król krasnoludów w grze** (z animacją trafienia). Miecz dwuręczny za ciężki, czeka na Remesh.
+
 **Następny krok:**
-- Autor ocenia efekty i dźwięki (Claude nie słyszy dźwięków, sprawdził tylko, że kod działa).
-- Kolejne postacie krasnoludów (wieża, skoczek, goniec, hetman, król).
+- Remesh miecza króla (~1 500 ścian), potem Claude przypnie go do dłoni.
+- Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.

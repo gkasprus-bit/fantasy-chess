@@ -49,6 +49,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
 - [ ] 4 areny (po jednej na rasę), zrobimy **po** postaciach i animacjach
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
+  - Krasnoludy: [x] pionek, [x] król (bez miecza), [ ] hetman, [ ] goniec, [ ] skoczek, [ ] wieża
 - [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
 - [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)

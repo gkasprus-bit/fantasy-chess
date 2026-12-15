@@ -37,6 +37,11 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
         { url: DWARF_SHIELD, bone: 'mixamorigLeftForeArm', size: 0.4, grip: [0, 0, 0], position: [-9, 12, 0], rotation: [0, 0, 0], turn: 90 },
       ],
     },
+    k: {
+      url: '/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb',
+      height: 1.25,
+      // Two-handed sword: waiting for a lighter version (Remesh) before it is attached.
+    },
   },
 }
 
