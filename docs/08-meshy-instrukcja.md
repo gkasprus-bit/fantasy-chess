@@ -148,6 +148,8 @@ Telefon musi naraz pokazać 32 figury, więc model musi być „lekki”.
    - Możesz go przeciągnąć prosto do VS Code: w panelu po lewej
      rozwiń `public`, potem upuść plik na folder `models`.
 3. Napisz do Claude: **„model krasnoluda jest w public/models”**.
+4. Claude uruchomi skrypt `narzedzia/zmniejsz-modele.py`: zmniejsza tekstury w pliku do 1024 punktów
+   (JPEG), bo Meshy czasem daje 4096, a to spowalnia grę. Oryginał trafia do `modele-zrodlowe/`.
 
 Claude wczyta go do gry w miejsce krasnoluda z brył, dopasuje wielkość
 i zrobi zrzut ekranu, żebyście mogli porównać.

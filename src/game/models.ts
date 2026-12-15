@@ -45,6 +45,11 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
         { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.62, grip: [0, 0.72, 0], position: [0, 9, 2], rotation: [-90, 90, 0], turn: -45 },
       ],
     },
+    // Rook: a stone golem (fights with its fists, no weapon)
+    r: {
+      url: '/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb',
+      height: 1.05,
+    },
   },
 }
 

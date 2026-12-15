@@ -4,6 +4,35 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-15 (wieczór): golem i płynność gry
+
+**Zrobione:**
+- Autor zrobił **wieżę krasnoludów: kamiennego golema** (bije pięściami, bez broni).
+  Jest w grze, wysokość 1,05. Ma animacje: chód, bieg, cios obiema pięściami.
+  Nie ma animacji spoczynku ani śmierci: stoi nieruchomo, a przy biciu pada animacją zastępczą.
+- Autor: gra chodzi ciężko i podejrzewał tło. **Pomiar pokazał, że to nie tło**
+  (wyłączenie tła dało tylko +2 klatki). Prawdziwe przyczyny:
+  1. gra rysowała obraz w pełnej ostrości ekranu (na telefonie 3× więcej punktów w każdą stronę),
+  2. efekt cieni w zakamarkach (ambient occlusion) był najdroższy,
+  3. tekstury modeli były ogromne (do 4096 punktów, golem ważył 40 MB).
+- Poprawki:
+  - ostrość obrazu ograniczona do 1,5 (na oko różnicy nie widać),
+  - nowy przycisk **„Grafika: wysoka / niska”**; telefony startują na niskiej
+    (bez cieni w zakamarkach i bez wygładzania krawędzi),
+  - skrypt `narzedzia/zmniejsz-modele.py` zmniejsza tekstury modeli do 1024 (JPEG).
+    Modele razem: **105 MB → 11 MB**. Oryginały leżą w `modele-zrodlowe/` (tylko na tym komputerze, nie w git),
+  - tło kopalni zamienione z PNG (2,4 MB) na JPG (0,7 MB).
+- Wynik na mocnym Macu z bardzo ostrym ekranem: **12 → 48 klatek na sekundę** (wysoka),
+  **60** (niska, czyli maksimum).
+- Przy okazji znaleziony błąd: na prawdziwej karcie graficznej podświetlone pola i jasne miejsca tła
+  miały **czarne plamy**. Winne były dwa filtry koloru (nasycenie i kontrast) działające razem.
+  Usunięte, plamy zniknęły.
+
+**Następny krok:**
+- Autor sprawdza, czy gra chodzi płynnie (i jak wygląda „Grafika: niska”).
+- Kolejne krasnoludy: hetman, goniec, skoczek. Po pobraniu z Meshy Claude zmniejszy tekstury skryptem.
+- Golemowi można dorobić w Meshy animację **spoczynku (Idle)** i **śmierci**, wtedy będzie żywszy.
+
 ## 2026-12-15
 
 **Zrobione:**

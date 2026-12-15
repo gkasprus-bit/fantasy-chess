@@ -34,7 +34,7 @@ To jest **wzór**, do którego dążymy. Najważniejsze cechy:
 ## Tło jaskini: obraz z ChatGPT (2026-12-15)
 
 - Skybox AI okazał się za drogi. Autor zrobił **szeroki obraz (2:1) w ChatGPT** na podstawie konceptu:
-  `public/arenas/kopalnia-tlo.png` (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
+  `public/arenas/kopalnia-tlo.jpg` (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
 - Zamysł autora: **plansza, figury i łańcuchy w 3D, a tło to obraz z ChatGPT rozciągnięty dookoła.**
 - Gra **rozciąga jeden obraz na całe 360°** (walec, zachowane proporcje 2:1).
   Środek obrazu (otchłań z łukiem) jest **przed graczem**; krawędzie stykają się **za graczem**

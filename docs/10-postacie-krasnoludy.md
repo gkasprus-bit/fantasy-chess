@@ -19,6 +19,9 @@ Wysokości w grze (ustawia Claude): pionek 0,85, wieża 1,0, skoczek 1,0, goniec
 
 ## Wieża: kamienny golem
 
+**Zrobione (2026-12-15).** Plik `Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb`, wysokość w grze 1,05.
+Animacje w pliku: Walking, Running, Punch_Forward_with_Both_Fists. Brakuje: Idle (spoczynek) i śmierci.
+
 ```
 Create a 3D game character for a mobile chess game: the ROOK piece of a dwarf army.
 Same art style as my dwarf warrior pawn: stylized, chunky, hand-painted.

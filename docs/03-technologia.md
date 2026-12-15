@@ -40,6 +40,16 @@ Modele postaci w formacie **GLB/glTF** (standardowy format 3D dla przeglądarek)
 Na start są proste figurki zastępcze, a potem prawdziwe postacie (szczegóły w [04-grafika.md](04-grafika.md)).
 Postacie muszą być „lekkie” (low-poly), bo na telefonie jest naraz 32 figury.
 
+## Płynność gry (pomiar z 2026-12-15)
+
+- Najwięcej kosztuje: **ostrość obrazu** i efekt **ambient occlusion**. Tło kopalni prawie nic.
+- Ostrość jest ograniczona do 1,5 (`src/game/quality.ts`), na niskiej grafice do 1.
+- Przycisk „Grafika: wysoka / niska”: niska wyłącza ambient occlusion i wygładzanie krawędzi.
+  Telefony (ekran dotykowy) startują na niskiej.
+- Tekstury modeli: maks. 1024 punkty, JPEG. Skrypt: `python3 narzedzia/zmniejsz-modele.py`
+  (zmniejsza tylko nowe pliki, oryginały kopiuje do `modele-zrodlowe/`, poza gitem).
+- Filtrów nasycenia i kontrastu nie używamy: razem robiły czarne plamy na prawdziwej karcie graficznej.
+
 ## Jak będzie wyglądał folder projektu (plan)
 
 ```

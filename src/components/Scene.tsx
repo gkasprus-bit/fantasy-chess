@@ -12,6 +12,7 @@ import { arenaFor } from '../game/arenas'
 import { DefaultArena } from './arena/DefaultArena'
 import { MineArena } from './arena/MineArena'
 import type { Color } from 'chess.js'
+import { pixelRatio, type Quality } from '../game/quality'
 
 type Game = ReturnType<typeof useChessGame>
 
@@ -30,11 +31,11 @@ function initialCamera(): [number, number, number] {
   return portrait ? [0, 13 * SQUARE, 12 * SQUARE] : [0, 8.5 * SQUARE, 9.5 * SQUARE]
 }
 
-export function Scene({ game, races, sound }: { game: Game; races: Record<Color, RaceId>; sound: boolean }) {
+export function Scene({ game, races, sound, quality }: { game: Game; races: Record<Color, RaceId>; sound: boolean; quality: Quality }) {
   // The battle takes place in the home arena of the race playing White.
   const arena = arenaFor(races.w)
   return (
-    <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
+    <Canvas shadows dpr={pixelRatio(quality)} camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
       {/* Textures load in the background; until then the arena simply isn't drawn */}
       <Suspense fallback={null}>
         {arena.id === 'mine' ? <MineArena /> : <DefaultArena />}
@@ -53,7 +54,7 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
       ))}
 
       <Effects events={game.effects} sound={sound} />
-      <PostEffects />
+      <PostEffects quality={quality} />
 
       <OrbitControls
         enablePan={false}

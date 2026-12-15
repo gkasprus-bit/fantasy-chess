@@ -56,6 +56,9 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Panorama 360° (equirectangular)** | Obraz „dookoła”, rozciągnięty na prostokąt 2:1, który gra owija wokół sceny jako tło. |
 | **Tekstura PBR** | Zestaw obrazków: kolor, wypukłości (normal map) i połysk (roughness). Daje realistyczne powierzchnie. |
 | **Bloom (poświata)** | Efekt, w którym jasne światła „rozlewają” blask wokół siebie. |
-| **Ambient occlusion (AO)** | Przyciemnienie zakamarków i miejsc styku, które dodaje obrazowi głębi. |
+| **Ambient occlusion (AO)** | Przyciemnienie zakamarków i miejsc styku, które dodaje obrazowi głębi. Najdroższy efekt w grze, na niskiej grafice wyłączony. |
+| **Klatki na sekundę (FPS)** | Ile razy na sekundę gra rysuje nowy obraz. 60 to płynnie, poniżej 30 widać szarpanie. |
+| **Ostrość obrazu (pixel ratio)** | Ile punktów gra rysuje na jeden punkt ekranu. Telefony mają 3; rysowanie 1,5 to 4 razy mniej pracy, a na oko prawie bez różnicy. |
+| **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

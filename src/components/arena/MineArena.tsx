@@ -180,7 +180,7 @@ function CornerBlock({ x, z }: { x: number; z: number }) {
 }
 
 /** The painted picture of the cavern (made with ChatGPT), in public/arenas/. */
-const BACKDROP_URL = '/arenas/kopalnia-tlo.png'
+const BACKDROP_URL = '/arenas/kopalnia-tlo.jpg'
 const BACKDROP_RADIUS = 32
 
 /**

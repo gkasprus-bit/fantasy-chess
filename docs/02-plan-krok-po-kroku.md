@@ -45,7 +45,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Test: prawdziwy model krasnoluda z Meshy wczytany z pliku GLB (2026-12-15)
 - [x] Topór i tarcza jako osobne modele, trzymane w dłoniach (2026-12-15)
 - [ ] Tarcza w kolorze drużyny (na razie: broń czarnych przyciemniona jak postać)
-- [ ] Odchudzenie pliku modelu dla telefonu (teraz 13,9 MB, głównie tekstury 4096)
+- [x] Odchudzenie modeli dla telefonu (tekstury 1024 JPEG, skrypt `narzedzia/zmniejsz-modele.py`; razem 11 MB)
+- [x] Ustawienie jakości grafiki (wysoka / niska) i ograniczona ostrość obrazu
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
 - [ ] 4 areny (po jednej na rasę)
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
@@ -53,7 +54,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
-  - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [ ] hetman, [ ] goniec, [ ] skoczek, [ ] wieża
+  - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [ ] hetman, [ ] goniec, [ ] skoczek, [x] wieża (golem; brak animacji spoczynku i śmierci)
 - [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
 - [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)

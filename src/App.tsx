@@ -4,6 +4,7 @@ import { Scene } from './components/Scene'
 import { Menu, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
+import { defaultQuality, type Quality } from './game/quality'
 
 function statusText(s: GameStatus): string {
   const side = s.turn === 'w' ? 'Białe' : 'Czarne'
@@ -20,6 +21,7 @@ const NEXT_SPEED: Record<AnimSpeed, AnimSpeed> = { normal: 'fast', fast: 'off', 
 export default function App() {
   const [animSpeed, setAnimSpeed] = useState<AnimSpeed>('normal')
   const [sound, setSound] = useState(true)
+  const [quality, setQuality] = useState<Quality>(defaultQuality)
   // Browsers allow sound only after the first tap on the page.
   useEffect(() => {
     window.addEventListener('pointerdown', unlockAudio, { once: true })
@@ -49,7 +51,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Scene game={game} races={settings.races} sound={sound} />
+      <Scene game={game} races={settings.races} sound={sound} quality={quality} />
       <div className="hud">
         <button className="btn" onClick={() => setScreen('menu')}>
           Menu
@@ -65,6 +67,9 @@ export default function App() {
         </button>
         <button className="btn small" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
           {SPEED_LABEL[animSpeed]}
+        </button>
+        <button className="btn small" onClick={() => setQuality(quality === 'high' ? 'low' : 'high')}>
+          {quality === 'high' ? 'Grafika: wysoka' : 'Grafika: niska'}
         </button>
       </div>
       <div className="matchup">
