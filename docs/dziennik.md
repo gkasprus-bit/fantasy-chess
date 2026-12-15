@@ -40,8 +40,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Powstały opisy do Meshy dla reszty krasnoludów (`10-postacie-krasnoludy.md`).
 - **Król krasnoludów w grze** (z animacją trafienia). Miecz dwuręczny za ciężki, czeka na Remesh.
 
+- Decyzja autora **na przyszłość**: ta sama rasa nie gra przeciwko sobie, postacie w jednym
+  (oryginalnym) kolorze, walka na arenie rasy, która zaczyna. Zapisane w `01-wizja-gry.md`.
+
+- Miecz króla odchudzony (1 500 ścian) i przypięty do prawej dłoni.
+
 **Następny krok:**
-- Remesh miecza króla (~1 500 ścian), potem Claude przypnie go do dłoni.
 - Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.

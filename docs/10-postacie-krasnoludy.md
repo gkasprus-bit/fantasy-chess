@@ -161,7 +161,8 @@ Export: one GLB file with the model, the skeleton and all animations.
 ## Stan (2026-12-15)
 
 - **Król** w grze: 10 000 ścian, 6 animacji (z „trafieniem”: `Hit_Reaction_1`), wysokość 1,25.
-- **Miecz dwuręczny króla**: pierwsza wersja ma 706 000 ścian (34 MB), więc trzeba zrobić Remesh ~1 500.
+- **Miecz dwuręczny króla**: po Remesh 1 500 ścian, w prawej dłoni, ostrze do przodu.
+  Uwaga: w pliku miecza rękojeść jest „u góry” (odwrotnie niż topór), stąd inny `grip` i obrót w `models.ts`.
 
 ## Broń do zrobienia potem (Text to 3D, bez rigu, tekstura 1024, Remesh ok. 1 500)
 

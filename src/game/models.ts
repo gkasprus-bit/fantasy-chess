@@ -22,6 +22,7 @@ export type CharacterModel = { url: string; height: number; attachments?: Attach
 
 const DWARF_AXE = '/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb'
 const DWARF_SHIELD = '/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb'
+const DWARF_KING_SWORD = '/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_texture_remesh_tri.glb'
 
 /**
  * Real 3D character models (GLB files in public/models/).
@@ -40,7 +41,9 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     k: {
       url: '/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb',
       height: 1.25,
-      // Two-handed sword: waiting for a lighter version (Remesh) before it is attached.
+      attachments: [
+        { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.62, grip: [0, 0.72, 0], position: [0, 9, 2], rotation: [-90, 90, 0], turn: -45 },
+      ],
     },
   },
 }
