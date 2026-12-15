@@ -42,7 +42,7 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       url: '/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb',
       height: 1.25,
       attachments: [
-        { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.95, grip: [0, 0.72, 0], position: [0, 9, 2], rotation: [-90, 90, 0], turn: -45 },
+        { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.95, grip: [0, 0.72, 0], position: [0, 12.5, 2], rotation: [-90, 90, 0], turn: -45 },
       ],
     },
     // Rook: a stone golem (fights with its fists, no weapon)

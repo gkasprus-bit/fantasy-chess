@@ -29,6 +29,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Usunięte, plamy zniknęły.
 
 - Autor: miecz króla za mały. Powiększony o ok. połowę (0,62 → 0,95 wysokości króla).
+  Rękojeść przesunięta głębiej w dłoń (w stronę palców), bo leżała na nadgarstku.
 
 **Następny krok:**
 - Autor sprawdza, czy gra chodzi płynnie (i jak wygląda „Grafika: niska”).
