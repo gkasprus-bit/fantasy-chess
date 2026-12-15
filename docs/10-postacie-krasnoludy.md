@@ -49,6 +49,9 @@ Export: one GLB file with the model, the skeleton and all animations.
 
 ## Skoczek: krasnolud na górskim baranie
 
+**Zrobione (2026-12-15).** Plik `Meshy_AI_Dwarf_Ram_Knight_Rig_20261215_animate.glb`, wysokość 1,0,
+szkielet czworonoga. Animacje: Walking, Running. Brakuje: spoczynku, ataku, śmierci.
+
 ```
 Create a 3D game character for a mobile chess game: the KNIGHT piece of a dwarf army.
 Same art style as my dwarf warrior pawn: stylized, chunky, hand-painted.

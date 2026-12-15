@@ -30,6 +30,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 - Autor: miecz króla za mały. Powiększony o ok. połowę (0,62 → 0,95 wysokości króla).
   Rękojeść przesunięta głębiej w dłoń (w stronę palców), bo leżała na nadgarstku.
+- Autor zrobił **skoczka: krasnoluda na baranie górskim** (szkielet czworonoga). W grze, wysokość 1,0.
+  Plik zmniejszony 35,6 MB → 2,1 MB. Ma tylko chód i bieg; skok nad figurami działa.
+  Brakuje: spoczynku, ataku, śmierci (atak i upadek zastępcze).
 
 **Następny krok:**
 - Autor sprawdza, czy gra chodzi płynnie (i jak wygląda „Grafika: niska”).

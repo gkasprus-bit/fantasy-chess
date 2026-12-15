@@ -54,7 +54,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
-  - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [ ] hetman, [ ] goniec, [ ] skoczek, [x] wieża (golem; brak animacji spoczynku i śmierci)
+  - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [ ] hetman, [ ] goniec, [x] skoczek (baran; tylko chód i bieg), [x] wieża (golem; brak animacji spoczynku i śmierci)
 - [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
 - [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)
