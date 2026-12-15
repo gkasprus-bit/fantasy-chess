@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { Phase } from '../../game/choreography'
 import type { Attachment as AttachmentSpec } from '../../game/models'
 import { Attachment } from './Attachment'
+import { TIME_SCALE } from '../../game/time'
 
 /**
  * How animation clip names are recognised (names differ between Meshy, Mixamo, etc.).
@@ -101,7 +102,8 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, tint, attachme
     return { object, scale, offset, modelHeight: size.y, boneScales }
   }, [scene, height, tint, attachments])
 
-  const { actions, names } = useAnimations(animations, root)
+  const { actions, names, mixer } = useAnimations(animations, root)
+  mixer.timeScale = TIME_SCALE
 
   const clipFor = useMemo(() => {
     const map: Partial<Record<Phase, string>> = {}

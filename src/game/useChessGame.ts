@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
 import { DURATION, type Dying, type Motion } from './choreography'
+import { now as gameNow, TIME_SCALE } from './time'
+import { effectsForMotion, instantCaptureEffects, type EffectEvent } from './effects'
 
 /** One piece on the board. The id stays the same for the whole game, so the 3D figure can walk between squares. */
 export type PieceState = {
@@ -92,6 +94,10 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const [pieces, setPieces] = useState(() => initialPieces(chessRef.current))
+  const piecesRef = useRef(pieces)
+  piecesRef.current = pieces
+  /** Particles and sounds waiting for their moment (see game/effects.ts) */
+  const [effects, setEffects] = useState<EffectEvent[]>([])
   const [selected, setSelected] = useState<Square | null>(null)
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null)
   const [version, setVersion] = useState(0)
@@ -112,16 +118,22 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
     try {
       // For now a pawn reaching the last rank always becomes a queen.
       const move = chessRef.current.move({ from, to, promotion: 'q' })
-      const now = performance.now()
-      setPieces((prev) => {
-        const result = applyMove(prev, move, now, SPEED_FACTOR[speedRef.current])
-        busyUntil.current = now + result.duration
-        if (result.victimId) {
-          const id = result.victimId
-          timers.current.push(window.setTimeout(() => setPieces((cur) => cur.filter((p) => p.id !== id)), result.duration))
-        }
-        return result.pieces
-      })
+      const now = gameNow()
+      const result = applyMove(piecesRef.current, move, now, SPEED_FACTOR[speedRef.current])
+      piecesRef.current = result.pieces
+      setPieces(result.pieces)
+      busyUntil.current = now + result.duration
+      if (result.victimId) {
+        const id = result.victimId
+        timers.current.push(window.setTimeout(() => setPieces((cur) => cur.filter((p) => p.id !== id)), result.duration / TIME_SCALE))
+      }
+      const newEffects =
+        result.duration > 0
+          ? result.pieces.flatMap((p) => (p.motion && p.motion.start === now ? effectsForMotion(p.motion) : []))
+          : move.captured
+            ? instantCaptureEffects(move.to, now)
+            : []
+      setEffects((prev) => [...prev.filter((e) => e.at > now - 3000), ...newEffects])
       setLastMove({ from: move.from, to: move.to })
       setVersion((v) => v + 1)
       return true
@@ -132,7 +144,7 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
 
   const onSquareClick = useCallback(
     (square: Square) => {
-      if (performance.now() < busyUntil.current) return
+      if (gameNow() < busyUntil.current) return
       if (selected && legalTargets.includes(square)) {
         makeMove(selected, square)
         setSelected(null)
@@ -156,6 +168,7 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
     busyUntil.current = 0
     chessRef.current = new Chess()
     setPieces(initialPieces(chessRef.current))
+    setEffects([])
     setSelected(null)
     setLastMove(null)
     setVersion((v) => v + 1)
@@ -173,5 +186,5 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
     ? (pieces.find((p) => p.type === 'k' && p.color === status.turn && !p.dying)?.square ?? null)
     : null
 
-  return { pieces, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame }
+  return { pieces, effects, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame }
 }

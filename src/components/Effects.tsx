@@ -1,0 +1,147 @@
+import { useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, BufferAttribute, CanvasTexture, NormalBlending, Points, PointsMaterial, type Texture } from 'three'
+import type { EffectEvent, EffectKind } from '../game/effects'
+import { playSound } from '../game/sound'
+import { now as gameNow, TIME_SCALE } from '../game/time'
+
+/** How each particle effect looks and behaves. */
+type BurstStyle = {
+  count: number
+  life: number
+  color: string
+  additive: boolean
+  /** Starting speed range */
+  speed: [number, number]
+  /** How much the particles fly up (0 = flat along the ground) */
+  lift: number
+  gravity: number
+  /** Particle size at start and at the end */
+  size: [number, number]
+  opacity: number
+}
+
+const STYLES: Partial<Record<EffectKind, BurstStyle>> = {
+  sparks: { count: 60, life: 0.6, color: '#ffd27a', additive: true, speed: [0.7, 1.9], lift: 0.8, gravity: -4, size: [0.2, 0.07], opacity: 1 },
+  dust: { count: 34, life: 1.2, color: '#c9b597', additive: false, speed: [0.5, 1.1], lift: 0.35, gravity: 0, size: [0.4, 0.85], opacity: 0.8 },
+  poof: { count: 44, life: 1.4, color: '#e2d7c2', additive: false, speed: [0.3, 0.8], lift: 1.3, gravity: 0.3, size: [0.45, 0.95], opacity: 0.85 },
+  landing: { count: 16, life: 0.8, color: '#b8a184', additive: false, speed: [0.3, 0.8], lift: 0.15, gravity: 0, size: [0.18, 0.4], opacity: 0.55 },
+}
+
+/** Soft round dot, drawn once, used for all particles. */
+let dotTexture: Texture | null = null
+function dot(): Texture {
+  if (!dotTexture) {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 64
+    const g = canvas.getContext('2d')!
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+    grad.addColorStop(0, 'rgba(255,255,255,1)')
+    grad.addColorStop(0.4, 'rgba(255,255,255,0.6)')
+    grad.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, 64, 64)
+    dotTexture = new CanvasTexture(canvas)
+  }
+  return dotTexture
+}
+
+type Burst = { id: number; style: BurstStyle; x: number; y: number; z: number; born: number }
+
+function BurstPoints({ burst }: { burst: Burst }) {
+  const points = useRef<Points>(null)
+  const { style } = burst
+
+  const { positions, velocities } = useMemo(() => {
+    const positions = new Float32Array(style.count * 3)
+    const velocities = new Float32Array(style.count * 3)
+    for (let i = 0; i < style.count; i++) {
+      const angle = Math.random() * Math.PI * 2
+      const speed = style.speed[0] + Math.random() * (style.speed[1] - style.speed[0])
+      const up = style.lift * (0.3 + Math.random())
+      velocities[i * 3] = Math.cos(angle) * speed
+      velocities[i * 3 + 1] = up * speed
+      velocities[i * 3 + 2] = Math.sin(angle) * speed
+      positions[i * 3] = burst.x
+      positions[i * 3 + 1] = burst.y
+      positions[i * 3 + 2] = burst.z
+    }
+    return { positions, velocities }
+  }, [burst, style])
+
+  useFrame((_, realDelta) => {
+    const p = points.current
+    if (!p) return
+    const delta = realDelta * TIME_SCALE
+    const age = (gameNow() - burst.born) / 1000
+    const t = Math.min(age / style.life, 1)
+    const material = p.material as PointsMaterial
+    material.opacity = style.opacity * (1 - t) * (1 - t)
+    material.size = style.size[0] + (style.size[1] - style.size[0]) * t
+    p.visible = t < 1
+    const attr = p.geometry.getAttribute('position') as BufferAttribute
+    const arr = attr.array as Float32Array
+    const drag = style.additive ? 1 : Math.pow(0.15, delta)
+    for (let i = 0; i < style.count; i++) {
+      velocities[i * 3] *= drag
+      velocities[i * 3 + 2] *= drag
+      velocities[i * 3 + 1] = velocities[i * 3 + 1] * drag + style.gravity * delta
+      arr[i * 3] += velocities[i * 3] * delta
+      arr[i * 3 + 1] = Math.max(0.11, arr[i * 3 + 1] + velocities[i * 3 + 1] * delta)
+      arr[i * 3 + 2] += velocities[i * 3 + 2] * delta
+    }
+    attr.needsUpdate = true
+  })
+
+  return (
+    <points ref={points} frustumCulled={false} raycast={() => null} renderOrder={style.additive ? 10 : 0}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={dot()}
+        color={style.color}
+        size={style.size[0]}
+        sizeAttenuation
+        transparent
+        depthWrite={false}
+        // Sparks glow on top, even where the fighters' bodies overlap the point of impact.
+        depthTest={!style.additive}
+        blending={style.additive ? AdditiveBlending : NormalBlending}
+      />
+    </points>
+  )
+}
+
+/**
+ * Plays each effect at its moment: shows the particles and makes the sound.
+ * Events come from the game (see game/effects.ts).
+ */
+export function Effects({ events, sound }: { events: EffectEvent[]; sound: boolean }) {
+  const fired = useRef(new Set<number>())
+  const [bursts, setBursts] = useState<Burst[]>([])
+
+  useFrame(() => {
+    const now = gameNow()
+    const due = events.filter((e) => e.at <= now && !fired.current.has(e.id))
+    if (!due.length) return
+    const fresh: Burst[] = []
+    for (const e of due) {
+      fired.current.add(e.id)
+      // Skip effects that are long overdue (e.g. the tab was in the background).
+      if (now - e.at > 500) continue
+      if (sound) playSound(e.kind)
+      const style = STYLES[e.kind]
+      if (style) fresh.push({ id: e.id, style, x: e.x, y: e.y, z: e.z, born: now })
+    }
+    setBursts((prev) => [...prev.filter((b) => now - b.born < b.style.life * 1000), ...fresh])
+  })
+
+  return (
+    <>
+      {bursts.map((b) => (
+        <BurstPoints key={b.id} burst={b} />
+      ))}
+    </>
+  )
+}

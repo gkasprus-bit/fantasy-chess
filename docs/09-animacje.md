@@ -73,11 +73,30 @@ Plik z Meshy zawiera: `Idle_9` (2 s), `Walking` (1 s), `Running`, `Double_Combo_
 - Każdy pionek oddycha w innym rytmie (losowy start animacji spoczynku).
 - Zaznaczona postać się **nie unosi** (tylko pole robi się zielone).
 
+## Efekty i dźwięki (2026-12-15)
+
+Wszystko zrobione w kodzie, **bez plików z internetu** (w 100% nasze):
+
+| Moment bicia | Efekt | Dźwięk |
+|---|---|---|
+| początek ataku | | świst zamachu |
+| trafienie | błysk i iskry (zawsze na wierzchu) | metaliczny brzęk |
+| ofiara upada | pył przy ziemi | głuche tąpnięcie |
+| ofiara znika | obłok | „puf” |
+| wejście na pole | | krok |
+
+Skoczek po skoku: mały pył i mocniejszy krok. Zwykły ruch: krok.
+Pliki: `src/game/effects.ts` (kiedy i gdzie), `src/components/Effects.tsx` (cząsteczki),
+`src/game/sound.ts` (dźwięki). Przycisk w prawym dolnym rogu: **Dźwięk: wł./wył.**
+
+**Zwolnione tempo do testów:** dopisz do adresu `?slow=10`, a wszystko dzieje się 10× wolniej
+(działa tylko podczas pracy nad grą, nie w wydanej wersji).
+
 ## Plan
 
 1. ✅ Krasnolud z Meshy **bez animacji** w grze, wygląd zaakceptowany.
 2. ✅ Szkielet i animacje dla krasnoluda (spoczynek, chód, atak, śmierć).
-3. ✅ Test: **pionek-krasnolud bije pionka-krasnoluda**. Do dodania: iskry, pył, dźwięk.
+3. ✅ Test: **pionek-krasnolud bije pionka-krasnoluda**, z iskrami, pyłem i dźwiękiem.
 4. Gdy test się spodoba, robimy tak samo z kolejnymi postaciami.
 
 W kodzie: React Three Fiber + `useAnimations` z biblioteki Drei odtwarza animacje z plików GLB.

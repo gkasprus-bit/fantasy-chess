@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { unlockAudio } from './game/sound'
 import { Scene } from './components/Scene'
 import { Menu, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
@@ -18,6 +19,12 @@ const NEXT_SPEED: Record<AnimSpeed, AnimSpeed> = { normal: 'fast', fast: 'off', 
 
 export default function App() {
   const [animSpeed, setAnimSpeed] = useState<AnimSpeed>('normal')
+  const [sound, setSound] = useState(true)
+  // Browsers allow sound only after the first tap on the page.
+  useEffect(() => {
+    window.addEventListener('pointerdown', unlockAudio, { once: true })
+    return () => window.removeEventListener('pointerdown', unlockAudio)
+  }, [])
   const game = useChessGame(animSpeed)
   // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
@@ -42,7 +49,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Scene game={game} races={settings.races} />
+      <Scene game={game} races={settings.races} sound={sound} />
       <div className="hud">
         <button className="btn" onClick={() => setScreen('menu')}>
           Menu
@@ -52,9 +59,14 @@ export default function App() {
           Nowa gra
         </button>
       </div>
-      <button className="btn speed" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
-        {SPEED_LABEL[animSpeed]}
-      </button>
+      <div className="corner">
+        <button className="btn small" onClick={() => setSound(!sound)}>
+          {sound ? 'Dźwięk: wł.' : 'Dźwięk: wył.'}
+        </button>
+        <button className="btn small" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
+          {SPEED_LABEL[animSpeed]}
+        </button>
+      </div>
       <div className="matchup">
         {RACES[settings.races.w].name} (białe) vs {RACES[settings.races.b].name} (czarne)
       </div>

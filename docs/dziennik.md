@@ -32,9 +32,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor odchudził broń w Meshy (Remesh, po 1 500 ścian). Claude przypiął **topór do prawej dłoni**
   i **tarczę do lewego przedramienia**; broń rusza się razem z animacjami.
 
+- Zrobione **efekty bicia**: błysk i iskry przy trafieniu, pył przy upadku, obłok przy znikaniu,
+  dźwięki (świst, brzęk, tąpnięcie, kroki) stworzone w kodzie. Przycisk dźwięku.
+- Tryb zwolnionego tempa `?slow=10` do sprawdzania animacji na zrzutach.
+
 **Następny krok:**
+- Autor ocenia efekty i dźwięki (Claude nie słyszy dźwięków, sprawdził tylko, że kod działa).
 - Kolejne postacie krasnoludów (wieża, skoczek, goniec, hetman, król).
-- Iskry, pył i dźwięki przy biciu.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.

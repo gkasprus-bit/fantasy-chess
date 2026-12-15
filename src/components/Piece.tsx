@@ -6,6 +6,7 @@ import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
 import { characterModel } from '../game/models'
 import { isActive, poseAt, type Phase } from '../game/choreography'
+import { now as gameNow, TIME_SCALE } from '../game/time'
 import { DwarfPawn } from './models/DwarfPawn'
 import { GltfCharacter } from './models/GltfCharacter'
 
@@ -55,11 +56,12 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
     supported.current = phases
   }, [])
 
-  useFrame((_, delta) => {
+  useFrame((_, realDelta) => {
     const g = ref.current
     const b = body.current
     if (!g || !b) return
-    const now = performance.now()
+    const delta = realDelta * TIME_SCALE
+    const now = gameNow()
     const pose = poseAt(piece.square, piece.motion, piece.dying, now)
     const smooth = 1 - Math.pow(0.0001, delta)
     const active = isActive(piece.motion, piece.dying, now)

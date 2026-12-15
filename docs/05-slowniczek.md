@@ -51,4 +51,6 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Mixamo** | Darmowa strona Adobe z gotowymi animacjami postaci. |
 | **Reżyseria / choreografia ruchów** | Część kodu, która decyduje, gdzie stoi postać i co robi w każdej chwili ruchu. |
 | **Arena** | Otoczenie planszy dopasowane do rasy (np. kuźnia krasnoludów). |
+| **Cząsteczki (particles)** | Setki małych punktów (iskry, pył), które razem tworzą efekt. |
+| **Web Audio** | Wbudowany w przeglądarkę „syntezator”, którym tworzymy dźwięki bez plików. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

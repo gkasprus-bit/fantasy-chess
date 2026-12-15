@@ -56,7 +56,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Przełącznik „Animacje: normalne / szybkie / wyłączone”
 - [x] Prawdziwe animacje krasnoluda z Meshy: spoczynek, chód, atak, śmierć (brak „trafienia”)
 - [x] Usunięte podstawki i okręgi; czarne postacie są przyciemnione
-- [ ] Iskry, pył i dźwięki przy biciu
+- [x] Iskry, pył i dźwięki przy biciu (2026-12-15), przycisk „Dźwięk: wł./wył.”
 
 ## Etap 4: Gra z komputerem
 

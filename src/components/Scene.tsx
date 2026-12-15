@@ -3,6 +3,7 @@ import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
+import { Effects } from './Effects'
 import { RACES, type RaceId } from '../game/races'
 import type { Color } from 'chess.js'
 
@@ -23,7 +24,7 @@ function initialCamera(): [number, number, number] {
   return portrait ? [0, 13, 12] : [0, 8.5, 9.5]
 }
 
-export function Scene({ game, races }: { game: Game; races: Record<Color, RaceId> }) {
+export function Scene({ game, races, sound }: { game: Game; races: Record<Color, RaceId>; sound: boolean }) {
   return (
     <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
       <color attach="background" args={['#1b1712']} />
@@ -62,6 +63,8 @@ export function Scene({ game, races }: { game: Game; races: Record<Color, RaceId
       {game.pieces.map((p) => (
         <Piece key={p.id} piece={p} race={RACES[races[p.color]]} lifted={p.square === game.selected} onClick={() => game.onSquareClick(p.square)} />
       ))}
+
+      <Effects events={game.effects} sound={sound} />
 
       <OrbitControls
         enablePan={false}

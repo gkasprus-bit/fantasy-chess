@@ -167,10 +167,17 @@ body,
   padding: 12px 48px;
 }
 
-.btn.speed {
+.corner {
   position: absolute;
   right: 12px;
   bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.btn.small {
   font-size: 13px;
   padding: 6px 12px;
 }

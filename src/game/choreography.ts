@@ -21,10 +21,10 @@ export type Dying = { start: number; duration: number; attackerFrom: Square }
 export const DURATION = { move: 0.6, capture: 3.0 }
 
 /** Moments of a capture, as fractions of its duration. */
-const CAPTURE = { approachEnd: 0.2, hit: 0.6, attackEnd: 0.72, stepStart: 0.75, vanishStart: 0.88 }
+export const CAPTURE = { approachEnd: 0.2, hit: 0.6, attackEnd: 0.72, stepStart: 0.75, vanishStart: 0.88 }
 
 /** How far before the victim the attacker stops to strike (in squares). */
-const STRIKE_DISTANCE = 0.55
+export const STRIKE_DISTANCE = 0.55
 
 export type Pose = {
   x: number
