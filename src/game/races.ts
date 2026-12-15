@@ -25,11 +25,12 @@ export const RACE_LIST = Object.values(RACES)
 
 /**
  * Team colours tell the two armies apart, which matters when both play the same race.
- * They are shown on bases, shields and banners.
+ * Black's characters get a darker tint; later shields and banners show the team colour too.
  */
-export const TEAM: Record<Color, { name: string; main: string; trim: string }> = {
-  w: { name: 'Białe', main: '#e9e0c8', trim: '#d4a63a' },
-  b: { name: 'Czarne', main: '#2a2028', trim: '#a3262e' },
+export const TEAM: Record<Color, { name: string; main: string; trim: string; tint: string | null }> = {
+  w: { name: 'Białe', main: '#e9e0c8', trim: '#d4a63a', tint: null },
+  // Black's characters are painted darker, so the armies differ even with the same race.
+  b: { name: 'Czarne', main: '#2a2028', trim: '#a3262e', tint: '#6f6470' },
 }
 
 export type GameMode = 'local' | 'computer' | 'online'

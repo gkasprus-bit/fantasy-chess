@@ -32,6 +32,13 @@ Instrukcja krok po kroku: [08-meshy-instrukcja.md](08-meshy-instrukcja.md).
 - Gra sama skaluje model do wysokości ok. 0,85 pola i stawia go na środku podstawki.
 - Do poprawy przed telefonem: tekstury są 4096 px, więc trzeba je zmniejszyć (np. do 1024).
 
+## Topór i tarcza: za ciężkie (2026-12-15)
+
+Pierwsze wersje z Meshy (Image to 3D) nie zostały odchudzone:
+topór **782 000 ścian / 31,5 MB**, tarcza **1 111 000 ścian / 40,2 MB**.
+Cel: topór ok. **1 500** ścian, tarcza ok. **1 000**, tekstury **1024**.
+Przy przedmiotach trzeba w Meshy użyć **Remesh** (albo low-poly) przed pobraniem.
+
 ## Najważniejsza zasada: tylko własne lub legalne grafiki
 
 Nie wolno brać obrazków z World of Warcraft, Hearthstone itp. (ani z Google Grafika).

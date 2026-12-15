@@ -26,8 +26,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor: **usunąć podstawki** (dziwnie sunęły pod idącą postacią). Zrobione:
   kolor drużyny to teraz cienki okrąg na polu, znika podczas ruchu.
 
+- Autor wrzucił topór i tarczę, ale są **za ciężkie** (782 tys. i 1,1 mln ścian), więc trzeba je odchudzić.
+- Autor: **usunąć okręgi** wokół postaci. Zrobione: zamiast tego czarne postacie są przyciemnione.
+
 **Następny krok:**
-- Autor: topór i tarcza w Meshy (opisy w `08-meshy-instrukcja.md`).
+- Odchudzić topór i tarczę (Remesh w Meshy), potem Claude przypnie je do dłoni.
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.
 

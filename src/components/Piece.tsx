@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { Group, MeshBasicMaterial } from 'three'
+import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
@@ -20,7 +20,6 @@ type Props = {
 const BASE_Y = 0.1
 /** Placeholder pieces rise a little when selected (characters stay on the ground) */
 const LIFT = 0.25
-const RING_OPACITY = 0.85
 
 /** Turns `from` towards `to` by fraction t, the short way round. */
 function turnTowards(from: number, to: number, t: number): number {
@@ -49,7 +48,6 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
   /** Resting direction: models face +z, so White turns around to face Black. */
   const restYaw = piece.color === 'w' ? Math.PI : 0
   const yaw = useRef(restYaw)
-  const ring = useRef<MeshBasicMaterial>(null)
   const [anim, setAnim] = useState<{ phase: Phase; seconds: number }>({ phase: 'idle', seconds: 0 })
   const phaseRef = useRef<Phase>('idle')
   const supported = useRef<Set<Phase>>(new Set())
@@ -65,12 +63,6 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
     const pose = poseAt(piece.square, piece.motion, piece.dying, now)
     const smooth = 1 - Math.pow(0.0001, delta)
     const active = isActive(piece.motion, piece.dying, now)
-
-    // Team ring on the square: shown while standing, faded out while moving.
-    if (ring.current) {
-      const target = active ? 0 : RING_OPACITY
-      ring.current.opacity += (target - ring.current.opacity) * (1 - Math.pow(0.00001, delta))
-    }
 
     if (active) {
       g.position.x = pose.x
@@ -110,17 +102,12 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
         onClick()
       }}
     >
-      {/* Thin ring in the team colour, so both armies are easy to tell apart even with the same race */}
-      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-        <ringGeometry args={[0.36, 0.42, 40]} />
-        <meshBasicMaterial ref={ring} color={team.trim} transparent opacity={RING_OPACITY} depthWrite={false} />
-      </mesh>
       {/* The body can lean, lunge and fall over */}
       <group ref={body}>
         {model ? (
           // While the GLB file loads, the dwarf built from shapes stands in.
           <Suspense fallback={<DwarfPawn color={piece.color} />}>
-            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} onSupported={onSupported} />
+            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} tint={team.tint} onSupported={onSupported} />
           </Suspense>
         ) : (
           <group position={[0, -0.1, 0]}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useAnimations, useGLTF } from '@react-three/drei'
-import { AnimationClip, Box3, Group, LoopOnce, LoopRepeat, Mesh, Object3D, Vector3, VectorKeyframeTrack } from 'three'
+import { AnimationClip, Box3, Color, Group, LoopOnce, LoopRepeat, Mesh, MeshStandardMaterial, Object3D, Vector3, VectorKeyframeTrack } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Phase } from '../../game/choreography'
 
@@ -51,6 +51,8 @@ type Props = {
   phase: Phase
   /** Length of the current phase in seconds (0 = no limit) */
   phaseSeconds: number
+  /** Colour multiplied over the model (e.g. to darken Black's army); null = original colours */
+  tint: string | null
   /** Tells the piece which phases this model can animate itself; the rest gets simple stand-in movement. */
   onSupported?: (phases: Set<Phase>) => void
 }
@@ -60,17 +62,23 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, phaseSeconds, onSupported }: Props) {
+export function GltfCharacter({ url, height, phase, phaseSeconds, tint, onSupported }: Props) {
   const { scene, animations } = useGLTF(url)
   const root = useRef<Group>(null)
   useMemo(() => removeRootMotion(animations, scene), [animations, scene])
 
   const { object, scale, offset } = useMemo(() => {
     const object = cloneSkinned(scene)
+    const tintColor = tint ? new Color(tint) : null
     object.traverse((child) => {
-      if ((child as Mesh).isMesh) {
-        child.castShadow = true
-        child.receiveShadow = true
+      const mesh = child as Mesh
+      if (!mesh.isMesh) return
+      mesh.castShadow = true
+      mesh.receiveShadow = true
+      if (tintColor && mesh.material instanceof MeshStandardMaterial) {
+        const material = mesh.material.clone()
+        material.color.multiply(tintColor)
+        mesh.material = material
       }
     })
     object.updateMatrixWorld(true)
@@ -80,7 +88,7 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, onSupported }:
     const scale = size.y > 0 ? height / size.y : 1
     const offset: [number, number, number] = [-center.x * scale, -box.min.y * scale, -center.z * scale]
     return { object, scale, offset }
-  }, [scene, height])
+  }, [scene, height, tint])
 
   const { actions, names } = useAnimations(animations, root)
 

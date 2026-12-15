@@ -54,7 +54,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Skoczek przeskakuje łukiem
 - [x] Przełącznik „Animacje: normalne / szybkie / wyłączone”
 - [x] Prawdziwe animacje krasnoluda z Meshy: spoczynek, chód, atak, śmierć (brak „trafienia”)
-- [x] Usunięte podstawki, kolor drużyny jako okrąg na polu
+- [x] Usunięte podstawki i okręgi; czarne postacie są przyciemnione
 - [ ] Iskry, pył i dźwięki przy biciu
 
 ## Etap 4: Gra z komputerem

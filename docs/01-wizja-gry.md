@@ -32,8 +32,8 @@ można rozważyć później, jako osobny tryb.
 - Żeby przy tej samej rasie odróżnić armie, każda strona ma **kolor drużyny**:
   - **Białe**: kremowy z **złotym** obramowaniem,
   - **Czarne**: ciemny z **czerwonym** obramowaniem.
-  Kolor drużyny jest na **cienkim okręgu na polu** pod stojącą postacią (znika, gdy postać idzie)
-  i na tarczach (później też na sztandarach i pelerynach).
+  **Postacie czarnych są przyciemnione** (decyzja 2026-12-15: bez okręgów na polu),
+  później kolor drużyny będzie też na tarczach (i może na sztandarach, pelerynach).
   **Bez podstawek** (decyzja 2026-12-15): podstawka sunąca pod idącą postacią wyglądała dziwnie.
   Figury zastępcze są malowane w kolorze drużyny.
 - Postacie stoją twarzą do przeciwnika (gracz widzi swoje figury od tyłu, a wrogie od przodu).
