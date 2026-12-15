@@ -28,6 +28,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   miały **czarne plamy**. Winne były dwa filtry koloru (nasycenie i kontrast) działające razem.
   Usunięte, plamy zniknęły.
 
+- Autor: miecz króla za mały. Powiększony o ok. połowę (0,62 → 0,95 wysokości króla).
+
 **Następny krok:**
 - Autor sprawdza, czy gra chodzi płynnie (i jak wygląda „Grafika: niska”).
 - Kolejne krasnoludy: hetman, goniec, skoczek. Po pobraniu z Meshy Claude zmniejszy tekstury skryptem.
