@@ -63,9 +63,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Zrobione wg niego: plansza z desek i łupku, żelazna rama z nitami, okucia, grube łańcuchy,
   drewniana platforma, turkusowa głębia, fioletowe i turkusowe kryształy. Pobrane tekstury metalu (CC0).
 
+- Skybox AI za drogi; autor zrobił **tło jaskini w ChatGPT**. Claude owinął je wokół sceny
+  (z lustrzanym odbiciem), usunął własne ściany szybu. Arena wygląda teraz bardzo blisko konceptu.
+
 **Następny krok:**
-- Autor: panorama 360° wg konceptu (Skybox AI), opis w `11-arena-kopalnia.md`.
-- Autor: przedmioty z Meshy (wagonik ze złotem, latarnia, kryształy, rusztowanie).
+- Wrócić do postaci: hetman, goniec, skoczek, wieża (krasnoludy).
+- Ewentualnie przedmioty z Meshy blisko planszy.
 - Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.

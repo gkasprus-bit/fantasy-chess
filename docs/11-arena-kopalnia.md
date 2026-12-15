@@ -31,6 +31,18 @@ To jest **wzór**, do którego dążymy. Najważniejsze cechy:
 - Tekstury metalu: z ambientCG biorę tylko **fakturę** (wypukłości), kolor ustawiony ręcznie
   (oryginalne tekstury rdzy były za czerwone).
 
+## Tło jaskini: obraz z ChatGPT (2026-12-15)
+
+- Skybox AI okazał się za drogi. Autor zrobił **szeroki obraz (2:1) w ChatGPT** na podstawie konceptu:
+  `public/arenas/kopalnia-tlo.png` (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
+- To nie jest prawdziwa panorama 360°, więc gra **owija obraz wokół sceny jak tapetę na walcu**
+  i pokazuje go **dwa razy, drugi raz w lustrzanym odbiciu**, dzięki temu krawędzie zawsze się łączą.
+  Środek obrazu (otchłań z łukiem) jest **przed graczem**.
+- Zrezygnowaliśmy z moich ścian szybu, pomostów i kryształów 3D (są w obrazie).
+  Zostały **światła** latarni i kryształów, żeby oświetlały planszę.
+- Kod: `Backdrop` w `src/components/arena/MineArena.tsx`.
+- Lepsza panorama w przyszłości: zamiana pliku na prawdziwą 360° (ten sam kod, inne ustawienie).
+
 ## Poprawka grafiki (2026-12-15)
 
 Autor: „graficznie trochę słabo”. Zrobione:

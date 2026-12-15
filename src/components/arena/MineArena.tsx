@@ -1,18 +1,18 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
+import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending,
   BackSide,
   BufferAttribute,
-  CylinderGeometry,
   InstancedMesh,
   Matrix4,
+  MirroredRepeatWrapping,
+  SRGBColorSpace,
   PointLight,
   Points,
   Quaternion,
   Vector3,
-  type BufferGeometry,
 } from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
@@ -30,21 +30,6 @@ const HALF = 4 * SQUARE
 const SLAB = HALF + 0.6
 /** Radius of the mine shaft */
 const SHAFT = 17
-
-/** Bumps the surface of a geometry outwards/inwards a little, so it looks like rough rock. */
-function roughen(geometry: BufferGeometry, amount: number, seed: number): BufferGeometry {
-  const pos = geometry.getAttribute('position') as BufferAttribute
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i)
-    const y = pos.getY(i)
-    const z = pos.getZ(i)
-    const n = Math.sin(x * 1.7 + seed) * Math.cos(z * 1.3 - seed) + Math.sin(y * 2.1 + x * 0.7 + seed * 2) * 0.6
-    const len = Math.hypot(x, z) || 1
-    pos.setXYZ(i, x + (x / len) * n * amount, y, z + (z / len) * n * amount)
-  }
-  geometry.computeVertexNormals()
-  return geometry
-}
 
 /** A chain made of alternating iron links, from `from` to `to`. */
 function Chain({ from, to }: { from: [number, number, number]; to: [number, number, number] }) {
@@ -80,90 +65,15 @@ function Chain({ from, to }: { from: [number, number, number]; to: [number, numb
   )
 }
 
-/** Lantern with a light that flickers like a flame. Distant ones only glow (no real light, cheaper). */
-function Lantern({ seed, light, scale = 1 }: { seed: number; light: boolean; scale?: number }) {
+/** Just the flickering warm light of a lantern (the lantern itself is in the backdrop picture). */
+function LanternLight({ position, seed }: { position: [number, number, number]; seed: number }) {
   const lamp = useRef<PointLight>(null)
   useFrame(({ clock }) => {
     if (!lamp.current) return
     const t = clock.elapsedTime * TIME_SCALE
-    lamp.current.intensity = 16 * (0.82 + 0.1 * Math.sin(t * 9 + seed) + 0.08 * Math.sin(t * 23 + seed * 3))
+    lamp.current.intensity = 18 * (0.82 + 0.1 * Math.sin(t * 9 + seed) + 0.08 * Math.sin(t * 23 + seed * 3))
   })
-  return (
-    <group scale={scale}>
-      <mesh>
-        <boxGeometry args={[0.24, 0.34, 0.24]} />
-        <meshStandardMaterial color="#ffb35c" emissive="#ff8a2a" emissiveIntensity={6} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.22, 0]}>
-        <coneGeometry args={[0.2, 0.14, 4]} />
-        <meshStandardMaterial color="#3a2a1a" metalness={0.6} roughness={0.5} />
-      </mesh>
-      {light && <pointLight ref={lamp} color="#ff9a45" distance={16} decay={1.6} intensity={16} />}
-    </group>
-  )
-}
-
-/** A wooden walkway clinging to the shaft wall, with posts and a lantern. */
-function Walkway({ angle, y, width, seed, light }: { angle: number; y: number; width: number; seed: number; light: boolean }) {
-  const plank = usePbr('Wood098', [2, 0.5])
-  const post = usePbr('Wood098', [0.5, 2])
-  const r = SHAFT - 1.4
-  return (
-    <group position={[Math.sin(angle) * r, y, Math.cos(angle) * r]} rotation-y={angle}>
-      {/* Deck */}
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[width, 0.18, 2.4]} />
-        <meshStandardMaterial {...plank} color="#9a8670" />
-      </mesh>
-      {/* Beams under the deck, going into the wall */}
-      {[-width / 2 + 0.4, width / 2 - 0.4].map((x) => (
-        <mesh key={x} position={[x, -0.9, 0.6]} rotation-x={0.6}>
-          <boxGeometry args={[0.25, 2.2, 0.25]} />
-          <meshStandardMaterial {...post} color="#8a7864" />
-        </mesh>
-      ))}
-      {/* Posts and a railing on the open side */}
-      {[-width / 2 + 0.2, 0, width / 2 - 0.2].map((x) => (
-        <mesh key={`p${x}`} position={[x, 0.6, -1.1]}>
-          <boxGeometry args={[0.16, 1.2, 0.16]} />
-          <meshStandardMaterial {...post} color="#8a7864" />
-        </mesh>
-      ))}
-      <mesh position={[0, 1.15, -1.1]}>
-        <boxGeometry args={[width, 0.12, 0.12]} />
-        <meshStandardMaterial {...plank} color="#8a7864" />
-      </mesh>
-      <group position={[0, 1.7, -1.1]}>
-        <Lantern seed={seed} light={light} />
-      </group>
-    </group>
-  )
-}
-
-/** A cluster of glowing crystals in the rock. */
-function Crystals({ position, rotation, color, light }: { position: [number, number, number]; rotation: [number, number, number]; color: string; light: boolean }) {
-  const shards = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) => ({
-        h: 0.6 + ((i * 37) % 10) / 10,
-        tiltX: ((i * 53) % 10) / 10 - 0.5,
-        tiltZ: ((i * 29) % 10) / 10 - 0.5,
-        x: ((i * 17) % 10) / 15 - 0.33,
-        z: ((i * 41) % 10) / 15 - 0.33,
-      })),
-    [],
-  )
-  return (
-    <group position={position} rotation={rotation}>
-      {shards.map((s, i) => (
-        <mesh key={i} position={[s.x, s.h / 2, s.z]} rotation={[s.tiltX * 0.8, 0, s.tiltZ * 0.8]} scale={[1, s.h * 4, 1]}>
-          <octahedronGeometry args={[0.16, 0]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.6} roughness={0.15} transparent opacity={0.9} />
-        </mesh>
-      ))}
-      {light && <pointLight position={[0, 1, 0]} color={color} intensity={8} distance={9} decay={1.8} />}
-    </group>
-  )
+  return <pointLight ref={lamp} position={position} color="#ff9a45" distance={16} decay={1.6} intensity={18} />
 }
 
 /** Floating particles: slow dust near the board, or glowing embers rising from the depths. */
@@ -268,11 +178,38 @@ function CornerBlock({ x, z }: { x: number; z: number }) {
   )
 }
 
+/** The painted picture of the cavern (made with ChatGPT), in public/arenas/. */
+const BACKDROP_URL = '/arenas/kopalnia-tlo.png'
+const BACKDROP_RADIUS = 32
+
+/**
+ * The far cavern: a painted picture wrapped around the scene like wallpaper on a cylinder.
+ * It is shown twice (the second copy mirrored), so its left and right edges always meet
+ * without a seam. The middle of the picture (the abyss with the arch) is in front of the player.
+ */
+function Backdrop() {
+  const picture = useTexture(BACKDROP_URL)
+  const texture = useMemo(() => {
+    const t = picture.clone()
+    t.colorSpace = SRGBColorSpace
+    t.wrapS = MirroredRepeatWrapping
+    t.repeat.set(2, 1)
+    t.needsUpdate = true
+    return t
+  }, [picture])
+  // Each copy covers half the circle; keep the picture's 2:1 shape.
+  const height = (Math.PI * BACKDROP_RADIUS) / 2
+  return (
+    <mesh position={[0, -7, 0]} rotation-y={Math.PI / 2} raycast={() => null}>
+      <cylinderGeometry args={[BACKDROP_RADIUS, BACKDROP_RADIUS, height, 96, 1, true]} />
+      <meshBasicMaterial map={texture} side={BackSide} fog={false} toneMapped={false} color={[0.85, 0.85, 0.85]} />
+    </mesh>
+  )
+}
+
 export function MineArena() {
-  const shaft = useMemo(() => roughen(new CylinderGeometry(SHAFT, SHAFT + 1, 90, 72, 30, true), 1.8, 4), [])
   const platformWood = usePbr('Wood098', [4, 0.6])
   const bandIron = usePbr('Metal064', [6, 0.3])
-  const shaftRock = usePbr('Rock030', [14, 12])
 
   // Chains run from the board's corners up and outwards into the darkness.
   const corner = SLAB - 0.35
@@ -287,24 +224,11 @@ export function MineArena() {
     to: [sx * (SLAB + 4.5), 24, sz * (SLAB + 4.5)] as [number, number, number],
   }))
 
-  // Walkways around the shaft: near ones give real light, deeper ones only glow.
-  const walkways = [
-    { angle: 1.9, y: -2.5, width: 6, light: true },
-    { angle: 4.3, y: -3.5, width: 5, light: true },
-    { angle: 3.1, y: 1.5, width: 4, light: true },
-    { angle: 0.9, y: -9, width: 5, light: false },
-    { angle: 2.7, y: -14, width: 6, light: false },
-    { angle: 5.2, y: -11, width: 4, light: false },
-    { angle: 4.0, y: -21, width: 5, light: false },
-    { angle: 0.2, y: -26, width: 6, light: false },
-    { angle: 1.6, y: -33, width: 5, light: false },
-  ]
-
   return (
     <>
       {/* Cool turquoise depths, warm lanterns: the two colours of the concept art */}
       <color attach="background" args={['#03191d']} />
-      <fog attach="fog" args={['#07333a', 15, 55]} />
+      <fog attach="fog" args={['#07333a', 18, 60]} />
 
       <ambientLight intensity={0.5} color="#cfe8ff" />
       <hemisphereLight args={['#ffd9a8', '#1a6670', 0.8]} />
@@ -346,10 +270,9 @@ export function MineArena() {
         <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
       ))}
 
-      {/* The mine shaft: purple-brown rock going far down into the turquoise dark */}
-      <mesh geometry={shaft} position={[0, -25, 0]} receiveShadow>
-        <meshStandardMaterial {...shaftRock} color="#8a6c94" side={BackSide} />
-      </mesh>
+      {/* The far cavern (painted picture) all around */}
+      <Backdrop />
+
       <mesh position={[0, -62, 0]} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[SHAFT, 32]} />
         <meshBasicMaterial color={[0.15, 0.9, 1.0]} toneMapped={false} fog={false} />
@@ -364,16 +287,12 @@ export function MineArena() {
         </sprite>
       ))}
 
-      {walkways.map((w, i) => (
-        <Walkway key={i} angle={w.angle} y={w.y} width={w.width} seed={i * 1.7} light={w.light} />
-      ))}
-
-      {/* Purple and turquoise crystals growing out of the shaft walls */}
-      <Crystals position={[-SHAFT * 0.72, -1.5, -SHAFT * 0.62]} rotation={[0, 0.4, 0.5]} color="#a66bff" light />
-      <Crystals position={[SHAFT * 0.8, -2.5, -SHAFT * 0.5]} rotation={[0, 1.2, -0.6]} color="#4fe8e0" light />
-      <Crystals position={[-SHAFT * 0.9, -9, SHAFT * 0.3]} rotation={[0, 2.1, 0.7]} color="#4fe8e0" light={false} />
-      <Crystals position={[SHAFT * 0.75, -12, SHAFT * 0.55]} rotation={[0, 3.6, -0.5]} color="#a66bff" light={false} />
-      <Crystals position={[-SHAFT * 0.3, -18, -SHAFT * 0.92]} rotation={[0.5, 0.2, 0]} color="#a66bff" light={false} />
+      {/* Lights of the lanterns and crystals in the picture, so they also light the board */}
+      <LanternLight position={[-9, 2, -6]} seed={1} />
+      <LanternLight position={[9, 1, -7]} seed={2} />
+      <LanternLight position={[-10, 0, 6]} seed={3} />
+      <pointLight position={[-10, 1, -2]} color="#a66bff" intensity={10} distance={14} decay={1.8} />
+      <pointLight position={[10, 0, 2]} color="#4fe8e0" intensity={10} distance={14} decay={1.8} />
 
       <Particles kind="dust" />
       <Particles kind="embers" />
