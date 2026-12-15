@@ -42,11 +42,15 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 ## Etap 3: Grafika fantasy (najprzyjemniejsza część)
 
 - [x] Test: krasnolud-pionek zbudowany w kodzie z prostych brył (`src/components/models/DwarfPawn.tsx`)
-- [ ] Test: prawdziwy model krasnoluda (np. wygenerowany przez AI) wczytany z pliku GLB
+- [x] Test: prawdziwy model krasnoluda z Meshy wczytany z pliku GLB (2026-12-15)
+- [ ] Topór i tarcza jako osobne modele, trzymane w dłoniach (tarcza w kolorze drużyny)
+- [ ] Odchudzenie pliku modelu dla telefonu (teraz 13,9 MB, głównie tekstury 4096)
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
 - [ ] Ładna plansza: kamień, drewno, ozdobna rama
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
-- [ ] Proste animacje: ruch, bicie, mat
+- [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
+- [ ] Test: pionek bije pionka z pełną animacją, iskrami i pyłem
+- [ ] Przełącznik „szybkie animacje / bez animacji”
 
 ## Etap 4: Gra z komputerem
 

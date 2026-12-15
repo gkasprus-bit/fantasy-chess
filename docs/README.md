@@ -15,6 +15,8 @@ bez tłumaczenia wszystkiego od nowa.
 | [05-slowniczek.md](05-slowniczek.md) | Trudne słowa wytłumaczone po ludzku |
 | [06-komendy-claude.md](06-komendy-claude.md) | Podstawowe komendy Claude Code (/compact, /context, /usage, /clear) |
 | [07-jak-uruchomic-gre.md](07-jak-uruchomic-gre.md) | Jak włączyć grę na komputerze i telefonie |
+| [08-meshy-instrukcja.md](08-meshy-instrukcja.md) | Krok po kroku: jak zrobić model krasnoluda w Meshy |
+| [09-animacje.md](09-animacje.md) | Animacje postaci: chód, atak, śmierć, scenariusz bicia |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 
 ## O autorze projektu

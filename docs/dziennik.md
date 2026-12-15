@@ -4,6 +4,24 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-15
+
+**Zrobione:**
+- Autor zrobił w **Meshy** pierwszego prawdziwego krasnoluda (pionek): 5000 ścian,
+  szkielet Mixamo, bez animacji, bez broni (AI ją pominęło).
+- Model wczytany do gry: krasnoludzkie pionki to teraz prawdziwe postacie 3D.
+  Gra sama dopasowuje wielkość. Podczas wczytywania widać krasnoluda z brył.
+- Powstały instrukcje: `08-meshy-instrukcja.md` (z doświadczeniami) i `09-animacje.md`.
+- Ustalone: animacje z Meshy albo z Mixamo (szkielet zgodny z Mixamo).
+
+**Następny krok:**
+- Autor ocenia krasnoluda w grze.
+- Animacje krasnoluda (spoczynek, chód, atak, trafienie, śmierć) w Meshy lub Mixamo.
+- Topór i tarcza jako osobne modele.
+- Zmniejszenie tekstur modelu dla telefonu.
+
+---
+
 ## 2026-12-12
 
 **Zrobione:**
@@ -46,6 +64,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 **Następny krok:**
 - Autor ocenia krasnoluda testowego.
-- Test prawdziwego modelu AI (autor generuje plik .glb, Claude go wczytuje).
+- Test prawdziwego modelu AI: autor robi krasnoluda w Meshy według `08-meshy-instrukcja.md`
+  i wrzuca `krasnolud-pionek.glb` do `public/models/`, a Claude go wczytuje.
 - Wybór figury przy promocji pionka.
 - Etap 2: wygoda na telefonie.

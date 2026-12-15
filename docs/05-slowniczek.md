@@ -42,4 +42,11 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **GitHub** | Strona internetowa, na której można trzymać kopię repozytorium. |
 | **Kolor drużyny** | Kolor na podstawkach i tarczach, który odróżnia białe od czarnych przy tej samej rasie. |
 | **Environment / otoczenie** | Niewidzialne „tło”, które odbijają metalowe przedmioty, żeby błyszczały. |
+| **Prompt** | Opis słowny, na podstawie którego AI coś tworzy. |
+| **Remesh** | Uproszczenie modelu 3D, żeby był „lżejszy” dla telefonu. |
+| **Rig / szkielet** | Niewidzialne „kości” w modelu, dzięki którym postać może się ruszać. |
+| **CC BY 4.0** | Licencja: wolno używać, także komercyjnie, ale trzeba podać autora. |
+| **Animacja** | Zapis ruchu kości szkieletu, np. zamach toporem. |
+| **Idle** | Animacja spoczynku: postać stoi i lekko się rusza. |
+| **Mixamo** | Darmowa strona Adobe z gotowymi animacjami postaci. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

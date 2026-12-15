@@ -1,10 +1,12 @@
-import { useRef, type ReactNode } from 'react'
+import { Suspense, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
 import { DwarfPawn } from './models/DwarfPawn'
+import { GltfCharacter } from './models/GltfCharacter'
+import { characterModel } from '../game/models'
 
 type Props = {
   piece: PieceState
@@ -14,7 +16,7 @@ type Props = {
 }
 
 /**
- * One chess piece. Pieces that already have a character model use it (dwarf pawn for now);
+ * One chess piece. Pieces that have a character model (see game/models.ts) use it;
  * the rest are placeholders built from simple shapes in the race's colours.
  */
 export function Piece({ piece, race, lifted, onClick }: Props) {
@@ -35,7 +37,7 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
   const team = TEAM[piece.color]
   const material = <meshStandardMaterial color={race.body} metalness={0.3} roughness={0.45} />
   const accent = <meshStandardMaterial color={race.accent} metalness={0.8} roughness={0.3} />
-  const hasModel = race.id === 'dwarves' && piece.type === 'p'
+  const model = characterModel(race.id, piece.type)
 
   return (
     <group
@@ -57,10 +59,19 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
         <torusGeometry args={[0.36, 0.025, 8, 32]} />
         <meshStandardMaterial color={team.trim} metalness={0.8} roughness={0.3} />
       </mesh>
-      {hasModel ? (
-        <group position={[0, 0.08, 0]}>
-          <DwarfPawn color={piece.color} />
-        </group>
+      {model ? (
+        // While the GLB file loads, the dwarf built from shapes stands in.
+        <Suspense
+          fallback={
+            <group position={[0, 0.08, 0]}>
+              <DwarfPawn color={piece.color} />
+            </group>
+          }
+        >
+          <group position={[0, 0.1, 0]}>
+            <GltfCharacter url={model.url} height={model.height} />
+          </group>
+        </Suspense>
       ) : (
         <Body type={piece.type} material={material} accent={accent} />
       )}

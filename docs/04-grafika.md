@@ -19,6 +19,18 @@ a telefon nie powinien mieć problemu.
 Autor musi założyć tam konto (Claude nie ma dostępu do tych stron),
 wygenerować postać i zapisać plik **.glb** w folderze `public/models/`.
 Claude wczyta go do gry w miejsce krasnoluda z brył.
+Instrukcja krok po kroku: [08-meshy-instrukcja.md](08-meshy-instrukcja.md).
+
+## Pierwszy prawdziwy model (2026-12-15)
+
+- Krasnolud z **Meshy** (agent, obrazek Nano Banana, 3D: Meshy 7.5), 5000 ścian,
+  szkielet w standardzie **Mixamo**, na razie **bez animacji**.
+- Plik: `public/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb` (13,9 MB).
+  Ścieżki do modeli są wpisane w `src/game/models.ts`.
+- AI **pominęło topór i tarczę**. Dodamy je jako osobne modele „w dłoni”
+  (lepiej dla animacji, a tarcza może mieć kolor drużyny).
+- Gra sama skaluje model do wysokości ok. 0,85 pola i stawia go na środku podstawki.
+- Do poprawy przed telefonem: tekstury są 4096 px, więc trzeba je zmniejszyć (np. do 1024).
 
 ## Najważniejsza zasada: tylko własne lub legalne grafiki
 
