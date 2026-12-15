@@ -52,11 +52,13 @@ Rasy na start (w kodzie: `src/game/races.ts`):
 | Figura | Postać |
 |---|---|
 | Pionek | Krasnolud z toporem i okrągłą tarczą ✅ (jest wersja testowa) |
-| Wieża | Kamienny golem albo krasnoludzka wieża-twierdza na kołach |
+| Wieża | Kamienny golem z blankami wieży na głowie i ramionach |
 | Skoczek | Krasnolud jadący na górskim baranie |
-| Goniec | Krasnoludzki kapłan/runiczny mag |
-| Hetman | Królowa-wojowniczka z młotem |
-| Król | Stary król krasnoludów z koroną i długą brodą |
+| Goniec | Runiczny kapłan w wysokiej spiczastej czapce |
+| Hetman | Królowa-wojowniczka w smukłej koronie (młot osobno) |
+| Król | Stary król z białą brodą i największą koroną (młot/berło osobno) |
+
+Opisy do Meshy: [10-postacie-krasnoludy.md](10-postacie-krasnoludy.md).
 
 Postacie dla pozostałych ras: do wymyślenia.
 
