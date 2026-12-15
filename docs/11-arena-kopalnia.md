@@ -2,20 +2,21 @@
 
 Decyzja (2026-12-15): **opcja C**, czyli prawdziwe 3D blisko planszy + panorama 360° w oddali.
 
-## Co już jest (zrobione w kodzie, bez plików)
+## Koncepcja ✅ (decyzja autora 2026-12-15)
 
-Plik: `src/components/arena/MineArena.tsx`, tekstury malowane w kodzie: `src/components/arena/textures.ts`.
+**Kamienna plansza zawieszona na żelaznych łańcuchach nad otchłanią szybu kopalni.**
 
-- Plansza z **kamiennych płyt** (jasne i ciemne, z pęknięciami), 4 warianty płyt.
-- **Ciemna kamienna rama** z brązową krawędzią i **świecącymi runami**.
-- **Skalny podest** pod planszą, dno jaskini, skalne ściany.
-- **5 drewnianych stempli kopalnianych** z latarniami (4 dają prawdziwe, migoczące światło).
-  Nic nie stoi z przodu, żeby nie zasłaniać planszy.
-- **Świecące kryształy** (niebieskie) przy ścianach.
-- **Pył** unoszący się w powietrzu, ciepłe światło, mgła w głębi.
-- Kamera nie może się oddalić poza jaskinię.
+## Co już jest (`src/components/arena/MineArena.tsx`)
 
-Arena jest wybierana według rasy **białych** (`src/game/arenas.ts`). Rasy bez areny mają „Salę treningową”.
+- **Wisząca kamienna płyta**: rama z bruku, świecące runy, brązowa krawędź,
+  poszarpany **skalny spód** (jak wyrwany kawał góry), podświetlony od dołu.
+- **4 żelazne łańcuchy** z narożników płyty w górę, w ciemność, z żelaznymi okuciami.
+- **Szyb kopalni** dookoła: skalne ściany schodzące głęboko w dół.
+- **Drewniane pomosty z latarniami** na różnych głębokościach (3 blisko dają prawdziwe światło,
+  głębsze tylko świecą).
+- **Kryształy** w ścianach szybu.
+- **Otchłań**: pomarańczowy blask kuźni z głębi, poświata, **żar unoszący się z dołu**, pył przy planszy.
+- Arena wybierana według rasy **białych** (`src/game/arenas.ts`).
 
 ## Poprawka grafiki (2026-12-15)
 
@@ -31,7 +32,10 @@ Na telefonie efekty obrazu mogą być za ciężkie, więc później ustawienie �
 
 ## Do zrobienia przez autora
 
-### 1. Panorama 360° (tło w oddali)
+### 1. Panorama 360° (tło w oddali): teraz MNIEJ potrzebna
+
+Szyb kopalni jest zrobiony w 3D, więc panorama nie jest konieczna. Może się przydać później
+(np. jako widok wylotu szybu w górze).
 
 Narzędzie do panoram, np. **Skybox AI** (Blockade Labs). Sprawdź w regulaminie,
 czy darmowy plan pozwala użyć obrazu w grze. Opis:
@@ -48,6 +52,9 @@ Pobierz jako **JPG**, panorama **equirectangular** (proporcje 2:1), np. 4096×20
 Plik wrzuć do `public/arenas/`.
 
 ### 2. Przedmioty w Meshy (Text to 3D, tekstura 1024, Remesh ok. 1 500–3 000 ścian)
+
+Najbardziej przydadzą się teraz: **latarnia**, **kryształy**, **wagonik** (na pomoście),
+**żelazne okucie narożnika płyty**, ewentualnie **drewniany pomost** jako model.
 
 | Przedmiot | Opis do Meshy |
 |---|---|

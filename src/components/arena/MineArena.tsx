@@ -1,7 +1,19 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
-import { AdditiveBlending, BackSide, BufferAttribute, CylinderGeometry, PointLight, Points, type BufferGeometry } from 'three'
+import {
+  AdditiveBlending,
+  BackSide,
+  BufferAttribute,
+  CylinderGeometry,
+  InstancedMesh,
+  Matrix4,
+  PointLight,
+  Points,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+} from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { runes } from './textures'
@@ -9,15 +21,16 @@ import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
 /**
- * Arena of the dwarves: the inside of a mine.
- * Near the board everything is real 3D (stone platform, rune frame, wooden mine
- * supports with flickering lanterns, crystals, floating dust). Later a 360° picture
- * of the far cave will be added behind it all.
+ * Arena of the dwarves: a stone board hanging on iron chains over the abyss of a mine shaft.
+ * Around it: the rock walls of the shaft with wooden walkways and lanterns at different
+ * depths, a forge glow far below, embers rising from the depths.
  */
 
 const HALF = 4 * SQUARE
-/** Distance from the centre at which the wooden mine supports stand */
-const SUPPORT_RING = HALF + 4.2
+/** Half-width of the stone slab (board + frame) */
+const SLAB = HALF + 0.6
+/** Radius of the mine shaft */
+const SHAFT = 17
 
 /** Bumps the surface of a geometry outwards/inwards a little, so it looks like rough rock. */
 function roughen(geometry: BufferGeometry, amount: number, seed: number): BufferGeometry {
@@ -34,149 +47,225 @@ function roughen(geometry: BufferGeometry, amount: number, seed: number): Buffer
   return geometry
 }
 
-/** Lantern hanging from a support, with a light that flickers like a flame. */
-function Lantern({ seed, light }: { seed: number; light: boolean }) {
+/** A chain made of alternating iron links, from `from` to `to`. */
+function Chain({ from, to }: { from: [number, number, number]; to: [number, number, number] }) {
+  const mesh = useRef<InstancedMesh>(null)
+  const linkLength = 0.36
+  const a = useMemo(() => new Vector3(...from), [from])
+  const b = useMemo(() => new Vector3(...to), [to])
+  const count = Math.ceil(a.distanceTo(b) / linkLength)
+
+  useLayoutEffect(() => {
+    const m = mesh.current
+    if (!m) return
+    const dir = b.clone().sub(a).normalize()
+    // A torus lies in its XY plane; turn its Y axis along the chain.
+    const along = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir)
+    const twist = new Quaternion().setFromAxisAngle(dir, Math.PI / 2)
+    const matrix = new Matrix4()
+    for (let i = 0; i < count; i++) {
+      const p = a.clone().lerp(b, (i + 0.5) / count)
+      const q = i % 2 === 0 ? along : twist.clone().multiply(along)
+      matrix.compose(p, q, new Vector3(1, 1.6, 1))
+      m.setMatrixAt(i, matrix)
+    }
+    m.instanceMatrix.needsUpdate = true
+  }, [a, b, count])
+
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, count]} castShadow>
+      <torusGeometry args={[0.13, 0.045, 8, 14]} />
+      <meshStandardMaterial color="#5a5450" metalness={0.9} roughness={0.45} />
+    </instancedMesh>
+  )
+}
+
+/** Lantern with a light that flickers like a flame. Distant ones only glow (no real light, cheaper). */
+function Lantern({ seed, light, scale = 1 }: { seed: number; light: boolean; scale?: number }) {
   const lamp = useRef<PointLight>(null)
   useFrame(({ clock }) => {
     if (!lamp.current) return
     const t = clock.elapsedTime * TIME_SCALE
-    lamp.current.intensity = 14 * (0.82 + 0.1 * Math.sin(t * 9 + seed) + 0.08 * Math.sin(t * 23 + seed * 3))
+    lamp.current.intensity = 16 * (0.82 + 0.1 * Math.sin(t * 9 + seed) + 0.08 * Math.sin(t * 23 + seed * 3))
   })
   return (
-    <group>
-      <mesh position={[0, -0.15, 0]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.3, 6]} />
-        <meshStandardMaterial color="#222" />
-      </mesh>
-      <mesh position={[0, -0.45, 0]}>
-        <boxGeometry args={[0.22, 0.32, 0.22]} />
+    <group scale={scale}>
+      <mesh>
+        <boxGeometry args={[0.24, 0.34, 0.24]} />
         <meshStandardMaterial color="#ffb35c" emissive="#ff8a2a" emissiveIntensity={6} toneMapped={false} />
       </mesh>
-      <mesh position={[0, -0.27, 0]}>
-        <coneGeometry args={[0.18, 0.12, 4]} />
+      <mesh position={[0, 0.22, 0]}>
+        <coneGeometry args={[0.2, 0.14, 4]} />
         <meshStandardMaterial color="#3a2a1a" metalness={0.6} roughness={0.5} />
       </mesh>
-      {light && <pointLight ref={lamp} position={[0, -0.5, 0]} color="#ff9a45" distance={14} decay={1.6} intensity={14} />}
+      {light && <pointLight ref={lamp} color="#ff9a45" distance={16} decay={1.6} intensity={16} />}
     </group>
   )
 }
 
-/** A wooden mine support: two posts and a beam across, with a lantern in the middle. */
-function MineSupport({ angle, lantern, seed }: { angle: number; lantern: boolean; seed: number }) {
-  const x = Math.sin(angle) * SUPPORT_RING
-  const z = Math.cos(angle) * SUPPORT_RING
+/** A wooden walkway clinging to the shaft wall, with posts and a lantern. */
+function Walkway({ angle, y, width, seed, light }: { angle: number; y: number; width: number; seed: number; light: boolean }) {
+  const plank = usePbr('Wood098', [2, 0.5])
   const post = usePbr('Wood098', [0.5, 2])
-  const beam = usePbr('Wood098', [2, 0.5])
+  const r = SHAFT - 1.4
   return (
-    <group position={[x, 0, z]} rotation-y={angle}>
-      {[-1.7, 1.7].map((px) => (
-        <mesh key={px} position={[px, 1.6, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.38, 4.6, 0.38]} />
-          <meshStandardMaterial {...post} color="#a89580" />
-        </mesh>
-      ))}
-      <mesh position={[0, 3.95, 0]} castShadow>
-        <boxGeometry args={[4.2, 0.42, 0.42]} />
-        <meshStandardMaterial {...beam} color="#a89580" />
+    <group position={[Math.sin(angle) * r, y, Math.cos(angle) * r]} rotation-y={angle}>
+      {/* Deck */}
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[width, 0.18, 2.4]} />
+        <meshStandardMaterial {...plank} color="#9a8670" />
       </mesh>
-      {/* Diagonal braces */}
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 1.25, 3.45, 0]} rotation-z={s * 0.8}>
-          <boxGeometry args={[0.2, 1.0, 0.2]} />
-          <meshStandardMaterial {...post} color="#968470" />
+      {/* Beams under the deck, going into the wall */}
+      {[-width / 2 + 0.4, width / 2 - 0.4].map((x) => (
+        <mesh key={x} position={[x, -0.9, 0.6]} rotation-x={0.6}>
+          <boxGeometry args={[0.25, 2.2, 0.25]} />
+          <meshStandardMaterial {...post} color="#8a7864" />
         </mesh>
       ))}
-      <group position={[0, 3.75, 0.05]}>
-        <Lantern seed={seed} light={lantern} />
+      {/* Posts and a railing on the open side */}
+      {[-width / 2 + 0.2, 0, width / 2 - 0.2].map((x) => (
+        <mesh key={`p${x}`} position={[x, 0.6, -1.1]}>
+          <boxGeometry args={[0.16, 1.2, 0.16]} />
+          <meshStandardMaterial {...post} color="#8a7864" />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.15, -1.1]}>
+        <boxGeometry args={[width, 0.12, 0.12]} />
+        <meshStandardMaterial {...plank} color="#8a7864" />
+      </mesh>
+      <group position={[0, 1.7, -1.1]}>
+        <Lantern seed={seed} light={light} />
       </group>
     </group>
   )
 }
 
-/** A cluster of glowing crystals growing from the rock. */
-function Crystals({ position, rotation, color }: { position: [number, number, number]; rotation: number; color: string }) {
+/** A cluster of glowing crystals in the rock. */
+function Crystals({ position, rotation, color, light }: { position: [number, number, number]; rotation: [number, number, number]; color: string; light: boolean }) {
   const shards = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, i) => ({
+      Array.from({ length: 7 }, (_, i) => ({
         h: 0.6 + ((i * 37) % 10) / 10,
         tiltX: ((i * 53) % 10) / 10 - 0.5,
         tiltZ: ((i * 29) % 10) / 10 - 0.5,
-        x: ((i * 17) % 10) / 20 - 0.25,
-        z: ((i * 41) % 10) / 20 - 0.25,
+        x: ((i * 17) % 10) / 15 - 0.33,
+        z: ((i * 41) % 10) / 15 - 0.33,
       })),
     [],
   )
   return (
-    <group position={position} rotation-y={rotation}>
+    <group position={position} rotation={rotation}>
       {shards.map((s, i) => (
-        <mesh key={`b${i}`} position={[s.x, s.h / 2, s.z]} rotation={[s.tiltX * 0.8, 0, s.tiltZ * 0.8]} scale={[1, s.h * 4, 1]}>
-          <octahedronGeometry args={[0.14, 0]} />
+        <mesh key={i} position={[s.x, s.h / 2, s.z]} rotation={[s.tiltX * 0.8, 0, s.tiltZ * 0.8]} scale={[1, s.h * 4, 1]}>
+          <octahedronGeometry args={[0.16, 0]} />
           <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.6} roughness={0.15} transparent opacity={0.9} />
         </mesh>
       ))}
-      <pointLight position={[0, 1, 0]} color={color} intensity={6} distance={7} decay={1.8} />
+      {light && <pointLight position={[0, 1, 0]} color={color} intensity={8} distance={9} decay={1.8} />}
     </group>
   )
 }
 
-/** Specks of dust floating slowly in the lantern light. */
-function Dust() {
+/** Floating particles: slow dust near the board, or glowing embers rising from the depths. */
+function Particles({ kind }: { kind: 'dust' | 'embers' }) {
   const points = useRef<Points>(null)
-  const count = 220
+  const embers = kind === 'embers'
+  const count = embers ? 160 : 200
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 24
-      arr[i * 3 + 1] = Math.random() * 6
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 24
+      const r = Math.sqrt(Math.random()) * (embers ? SHAFT - 2 : 12)
+      const a = Math.random() * Math.PI * 2
+      arr[i * 3] = Math.sin(a) * r
+      arr[i * 3 + 1] = embers ? -40 + Math.random() * 50 : Math.random() * 6
+      arr[i * 3 + 2] = Math.cos(a) * r
     }
     return arr
-  }, [])
+  }, [count, embers])
   useFrame(({ clock }, delta) => {
     const p = points.current
     if (!p) return
     const attr = p.geometry.getAttribute('position') as BufferAttribute
     const arr = attr.array as Float32Array
     const t = clock.elapsedTime * TIME_SCALE
+    const d = delta * TIME_SCALE
     for (let i = 0; i < count; i++) {
-      arr[i * 3] += Math.sin(t * 0.3 + i) * 0.04 * delta * TIME_SCALE
-      arr[i * 3 + 1] += (0.05 + (i % 5) * 0.01) * delta * TIME_SCALE
-      if (arr[i * 3 + 1] > 6) arr[i * 3 + 1] = 0
+      arr[i * 3] += Math.sin(t * 0.4 + i) * (embers ? 0.25 : 0.04) * d
+      arr[i * 3 + 1] += (embers ? 1.2 + (i % 7) * 0.25 : 0.05 + (i % 5) * 0.01) * d
+      const top = embers ? 12 : 6
+      if (arr[i * 3 + 1] > top) arr[i * 3 + 1] = embers ? -40 : 0
     }
     attr.needsUpdate = true
   })
   return (
-    <points ref={points} raycast={() => null}>
+    <points ref={points} raycast={() => null} frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial map={dot()} color="#ffcf8a" size={0.09} sizeAttenuation transparent opacity={0.55} depthWrite={false} blending={AdditiveBlending} />
+      <pointsMaterial
+        map={dot()}
+        color={embers ? '#ff8a30' : '#ffcf8a'}
+        size={embers ? 0.16 : 0.09}
+        sizeAttenuation
+        transparent
+        opacity={embers ? 0.9 : 0.5}
+        depthWrite={false}
+        blending={AdditiveBlending}
+        toneMapped={!embers}
+      />
     </points>
   )
 }
 
 export function MineArena() {
-  const platform = useMemo(() => roughen(new CylinderGeometry(HALF + 2.2, HALF + 3.2, 1.2, 48, 3), 0.25, 1), [])
-  const walls = useMemo(() => roughen(new CylinderGeometry(24, 26, 16, 64, 8, true), 1.6, 4), [])
-  const platformRock = usePbr('Rock030', [4, 1])
+  // The slab's rocky underside: an upside-down, roughened square "mountain top".
+  const underside = useMemo(() => {
+    const g = new CylinderGeometry(SLAB * Math.SQRT2, 2.2, 4.5, 4, 6)
+    g.rotateY(Math.PI / 4)
+    return roughen(g, 0.45, 2)
+  }, [])
+  const shaft = useMemo(() => roughen(new CylinderGeometry(SHAFT, SHAFT + 1, 90, 72, 30, true), 1.8, 4), [])
+
+  const slabRock = usePbr('Rock030', [3, 1.5])
   const frameStone = usePbr('PavingStones142', [3, 3])
-  const floor = usePbr('Ground068', [10, 10])
-  const wallRock = usePbr('Rock030', [10, 3])
+  const shaftRock = usePbr('Rock030', [14, 12])
   const runeMap = runes()
-  // Angles around the board (0 = in front of the player). Nothing straight in front, so the view stays clear.
-  const supports = [90, 140, 180, 220, 270].map((deg) => (deg * Math.PI) / 180)
+
+  // Chains run from the slab's corners up and outwards into the darkness.
+  const chains = [
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ].map(([sx, sz]) => ({
+    from: [sx * (SLAB - 0.3), 0.15, sz * (SLAB - 0.3)] as [number, number, number],
+    to: [sx * (SLAB + 4.5), 22, sz * (SLAB + 4.5)] as [number, number, number],
+  }))
+
+  // Walkways around the shaft: near ones give real light, deeper ones only glow.
+  const walkways = [
+    { angle: 1.9, y: -2.5, width: 6, light: true },
+    { angle: 4.3, y: -3.5, width: 5, light: true },
+    { angle: 3.1, y: 1.5, width: 4, light: true },
+    { angle: 0.9, y: -9, width: 5, light: false },
+    { angle: 2.7, y: -14, width: 6, light: false },
+    { angle: 5.2, y: -11, width: 4, light: false },
+    { angle: 4.0, y: -21, width: 5, light: false },
+    { angle: 0.2, y: -26, width: 6, light: false },
+    { angle: 1.6, y: -33, width: 5, light: false },
+  ]
 
   return (
     <>
-      <color attach="background" args={['#0b0806']} />
-      <fog attach="fog" args={['#120c08', 16, 40]} />
+      <color attach="background" args={['#050302']} />
+      <fog attach="fog" args={['#0a0604', 14, 48]} />
 
-      {/* Lighting: dim warm cave, a soft key light from above, lanterns and crystals do the rest */}
-      <ambientLight intensity={0.32} color="#ffd9b0" />
-      <hemisphereLight args={['#ffcf99', '#1a120c', 0.35]} />
+      {/* Lighting: dim cave, a soft key light from above, lanterns, crystals and the forge glow from below */}
+      <ambientLight intensity={0.28} color="#ffd9b0" />
+      <hemisphereLight args={['#ffcf99', '#3a1606', 0.35]} />
       <directionalLight
         position={[4, 14, 7]}
-        intensity={2.1}
+        intensity={2.0}
         color="#ffd7a0"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -185,56 +274,83 @@ export function MineArena() {
         shadow-camera-top={7 * SQUARE}
         shadow-camera-bottom={-7 * SQUARE}
       />
+      {/* Warm glow rising from the forges deep below, lighting the slab's underside */}
+      <pointLight position={[0, -9, 0]} color="#ff6a1a" intensity={60} distance={30} decay={1.4} />
       <Environment resolution={256} environmentIntensity={0.45}>
         <Lightformer form="rect" intensity={2.5} color="#ffc27a" position={[0, 6, 6]} scale={[12, 4, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#ff9a45" position={[-8, 3, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#ff7a30" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
         <Lightformer form="rect" intensity={1.0} color="#5fb8ff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
       </Environment>
 
-      {/* Rough stone platform the board rests on */}
-      <mesh geometry={platform} position={[0, -0.75, 0]} receiveShadow castShadow>
-        <meshStandardMaterial {...platformRock} color="#a89c90" />
-      </mesh>
-      {/* Dark stone frame with a bronze edge and glowing runes */}
+      {/* The hanging stone slab */}
       <mesh position={[0, -0.12, 0]} receiveShadow castShadow>
-        <boxGeometry args={[2 * HALF + 1.2, 0.3, 2 * HALF + 1.2]} />
+        <boxGeometry args={[2 * SLAB, 0.3, 2 * SLAB]} />
         <meshStandardMaterial {...frameStone} color="#8a8178" />
       </mesh>
+      <mesh geometry={underside} position={[0, -2.5, 0]} castShadow receiveShadow>
+        <meshStandardMaterial {...slabRock} color="#9a8e82" />
+      </mesh>
+      {/* Bronze edge around the squares and glowing runes on the frame */}
       <mesh position={[0, 0.0, 0]}>
         <boxGeometry args={[2 * HALF + 0.25, 0.06, 2 * HALF + 0.25]} />
         <meshStandardMaterial color="#b07a3a" metalness={0.85} roughness={0.35} />
       </mesh>
       {[0, 1, 2, 3].map((side) => (
         <group key={side} rotation-y={(side * Math.PI) / 2}>
-          <mesh position={[0, 0.035, HALF + 0.38]} rotation-x={-Math.PI / 2} raycast={() => null}>
-            <planeGeometry args={[2 * HALF, 0.3]} />
+          <mesh position={[0, 0.035, HALF + 0.32]} rotation-x={-Math.PI / 2} raycast={() => null}>
+            <planeGeometry args={[2 * HALF - 0.6, 0.28]} />
             <meshBasicMaterial map={runeMap} color={[1.9, 0.85, 0.28]} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       ))}
-
-      {/* Cave floor and walls */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, -1.3, 0]} receiveShadow>
-        <circleGeometry args={[30, 48]} />
-        <meshStandardMaterial {...floor} color="#8a7f72" />
-      </mesh>
-      <mesh geometry={walls} position={[0, 6.5, 0]}>
-        <meshStandardMaterial {...wallRock} color="#6e655b" side={BackSide} />
-      </mesh>
-
-      {/* Wooden mine supports around the board; four of them have a lantern that gives real light */}
-      {supports.map((angle, i) => (
-        <group key={i} position={[0, -1.3, 0]}>
-          <MineSupport angle={angle} lantern={i !== 2} seed={i * 1.7} />
+      {/* Iron brackets where the chains hold the slab */}
+      {chains.map((c, i) => (
+        <group key={i} position={[c.from[0], 0.05, c.from[2]]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.9, 0.22, 0.9]} />
+            <meshStandardMaterial color="#3e3a36" metalness={0.85} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.2, 0]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.22, 0.07, 8, 16]} />
+            <meshStandardMaterial color="#5a5450" metalness={0.9} roughness={0.4} />
+          </mesh>
         </group>
       ))}
+      {chains.map((c, i) => (
+        <Chain key={i} from={[c.from[0], 0.35, c.from[2]]} to={c.to} />
+      ))}
 
-      {/* Glowing crystals near the walls */}
-      <Crystals position={[-11, -1.3, -9]} rotation={0.4} color="#5fc8ff" />
-      <Crystals position={[12, -1.3, -6]} rotation={1.2} color="#7fe0ff" />
-      <Crystals position={[-13, -1.3, 6]} rotation={2.1} color="#5fc8ff" />
+      {/* The mine shaft: rock walls going far down into the dark */}
+      <mesh geometry={shaft} position={[0, -25, 0]} receiveShadow>
+        <meshStandardMaterial {...shaftRock} color="#6e655b" side={BackSide} />
+      </mesh>
+      {/* Forge glow at the very bottom of the abyss */}
+      <mesh position={[0, -62, 0]} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[SHAFT, 32]} />
+        <meshBasicMaterial color={[1.6, 0.45, 0.1]} toneMapped={false} fog={false} />
+      </mesh>
 
-      <Dust />
+      {/* Glowing haze of the depths, seen around the edges of the slab */}
+      {[
+        { y: -22, size: 30, color: [0.16, 0.045, 0.01] },
+        { y: -40, size: 40, color: [0.26, 0.07, 0.015] },
+      ].map((h) => (
+        <sprite key={h.y} position={[0, h.y, 0]} scale={[h.size, h.size, 1]} raycast={() => null}>
+          <spriteMaterial map={dot()} color={h.color as [number, number, number]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
+        </sprite>
+      ))}
+
+      {walkways.map((w, i) => (
+        <Walkway key={i} angle={w.angle} y={w.y} width={w.width} seed={i * 1.7} light={w.light} />
+      ))}
+
+      {/* Glowing crystals growing out of the shaft walls */}
+      <Crystals position={[-SHAFT * 0.72, -1.5, -SHAFT * 0.62]} rotation={[0, 0.4, 0.5]} color="#5fc8ff" light />
+      <Crystals position={[SHAFT * 0.85, -6, -SHAFT * 0.4]} rotation={[0, 1.2, -0.6]} color="#7fe0ff" light={false} />
+      <Crystals position={[-SHAFT * 0.9, -12, SHAFT * 0.3]} rotation={[0, 2.1, 0.7]} color="#5fc8ff" light={false} />
+
+      <Particles kind="dust" />
+      <Particles kind="embers" />
     </>
   )
 }

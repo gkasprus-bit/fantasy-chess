@@ -83,7 +83,8 @@ Na pewno będą trzy:
 ## Areny ✅ (ustalone 2026-12-15, do zrobienia później)
 
 - Będą **4 areny**, po jednej dla każdej rasy (tak jak 4 drużyny).
-- Plansza i otoczenie zmienią się na pasujące do tematu (np. krasnoludzka kuźnia w górach).
+- Plansza i otoczenie zmienią się na pasujące do tematu.
+- **Krasnoludy: kamienna plansza na łańcuchach nad otchłanią szybu kopalni** (zrobione, wersja 1).
 - Kolejność: **najpierw postacie i animacje**, areny później.
 
 ## Co jeszcze może być w grze (pomysły na później)
