@@ -4,6 +4,19 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-16
+
+**Zrobione:**
+- Autor: poprawki krasnoludów później, teraz **kolejna rasa: nieumarli**.
+- Autor zdecydował: **pionki nieumarłych to trupy chodzące na czworakach, powyginane jak pająki**.
+- Claude zaproponował resztę (do oceny autora): wieża **Grobowiec** (golem z nagrobków z wieżyczką krypty),
+  skoczek **Kościany rumak** (szkielet konia z jeźdźcem), goniec **Kapłan grobów**,
+  hetman **Królowa Całunu**, król **Król Kurhanu**. Poświata zielona, nie lodowa (żeby nie przypominać Blizzarda).
+- Opisy do Meshy: `13-postacie-nieumarli.md`.
+
+**Następny krok:**
+- Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.
+
 ## 2026-12-15 (wieczór): golem i płynność gry
 
 **Zrobione:**

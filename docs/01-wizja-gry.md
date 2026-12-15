@@ -55,7 +55,7 @@ Rasy na start (w kodzie: `src/game/races.ts`):
 |---|---|
 | **Krasnoludy** | brody, hełmy z rogami, topory, złoto i stal |
 | **Orkowie** | zielona skóra, kolce, czerwień i ciemne żelazo |
-| **Nieumarli** | kości, upiorna zielona poświata |
+| **Nieumarli** | kości, upiorna zielona poświata (postacie: [13-postacie-nieumarli.md](13-postacie-nieumarli.md)) |
 | **Mroczne elfy** | smukłe, fiolet i srebro |
 
 ### Krasnoludy: postacie (propozycja)
