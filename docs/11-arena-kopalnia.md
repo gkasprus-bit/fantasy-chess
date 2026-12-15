@@ -6,17 +6,30 @@ Decyzja (2026-12-15): **opcja C**, czyli prawdziwe 3D blisko planszy + panorama 
 
 **Kamienna plansza zawieszona na żelaznych łańcuchach nad otchłanią szybu kopalni.**
 
-## Co już jest (`src/components/arena/MineArena.tsx`)
+## 🎯 Cel wyglądu: obraz koncepcyjny (2026-12-15)
 
-- **Wisząca kamienna płyta**: rama z bruku, świecące runy, brązowa krawędź,
-  poszarpany **skalny spód** (jak wyrwany kawał góry), podświetlony od dołu.
-- **4 żelazne łańcuchy** z narożników płyty w górę, w ciemność, z żelaznymi okuciami.
-- **Szyb kopalni** dookoła: skalne ściany schodzące głęboko w dół.
-- **Drewniane pomosty z latarniami** na różnych głębokościach (3 blisko dają prawdziwe światło,
-  głębsze tylko świecą).
-- **Kryształy** w ścianach szybu.
-- **Otchłań**: pomarańczowy blask kuźni z głębi, poświata, **żar unoszący się z dołu**, pył przy planszy.
-- Arena wybierana według rasy **białych** (`src/game/arenas.ts`).
+![Koncept kopalni](obrazy/koncept-kopalnia.png)
+
+To jest **wzór**, do którego dążymy. Najważniejsze cechy:
+- **Kolory:** chłodna, turkusowo-niebieska głębia jaskini + ciepłe, pomarańczowe latarnie.
+  Fioletowe i turkusowe kryształy.
+- **Plansza:** jasne pola z **desek**, ciemne pola z **kamienia**, gruba **żelazna rama z nitami**,
+  masywne **okucia w narożnikach** i **ogromne, rdzawe łańcuchy**.
+- **Tło:** ogromna jaskinia: drewniane rusztowania i wieże wydobywcze, mosty, tory z wagonikami
+  pełnymi złota, latarnie na różnych poziomach, kamienny łuk w oddali.
+- **Styl:** ręcznie malowany, nasycone kolory (nie fotorealizm).
+
+## Co już jest (`src/components/arena/MineArena.tsx`), wersja wg konceptu
+
+- **Plansza:** jasne pola = **3 deski** (lekko nierówne, ze szczelinami), ciemne = **ciemny łupek**.
+- **Gruba żelazna rama z nitami**, wystająca nad pola, **masywne okucia w narożnikach**.
+- **Grube, rdzawe łańcuchy** z narożników w górę.
+- Pod planszą **drewniana platforma z żelaznymi obręczami**.
+- **Szyb kopalni** (fioletowo-brązowa skała), **drewniane pomosty z latarniami** na różnych głębokościach.
+- **Kolory:** turkusowa głębia i mgła + ciepłe latarnie; **fioletowe i turkusowe kryształy**.
+- Turkusowy blask z głębi podświetla platformę od spodu; żar i pył w powietrzu.
+- Tekstury metalu: z ambientCG biorę tylko **fakturę** (wypukłości), kolor ustawiony ręcznie
+  (oryginalne tekstury rdzy były za czerwone).
 
 ## Poprawka grafiki (2026-12-15)
 
@@ -32,20 +45,21 @@ Na telefonie efekty obrazu mogą być za ciężkie, więc później ustawienie �
 
 ## Do zrobienia przez autora
 
-### 1. Panorama 360° (tło w oddali): teraz MNIEJ potrzebna
+### 1. Panorama 360° (tło w oddali): POTRZEBNA (żeby było jak na koncepcie)
 
-Szyb kopalni jest zrobiony w 3D, więc panorama nie jest konieczna. Może się przydać później
-(np. jako widok wylotu szybu w górze).
+Ogromna jaskinia z rusztowaniami, mostami i światłami w oddali (jak na obrazku koncepcyjnym).
+Opis do Skybox AI poniżej. Gra użyje jej jako tła za szybem.
 
 Narzędzie do panoram, np. **Skybox AI** (Blockade Labs). Sprawdź w regulaminie,
 czy darmowy plan pozwala użyć obrazu w grze. Opis:
 
 ```
-Interior of a vast underground dwarven mine cavern, rough rock walls,
-wooden support beams and scaffolding, glowing orange lanterns, mine cart rails
-disappearing into dark tunnels, veins of gold and glowing blue crystals in the rock,
-distant forges with warm light, stylized hand-painted fantasy art,
-warm torchlight, deep atmospheric darkness, no characters, no text
+A vast underground dwarven mine cavern, stylized hand-painted fantasy art,
+deep turquoise and teal atmospheric depths, tall wooden mining scaffolding towers
+and rope bridges at many levels, a natural stone arch in the distance,
+mine cart rails with carts full of gold, warm orange lanterns scattered on every level,
+glowing purple and turquoise crystals in the purple-brown rock walls,
+bottomless abyss below, no characters, no text
 ```
 
 Pobierz jako **JPG**, panorama **equirectangular** (proporcje 2:1), np. 4096×2048.

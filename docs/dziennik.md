@@ -59,8 +59,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   nad otchłanią kopalni**. Zrobione: wisząca płyta ze skalnym spodem, 4 łańcuchy, szyb z pomostami
   i latarniami na różnych głębokościach, kryształy, żar i poświata z głębi.
 
+- Autor pokazał **obraz koncepcyjny** (zapisany: `docs/obrazy/koncept-kopalnia.png`) jako cel.
+  Zrobione wg niego: plansza z desek i łupku, żelazna rama z nitami, okucia, grube łańcuchy,
+  drewniana platforma, turkusowa głębia, fioletowe i turkusowe kryształy. Pobrane tekstury metalu (CC0).
+
 **Następny krok:**
-- Autor ocenia nową arenę. Ewentualnie przedmioty z Meshy (latarnia, kryształy, wagonik).
+- Autor: panorama 360° wg konceptu (Skybox AI), opis w `11-arena-kopalnia.md`.
+- Autor: przedmioty z Meshy (wagonik ze złotem, latarnia, kryształy, rusztowanie).
 - Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.

@@ -15,21 +15,46 @@ type BoardStyle = 'wood' | 'stone'
 /** Square colours per style. Stone squares are tinted on top of a painted stone texture. */
 const COLORS: Record<BoardStyle, { light: string; dark: string; lastLight: string; lastDark: string; selected: string; check: string }> = {
   wood: { light: '#d9b98a', dark: '#6b4a2f', lastLight: '#d6c86a', lastDark: '#8a7a2a', selected: '#5f9e4a', check: '#b8332a' },
-  stone: { light: '#e8dcc6', dark: '#9a8e84', lastLight: '#ffd98a', lastDark: '#d8b060', selected: '#9fe08a', check: '#ff6a58' },
+  stone: { light: '#a08c7a', dark: '#7a7482', lastLight: '#ffd27a', lastDark: '#c8a860', selected: '#9fe08a', check: '#ff6a58' },
 }
 
-/**
- * A stone square: light squares are pale rough rock, dark squares dark stone with a soft sheen.
- * Each square shows a different part of the stone, so no two look the same.
- */
-function StoneMaterial({ dark, color, index }: { dark: boolean; color: string; index: number }) {
+/** Dark square of the mine board: a slab of dark slate. Each square shows a different part of the stone. */
+function StoneMaterial({ color, index }: { color: string; index: number }) {
   const offset: [number, number] = [((index * 37) % 10) / 10, ((index * 53) % 10) / 10]
-  const maps = usePbr(dark ? 'Marble006' : 'Rock030', dark ? [0.45, 0.45] : [0.35, 0.35], offset)
-  return dark ? (
-    // Dark stone: keep its pattern and bumps, but less mirror-like than polished marble
-    <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color={color} roughness={0.55} />
-  ) : (
-    <meshStandardMaterial {...maps} color={color} roughness={1} normalScale={[1.2, 1.2]} />
+  const maps = usePbr('Rock030', [0.35, 0.35], offset)
+  return <meshStandardMaterial {...maps} color={color} roughness={1} normalScale={[1.2, 1.2]} />
+}
+
+const PLANKS = 3
+/** Light square of the mine board: three wooden planks with small gaps and slightly uneven heights. */
+function PlankSquare({ color, index, onClick }: { color: string; index: number; onClick: () => void }) {
+  const along = index % 2 === 0
+  const planks = Array.from({ length: PLANKS }, (_, i) => i)
+  return (
+    <group rotation-y={along ? 0 : Math.PI / 2}>
+      {planks.map((i) => (
+        <Plank key={i} i={i} color={color} seed={index * 3 + i} onClick={onClick} />
+      ))}
+    </group>
+  )
+}
+
+function Plank({ i, color, seed, onClick }: { i: number; color: string; seed: number; onClick: () => void }) {
+  const width = SQUARE / PLANKS
+  const maps = usePbr('Wood098', [0.25, 1], [((seed * 37) % 10) / 10, ((seed * 53) % 10) / 10])
+  const lift = (((seed * 29) % 10) / 10) * 0.025
+  return (
+    <mesh
+      position={[(i - (PLANKS - 1) / 2) * width, 0.05 + lift, 0]}
+      receiveShadow
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+    >
+      <boxGeometry args={[width - 0.035, 0.1, SQUARE - 0.04]} />
+      <meshStandardMaterial {...maps} color={color} normalScale={[1.3, 1.3]} />
+    </mesh>
   )
 }
 
@@ -49,23 +74,27 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
 
         return (
           <group key={sq} position={[x, 0, z]}>
-            <mesh
-              position={[0, 0.05, 0]}
-              receiveShadow
-              onClick={(e) => {
-                e.stopPropagation()
-                onSquareClick(sq)
-              }}
-            >
-              <boxGeometry args={[SQUARE, 0.1, SQUARE]} />
-              {style === 'stone' ? (
-                <StoneMaterial dark={dark} color={color} index={ALL_SQUARES.indexOf(sq)} />
-              ) : (
-                <meshStandardMaterial color={color} roughness={0.6} />
-              )}
-            </mesh>
+            {style === 'stone' && !dark ? (
+              <PlankSquare color={color} index={ALL_SQUARES.indexOf(sq)} onClick={() => onSquareClick(sq)} />
+            ) : (
+              <mesh
+                position={[0, 0.05, 0]}
+                receiveShadow
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSquareClick(sq)
+                }}
+              >
+                <boxGeometry args={[SQUARE, 0.1, SQUARE]} />
+                {style === 'stone' ? (
+                  <StoneMaterial color={color} index={ALL_SQUARES.indexOf(sq)} />
+                ) : (
+                  <meshStandardMaterial color={color} roughness={0.6} />
+                )}
+              </mesh>
+            )}
             {isTarget && (
-              <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+              <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
                 <circleGeometry args={[0.16 * SQUARE, 24]} />
                 <meshBasicMaterial color="#7fe07a" transparent opacity={0.85} />
               </mesh>

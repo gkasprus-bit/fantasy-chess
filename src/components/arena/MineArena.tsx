@@ -16,7 +16,6 @@ import {
 } from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
-import { runes } from './textures'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
@@ -50,7 +49,8 @@ function roughen(geometry: BufferGeometry, amount: number, seed: number): Buffer
 /** A chain made of alternating iron links, from `from` to `to`. */
 function Chain({ from, to }: { from: [number, number, number]; to: [number, number, number] }) {
   const mesh = useRef<InstancedMesh>(null)
-  const linkLength = 0.36
+  const rust = usePbr('Rust009', [1, 1])
+  const linkLength = 0.62
   const a = useMemo(() => new Vector3(...from), [from])
   const b = useMemo(() => new Vector3(...to), [to])
   const count = Math.ceil(a.distanceTo(b) / linkLength)
@@ -66,7 +66,7 @@ function Chain({ from, to }: { from: [number, number, number]; to: [number, numb
     for (let i = 0; i < count; i++) {
       const p = a.clone().lerp(b, (i + 0.5) / count)
       const q = i % 2 === 0 ? along : twist.clone().multiply(along)
-      matrix.compose(p, q, new Vector3(1, 1.6, 1))
+      matrix.compose(p, q, new Vector3(1, 1.45, 1))
       m.setMatrixAt(i, matrix)
     }
     m.instanceMatrix.needsUpdate = true
@@ -74,8 +74,8 @@ function Chain({ from, to }: { from: [number, number, number]; to: [number, numb
 
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]} castShadow>
-      <torusGeometry args={[0.13, 0.045, 8, 14]} />
-      <meshStandardMaterial color="#5a5450" metalness={0.9} roughness={0.45} />
+      <torusGeometry args={[0.26, 0.085, 10, 16]} />
+      <meshStandardMaterial normalMap={rust.normalMap} roughnessMap={rust.roughnessMap} color="#7a5642" metalness={0.55} />
     </instancedMesh>
   )
 }
@@ -217,29 +217,74 @@ function Particles({ kind }: { kind: 'dust' | 'embers' }) {
   )
 }
 
+/** Iron frame around the board: thick bars raised above the squares, with rivets. */
+function IronFrame() {
+  const iron = usePbr('Metal064', [4, 0.4])
+  const bar = 0.7
+  const length = 2 * SLAB
+  const rivets = Math.floor(length / 0.62)
+  return (
+    <>
+      {[0, 1, 2, 3].map((side) => (
+        <group key={side} rotation-y={(side * Math.PI) / 2}>
+          <mesh position={[0, 0.0, SLAB - bar / 2]} castShadow receiveShadow>
+            <boxGeometry args={[length, 0.36, bar]} />
+            <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#7d6150" metalness={0.65} />
+          </mesh>
+          {Array.from({ length: rivets }, (_, i) => (
+            <mesh key={i} position={[-length / 2 + 0.45 + i * ((length - 0.9) / (rivets - 1)), 0.19, SLAB - bar / 2]} castShadow>
+              <sphereGeometry args={[0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial color="#a88468" metalness={0.8} roughness={0.35} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </>
+  )
+}
+
+/** Heavy iron block on each corner, where a chain holds the board. */
+function CornerBlock({ x, z }: { x: number; z: number }) {
+  const iron = usePbr('Metal064', [1, 1])
+  return (
+    <group position={[x, 0.1, z]}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.25, 0.75, 1.25]} />
+        <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#76594a" metalness={0.65} />
+      </mesh>
+      {[-1, 1].flatMap((a) =>
+        [-1, 1].map((b) => (
+          <mesh key={`${a}${b}`} position={[a * 0.42, 0.38, b * 0.42]}>
+            <sphereGeometry args={[0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color="#5e463a" metalness={0.85} roughness={0.4} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 0.5, 0]} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.3, 0.1, 10, 18]} />
+        <meshStandardMaterial color="#6e5446" metalness={0.8} roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
 export function MineArena() {
-  // The slab's rocky underside: an upside-down, roughened square "mountain top".
-  const underside = useMemo(() => {
-    const g = new CylinderGeometry(SLAB * Math.SQRT2, 2.2, 4.5, 4, 6)
-    g.rotateY(Math.PI / 4)
-    return roughen(g, 0.45, 2)
-  }, [])
   const shaft = useMemo(() => roughen(new CylinderGeometry(SHAFT, SHAFT + 1, 90, 72, 30, true), 1.8, 4), [])
-
-  const slabRock = usePbr('Rock030', [3, 1.5])
-  const frameStone = usePbr('PavingStones142', [3, 3])
+  const platformWood = usePbr('Wood098', [4, 0.6])
+  const bandIron = usePbr('Metal064', [6, 0.3])
   const shaftRock = usePbr('Rock030', [14, 12])
-  const runeMap = runes()
 
-  // Chains run from the slab's corners up and outwards into the darkness.
+  // Chains run from the board's corners up and outwards into the darkness.
+  const corner = SLAB - 0.35
   const chains = [
     [1, 1],
     [1, -1],
     [-1, 1],
     [-1, -1],
   ].map(([sx, sz]) => ({
-    from: [sx * (SLAB - 0.3), 0.15, sz * (SLAB - 0.3)] as [number, number, number],
-    to: [sx * (SLAB + 4.5), 22, sz * (SLAB + 4.5)] as [number, number, number],
+    x: sx * corner,
+    z: sz * corner,
+    to: [sx * (SLAB + 4.5), 24, sz * (SLAB + 4.5)] as [number, number, number],
   }))
 
   // Walkways around the shaft: near ones give real light, deeper ones only glow.
@@ -257,15 +302,15 @@ export function MineArena() {
 
   return (
     <>
-      <color attach="background" args={['#050302']} />
-      <fog attach="fog" args={['#0a0604', 14, 48]} />
+      {/* Cool turquoise depths, warm lanterns: the two colours of the concept art */}
+      <color attach="background" args={['#03191d']} />
+      <fog attach="fog" args={['#07333a', 15, 55]} />
 
-      {/* Lighting: dim cave, a soft key light from above, lanterns, crystals and the forge glow from below */}
-      <ambientLight intensity={0.28} color="#ffd9b0" />
-      <hemisphereLight args={['#ffcf99', '#3a1606', 0.35]} />
+      <ambientLight intensity={0.5} color="#cfe8ff" />
+      <hemisphereLight args={['#ffd9a8', '#1a6670', 0.8]} />
       <directionalLight
         position={[4, 14, 7]}
-        intensity={2.0}
+        intensity={2.8}
         color="#ffd7a0"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -274,66 +319,45 @@ export function MineArena() {
         shadow-camera-top={7 * SQUARE}
         shadow-camera-bottom={-7 * SQUARE}
       />
-      {/* Warm glow rising from the forges deep below, lighting the slab's underside */}
-      <pointLight position={[0, -9, 0]} color="#ff6a1a" intensity={60} distance={30} decay={1.4} />
-      <Environment resolution={256} environmentIntensity={0.45}>
+      {/* Cool light rising from the depths, lighting the platform from below */}
+      <pointLight position={[0, -9, 0]} color="#2fd0d8" intensity={45} distance={30} decay={1.4} />
+      <Environment resolution={256} environmentIntensity={0.5}>
         <Lightformer form="rect" intensity={2.5} color="#ffc27a" position={[0, 6, 6]} scale={[12, 4, 1]} />
-        <Lightformer form="rect" intensity={1.4} color="#ff7a30" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
-        <Lightformer form="rect" intensity={1.0} color="#5fb8ff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.6} color="#2fc8d0" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
+        <Lightformer form="rect" intensity={1.0} color="#a07bff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
       </Environment>
 
-      {/* The hanging stone slab */}
-      <mesh position={[0, -0.12, 0]} receiveShadow castShadow>
-        <boxGeometry args={[2 * SLAB, 0.3, 2 * SLAB]} />
-        <meshStandardMaterial {...frameStone} color="#8a8178" />
+      {/* The hanging platform: a thick wooden base with iron bands, under the board */}
+      <mesh position={[0, -0.5, 0]} receiveShadow castShadow>
+        <boxGeometry args={[2 * SLAB - 0.1, 1.0, 2 * SLAB - 0.1]} />
+        <meshStandardMaterial {...platformWood} color="#7a5236" />
       </mesh>
-      <mesh geometry={underside} position={[0, -2.5, 0]} castShadow receiveShadow>
-        <meshStandardMaterial {...slabRock} color="#9a8e82" />
-      </mesh>
-      {/* Bronze edge around the squares and glowing runes on the frame */}
-      <mesh position={[0, 0.0, 0]}>
-        <boxGeometry args={[2 * HALF + 0.25, 0.06, 2 * HALF + 0.25]} />
-        <meshStandardMaterial color="#b07a3a" metalness={0.85} roughness={0.35} />
-      </mesh>
-      {[0, 1, 2, 3].map((side) => (
-        <group key={side} rotation-y={(side * Math.PI) / 2}>
-          <mesh position={[0, 0.035, HALF + 0.32]} rotation-x={-Math.PI / 2} raycast={() => null}>
-            <planeGeometry args={[2 * HALF - 0.6, 0.28]} />
-            <meshBasicMaterial map={runeMap} color={[1.9, 0.85, 0.28]} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
-          </mesh>
-        </group>
+      {[-0.25, -0.8].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[2 * SLAB + 0.02, 0.16, 2 * SLAB + 0.02]} />
+          <meshStandardMaterial normalMap={bandIron.normalMap} roughnessMap={bandIron.roughnessMap} color="#6a5244" metalness={0.65} />
+        </mesh>
       ))}
-      {/* Iron brackets where the chains hold the slab */}
+      <IronFrame />
       {chains.map((c, i) => (
-        <group key={i} position={[c.from[0], 0.05, c.from[2]]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.9, 0.22, 0.9]} />
-            <meshStandardMaterial color="#3e3a36" metalness={0.85} roughness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.2, 0]} rotation-x={Math.PI / 2}>
-            <torusGeometry args={[0.22, 0.07, 8, 16]} />
-            <meshStandardMaterial color="#5a5450" metalness={0.9} roughness={0.4} />
-          </mesh>
-        </group>
+        <CornerBlock key={i} x={c.x} z={c.z} />
       ))}
       {chains.map((c, i) => (
-        <Chain key={i} from={[c.from[0], 0.35, c.from[2]]} to={c.to} />
+        <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
       ))}
 
-      {/* The mine shaft: rock walls going far down into the dark */}
+      {/* The mine shaft: purple-brown rock going far down into the turquoise dark */}
       <mesh geometry={shaft} position={[0, -25, 0]} receiveShadow>
-        <meshStandardMaterial {...shaftRock} color="#6e655b" side={BackSide} />
+        <meshStandardMaterial {...shaftRock} color="#8a6c94" side={BackSide} />
       </mesh>
-      {/* Forge glow at the very bottom of the abyss */}
       <mesh position={[0, -62, 0]} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[SHAFT, 32]} />
-        <meshBasicMaterial color={[1.6, 0.45, 0.1]} toneMapped={false} fog={false} />
+        <meshBasicMaterial color={[0.15, 0.9, 1.0]} toneMapped={false} fog={false} />
       </mesh>
-
-      {/* Glowing haze of the depths, seen around the edges of the slab */}
+      {/* Glowing haze of the depths, seen around the edges of the platform */}
       {[
-        { y: -22, size: 30, color: [0.16, 0.045, 0.01] },
-        { y: -40, size: 40, color: [0.26, 0.07, 0.015] },
+        { y: -22, size: 30, color: [0.02, 0.12, 0.14] },
+        { y: -40, size: 40, color: [0.03, 0.18, 0.2] },
       ].map((h) => (
         <sprite key={h.y} position={[0, h.y, 0]} scale={[h.size, h.size, 1]} raycast={() => null}>
           <spriteMaterial map={dot()} color={h.color as [number, number, number]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
@@ -344,10 +368,12 @@ export function MineArena() {
         <Walkway key={i} angle={w.angle} y={w.y} width={w.width} seed={i * 1.7} light={w.light} />
       ))}
 
-      {/* Glowing crystals growing out of the shaft walls */}
-      <Crystals position={[-SHAFT * 0.72, -1.5, -SHAFT * 0.62]} rotation={[0, 0.4, 0.5]} color="#5fc8ff" light />
-      <Crystals position={[SHAFT * 0.85, -6, -SHAFT * 0.4]} rotation={[0, 1.2, -0.6]} color="#7fe0ff" light={false} />
-      <Crystals position={[-SHAFT * 0.9, -12, SHAFT * 0.3]} rotation={[0, 2.1, 0.7]} color="#5fc8ff" light={false} />
+      {/* Purple and turquoise crystals growing out of the shaft walls */}
+      <Crystals position={[-SHAFT * 0.72, -1.5, -SHAFT * 0.62]} rotation={[0, 0.4, 0.5]} color="#a66bff" light />
+      <Crystals position={[SHAFT * 0.8, -2.5, -SHAFT * 0.5]} rotation={[0, 1.2, -0.6]} color="#4fe8e0" light />
+      <Crystals position={[-SHAFT * 0.9, -9, SHAFT * 0.3]} rotation={[0, 2.1, 0.7]} color="#4fe8e0" light={false} />
+      <Crystals position={[SHAFT * 0.75, -12, SHAFT * 0.55]} rotation={[0, 3.6, -0.5]} color="#a66bff" light={false} />
+      <Crystals position={[-SHAFT * 0.3, -18, -SHAFT * 0.92]} rotation={[0.5, 0.2, 0]} color="#a66bff" light={false} />
 
       <Particles kind="dust" />
       <Particles kind="embers" />

@@ -6,7 +6,7 @@ import { RepeatWrapping, SRGBColorSpace, type Texture } from 'three'
  * Real photo-based textures (CC0, from ambientCG) in public/textures/<name>/:
  * colour, bumps (normal map) and shininess (roughness map).
  */
-export type PbrName = 'Travertine009' | 'Marble006' | 'PavingStones142' | 'Rock030' | 'Ground068' | 'Wood098'
+export type PbrName = 'Travertine009' | 'Marble006' | 'PavingStones142' | 'Rock030' | 'Ground068' | 'Wood098' | 'Metal064' | 'Rust009'
 
 export type PbrMaps = { map: Texture; normalMap: Texture; roughnessMap: Texture }
 
