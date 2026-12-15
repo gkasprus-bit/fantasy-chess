@@ -18,10 +18,10 @@ export type Motion =
 export type Dying = { start: number; duration: number; attackerFrom: Square }
 
 /** Base lengths in seconds, before the animation-speed setting is applied. */
-export const DURATION = { move: 0.6, capture: 2.0 }
+export const DURATION = { move: 0.6, capture: 3.0 }
 
 /** Moments of a capture, as fractions of its duration. */
-const CAPTURE = { approachEnd: 0.3, hit: 0.45, attackEnd: 0.55, waitEnd: 0.72 }
+const CAPTURE = { approachEnd: 0.2, hit: 0.6, attackEnd: 0.72, stepStart: 0.75, vanishStart: 0.88 }
 
 /** How far before the victim the attacker stops to strike (in squares). */
 const STRIKE_DISTANCE = 0.55
@@ -40,6 +40,8 @@ export type Pose = {
   fall: number
   /** 0 = full size, 1 = gone (the body vanishes at the end of a death) */
   vanish: number
+  /** How long (in seconds) the current phase lasts, so animations can be sped up to fit */
+  phaseSeconds: number
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
@@ -55,21 +57,31 @@ export function isActive(motion: Motion | undefined, dying: Dying | undefined, n
 
 export function poseAt(square: Square, motion: Motion | undefined, dying: Dying | undefined, now: number): Pose {
   const [sx, sz] = squareToPosition(square)
-  const rest: Pose = { x: sx, z: sz, y: 0, yaw: null, phase: 'idle', lunge: 0, fall: 0, vanish: 0 }
+  const rest: Pose = { x: sx, z: sz, y: 0, yaw: null, phase: 'idle', lunge: 0, fall: 0, vanish: 0, phaseSeconds: 0 }
 
   if (dying) {
     const t = (now - dying.start) / dying.duration
+    const sec = dying.duration / 1000
     const [ax, az] = squareToPosition(dying.attackerFrom)
     const faceAttacker = yawTo(ax - sx, az - sz)
     if (t < CAPTURE.hit) return { ...rest, yaw: faceAttacker }
-    const fallT = clamp01((t - CAPTURE.hit) / (CAPTURE.waitEnd - CAPTURE.hit))
-    const vanish = clamp01((t - CAPTURE.waitEnd) / (1 - CAPTURE.waitEnd))
-    return { ...rest, yaw: faceAttacker, phase: fallT < 0.2 ? 'hit' : 'death', fall: ease(fallT), vanish }
+    const fallT = clamp01((t - CAPTURE.hit) / (CAPTURE.vanishStart - CAPTURE.hit))
+    const vanish = clamp01((t - CAPTURE.vanishStart) / (1 - CAPTURE.vanishStart))
+    const hit = fallT < 0.15
+    return {
+      ...rest,
+      yaw: faceAttacker,
+      phase: hit ? 'hit' : 'death',
+      fall: ease(fallT),
+      vanish,
+      phaseSeconds: (hit ? 0.15 * (CAPTURE.vanishStart - CAPTURE.hit) : 1 - CAPTURE.hit) * sec,
+    }
   }
 
   if (!motion) return rest
   const t = clamp01((now - motion.start) / motion.duration)
   if (t >= 1) return rest
+  const sec = motion.duration / 1000
 
   const [fx, fz] = squareToPosition(motion.from)
   const [tx, tz] = squareToPosition(motion.to)
@@ -83,6 +95,7 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
       y: motion.hop ? Math.sin(Math.PI * t) * 0.6 : 0,
       yaw: yawTo(tx - fx, tz - fz),
       phase: 'walk',
+      phaseSeconds: sec,
     }
   }
 
@@ -97,15 +110,23 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
 
   if (t < CAPTURE.approachEnd) {
     const e = ease(t / CAPTURE.approachEnd)
-    return { ...rest, x: lerp(fx, px, e), z: lerp(fz, pz, e), yaw: strikeYaw, phase: 'walk' }
+    return { ...rest, x: lerp(fx, px, e), z: lerp(fz, pz, e), yaw: strikeYaw, phase: 'walk', phaseSeconds: CAPTURE.approachEnd * sec }
   }
   if (t < CAPTURE.attackEnd) {
     const a = (t - CAPTURE.approachEnd) / (CAPTURE.attackEnd - CAPTURE.approachEnd)
-    return { ...rest, x: px, z: pz, yaw: strikeYaw, phase: 'attack', lunge: Math.sin(Math.PI * a) * 0.25 }
+    return {
+      ...rest,
+      x: px,
+      z: pz,
+      yaw: strikeYaw,
+      phase: 'attack',
+      lunge: Math.sin(Math.PI * a) * 0.2,
+      phaseSeconds: (CAPTURE.attackEnd - CAPTURE.approachEnd) * sec,
+    }
   }
-  if (t < CAPTURE.waitEnd) return { ...rest, x: px, z: pz, yaw: strikeYaw }
+  if (t < CAPTURE.stepStart) return { ...rest, x: px, z: pz, yaw: strikeYaw }
 
-  const e = ease((t - CAPTURE.waitEnd) / (1 - CAPTURE.waitEnd))
+  const e = ease((t - CAPTURE.stepStart) / (1 - CAPTURE.stepStart))
   const stepYaw = Math.hypot(tx - px, tz - pz) > 0.05 ? yawTo(tx - px, tz - pz) : strikeYaw
-  return { ...rest, x: lerp(px, tx, e), z: lerp(pz, tz, e), yaw: stepYaw, phase: 'walk' }
+  return { ...rest, x: lerp(px, tx, e), z: lerp(pz, tz, e), yaw: stepYaw, phase: 'walk', phaseSeconds: (1 - CAPTURE.stepStart) * sec }
 }

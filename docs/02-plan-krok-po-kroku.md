@@ -53,7 +53,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)
 - [x] Skoczek przeskakuje łukiem
 - [x] Przełącznik „Animacje: normalne / szybkie / wyłączone”
-- [ ] Prawdziwe animacje krasnoluda z Meshy lub Mixamo
+- [x] Prawdziwe animacje krasnoluda z Meshy: spoczynek, chód, atak, śmierć (brak „trafienia”)
+- [x] Usunięte podstawki, kolor drużyny jako okrąg na polu
 - [ ] Iskry, pył i dźwięki przy biciu
 
 ## Etap 4: Gra z komputerem

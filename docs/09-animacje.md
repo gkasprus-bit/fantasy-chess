@@ -61,11 +61,23 @@ postaci (np. golem, krasnolud na baranie).
 - Przycisk w prawym dolnym rogu: **Animacje: normalne / szybkie / wyłączone**.
 - Podczas animacji nie da się wykonać kolejnego ruchu.
 
+## Animacje krasnoluda-pionka (2026-12-15)
+
+Plik z Meshy zawiera: `Idle_9` (2 s), `Walking` (1 s), `Running`, `Double_Combo_Attack` (2,8 s),
+`Fall_Dead_from_Abdominal_Injury` (3,5 s). Brak animacji trafienia, więc śmierć zaczyna się od razu.
+
+- Bicie trwa teraz **3 s** (przy „szybkich” ok. 1,4 s). Długie animacje są **przyspieszane**,
+  żeby zmieścić się w swoim momencie (atak maks. 2,6×, śmierć maks. 2,2×).
+- Atak i śmierć z Meshy **przesuwają** postać (krok do przodu, upadek metr dalej).
+  Gra to **wyłącza** (biodra zostają w miejscu), bo to gra decyduje, gdzie stoi postać.
+- Każdy pionek oddycha w innym rytmie (losowy start animacji spoczynku).
+- Zaznaczona postać się **nie unosi** (tylko pole robi się zielone).
+
 ## Plan
 
 1. ✅ Krasnolud z Meshy **bez animacji** w grze, wygląd zaakceptowany.
-2. Potem: szkielet i animacje dla tego jednego krasnoluda (spoczynek, chód, atak, śmierć).
-3. Test: **pionek-krasnolud bije pionka-krasnoluda**, cały scenariusz z iskrami.
+2. ✅ Szkielet i animacje dla krasnoluda (spoczynek, chód, atak, śmierć).
+3. ✅ Test: **pionek-krasnolud bije pionka-krasnoluda**. Do dodania: iskry, pył, dźwięk.
 4. Gdy test się spodoba, robimy tak samo z kolejnymi postaciami.
 
 W kodzie: React Three Fiber + `useAnimations` z biblioteki Drei odtwarza animacje z plików GLB.

@@ -1,23 +1,56 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useAnimations, useGLTF } from '@react-three/drei'
-import { Box3, Group, LoopOnce, LoopRepeat, Mesh, Vector3 } from 'three'
+import { AnimationClip, Box3, Group, LoopOnce, LoopRepeat, Mesh, Object3D, Vector3, VectorKeyframeTrack } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Phase } from '../../game/choreography'
 
-/** How animation clip names are recognised (names differ between Meshy, Mixamo, etc.). */
-const CLIP_PATTERNS: Record<Phase, RegExp> = {
-  idle: /idle|stand|breath/i,
-  walk: /walk|run|move/i,
-  attack: /attack|slash|swing|strike|punch/i,
-  hit: /hit|react|impact|damage/i,
-  death: /death|die|dying|dead/i,
+/**
+ * How animation clip names are recognised (names differ between Meshy, Mixamo, etc.).
+ * Patterns are tried in order, so "Walking" wins over "Running".
+ */
+const CLIP_PATTERNS: Record<Phase, RegExp[]> = {
+  idle: [/idle/i, /stand|breath/i],
+  walk: [/walk/i, /run|move/i],
+  attack: [/attack|slash|swing|strike/i, /punch|combo/i],
+  hit: [/hit|react|impact|damage/i],
+  death: [/death|die|dying|dead/i],
 }
 const PLAY_ONCE: Phase[] = ['attack', 'hit', 'death']
+/** Limits on how much a clip may be sped up to fit its moment in a move. */
+const MAX_SPEEDUP: Record<Phase, number> = { idle: 1, walk: 3, attack: 2.6, hit: 3, death: 2.2 }
+/** Natural walking pace: one walk cycle per this many seconds of moving. */
+const WALK_CYCLE_SECONDS = 0.85
+
+const processedClips = new WeakSet<AnimationClip>()
+
+/**
+ * Some clips move the whole character forward (a step in an attack, falling a metre
+ * away). The game moves pieces itself, so we keep the hips' height but pin them in
+ * place horizontally, at their resting position.
+ */
+function removeRootMotion(clips: AnimationClip[], scene: Object3D) {
+  for (const clip of clips) {
+    if (processedClips.has(clip)) continue
+    processedClips.add(clip)
+    for (const track of clip.tracks) {
+      if (!(track instanceof VectorKeyframeTrack) || !/hips\.position$/i.test(track.name)) continue
+      const hips = scene.getObjectByName(track.name.replace(/\.position$/, ''))
+      const restX = hips ? hips.position.x : track.values[0]
+      const restZ = hips ? hips.position.z : track.values[2]
+      for (let i = 0; i < track.values.length; i += 3) {
+        track.values[i] = restX
+        track.values[i + 2] = restZ
+      }
+    }
+  }
+}
 
 type Props = {
   url: string
   height: number
   phase: Phase
+  /** Length of the current phase in seconds (0 = no limit) */
+  phaseSeconds: number
   /** Tells the piece which phases this model can animate itself; the rest gets simple stand-in movement. */
   onSupported?: (phases: Set<Phase>) => void
 }
@@ -27,9 +60,10 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, onSupported }: Props) {
+export function GltfCharacter({ url, height, phase, phaseSeconds, onSupported }: Props) {
   const { scene, animations } = useGLTF(url)
   const root = useRef<Group>(null)
+  useMemo(() => removeRootMotion(animations, scene), [animations, scene])
 
   const { object, scale, offset } = useMemo(() => {
     const object = cloneSkinned(scene)
@@ -53,8 +87,13 @@ export function GltfCharacter({ url, height, phase, onSupported }: Props) {
   const clipFor = useMemo(() => {
     const map: Partial<Record<Phase, string>> = {}
     for (const phase of Object.keys(CLIP_PATTERNS) as Phase[]) {
-      const name = names.find((n) => CLIP_PATTERNS[phase].test(n))
-      if (name) map[phase] = name
+      for (const pattern of CLIP_PATTERNS[phase]) {
+        const name = names.find((n) => pattern.test(n))
+        if (name) {
+          map[phase] = name
+          break
+        }
+      }
     }
     return map
   }, [names])
@@ -63,21 +102,36 @@ export function GltfCharacter({ url, height, phase, onSupported }: Props) {
     onSupported?.(new Set(Object.keys(clipFor) as Phase[]))
   }, [clipFor, onSupported])
 
+  // Without a "hit" clip the death starts straight away; anything else missing falls back to idle.
+  const clipName = (phase === 'hit' ? (clipFor.hit ?? clipFor.death) : clipFor[phase]) ?? clipFor.idle
+  const clipPhase: Phase = phase === 'hit' && !clipFor.hit ? 'death' : phase
+
   useEffect(() => {
-    const name = clipFor[phase] ?? clipFor.idle
-    const action = name ? actions[name] : null
+    const action = clipName ? actions[clipName] : null
     if (!action) return
-    const once = PLAY_ONCE.includes(phase)
+    const once = PLAY_ONCE.includes(clipPhase)
     action.reset()
     action.setLoop(once ? LoopOnce : LoopRepeat, Infinity)
     action.clampWhenFinished = once
     // Start idle at a random moment so the whole army doesn't breathe in sync.
-    if (phase === 'idle') action.time = Math.random() * action.getClip().duration
+    if (clipPhase === 'idle') action.time = Math.random() * action.getClip().duration
     action.fadeIn(0.15).play()
     return () => {
       action.fadeOut(0.15)
     }
-  }, [phase, clipFor, actions])
+  }, [clipName, clipPhase, actions])
+
+  // Speed clips up so they fit their moment (e.g. a 2.8 s attack in a 1.5 s window).
+  useEffect(() => {
+    const action = clipName ? actions[clipName] : null
+    if (!action || phaseSeconds <= 0) {
+      if (action) action.timeScale = 1
+      return
+    }
+    const clip = action.getClip().duration
+    const wanted = clipPhase === 'walk' ? (clip / WALK_CYCLE_SECONDS) * (0.6 / phaseSeconds) : clip / phaseSeconds
+    action.timeScale = Math.min(Math.max(wanted, 1), MAX_SPEEDUP[clipPhase])
+  }, [clipName, clipPhase, phaseSeconds, actions])
 
   return (
     <group position={offset} scale={scale}>

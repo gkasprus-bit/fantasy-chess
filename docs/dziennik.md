@@ -21,9 +21,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   dopóki model nie ma własnych). Przełącznik szybkości animacji.
 - Gra sama rozpozna animacje w pliku GLB po nazwach i je odtworzy.
 
+- Autor dodał w Meshy animacje i podmienił plik modelu. Animacje działają w grze
+  (spoczynek, chód, atak, śmierć), szczegóły w `09-animacje.md`.
+- Autor: **usunąć podstawki** (dziwnie sunęły pod idącą postacią). Zrobione:
+  kolor drużyny to teraz cienki okrąg na polu, znika podczas ruchu.
+
 **Następny krok:**
-- Autor: animacje krasnoluda w Meshy (spoczynek, chód, atak, trafienie, śmierć),
-  pobranie GLB z „Wszystko dodane”.
 - Autor: topór i tarcza w Meshy (opisy w `08-meshy-instrukcja.md`).
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.
