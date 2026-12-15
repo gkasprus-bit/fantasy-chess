@@ -21,8 +21,8 @@ const CLIP_PATTERNS: Record<Phase, RegExp[]> = {
 const PLAY_ONCE: Phase[] = ['attack', 'hit', 'death']
 /** Limits on how much a clip may be sped up to fit its moment in a move. */
 const MAX_SPEEDUP: Record<Phase, number> = { idle: 1, walk: 3, attack: 2.6, hit: 3, death: 2.2 }
-/** Natural walking pace: one walk cycle per this many seconds of moving. */
-const WALK_CYCLE_SECONDS = 0.85
+/** Ground covered by one walk cycle (two steps), as a fraction of the character's height. */
+const WALK_CYCLE_LENGTH = 0.7
 
 const processedClips = new WeakSet<AnimationClip>()
 
@@ -54,6 +54,8 @@ type Props = {
   phase: Phase
   /** Length of the current phase in seconds (0 = no limit) */
   phaseSeconds: number
+  /** Walking speed in board units per second, so the steps match the ground covered */
+  speed: number
   /** Colour multiplied over the model (e.g. to darken Black's army); null = original colours */
   tint: string | null
   /** Weapons and shields held by the character */
@@ -67,7 +69,7 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, phaseSeconds, tint, attachments, onSupported }: Props) {
+export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, attachments, onSupported }: Props) {
   const { scene, animations } = useGLTF(url)
   const root = useRef<Group>(null)
   useMemo(() => removeRootMotion(animations, scene), [animations, scene])
@@ -145,14 +147,15 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, tint, attachme
   // Speed clips up so they fit their moment (e.g. a 2.8 s attack in a 1.5 s window).
   useEffect(() => {
     const action = clipName ? actions[clipName] : null
-    if (!action || phaseSeconds <= 0) {
-      if (action) action.timeScale = 1
+    if (!action) return
+    const clip = action.getClip().duration
+    if (clipPhase === 'walk' && speed > 0) {
+      // Walk cycles per second = speed / stride; feet then keep pace with the ground.
+      action.timeScale = Math.min(Math.max((speed / (WALK_CYCLE_LENGTH * height)) * clip, 0.5), MAX_SPEEDUP.walk)
       return
     }
-    const clip = action.getClip().duration
-    const wanted = clipPhase === 'walk' ? (clip / WALK_CYCLE_SECONDS) * (0.6 / phaseSeconds) : clip / phaseSeconds
-    action.timeScale = Math.min(Math.max(wanted, 1), MAX_SPEEDUP[clipPhase])
-  }, [clipName, clipPhase, phaseSeconds, actions])
+    action.timeScale = phaseSeconds > 0 ? Math.min(Math.max(clip / phaseSeconds, 1), MAX_SPEEDUP[clipPhase]) : 1
+  }, [clipName, clipPhase, phaseSeconds, speed, height, actions])
 
   return (
     <group position={offset} scale={scale}>

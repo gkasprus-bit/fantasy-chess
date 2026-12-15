@@ -4,6 +4,7 @@ import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
 import { Effects } from './Effects'
+import { SQUARE } from '../game/coords'
 import { RACES, type RaceId } from '../game/races'
 import type { Color } from 'chess.js'
 
@@ -21,14 +22,14 @@ const debugCam = debugCamera()
 function initialCamera(): [number, number, number] {
   if (debugCam) return debugCam.position
   const portrait = window.innerHeight > window.innerWidth
-  return portrait ? [0, 13, 12] : [0, 8.5, 9.5]
+  return portrait ? [0, 13 * SQUARE, 12 * SQUARE] : [0, 8.5 * SQUARE, 9.5 * SQUARE]
 }
 
 export function Scene({ game, races, sound }: { game: Game; races: Record<Color, RaceId>; sound: boolean }) {
   return (
     <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
       <color attach="background" args={['#1b1712']} />
-      <fog attach="fog" args={['#1b1712', 18, 40]} />
+      <fog attach="fog" args={['#1b1712', 18 * SQUARE, 40 * SQUARE]} />
 
       {/* Warm "torch" light plus a soft fill light */}
       <ambientLight intensity={0.35} color="#ffe6c4" />
@@ -39,10 +40,10 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
         color="#ffe2b8"
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
+        shadow-camera-left={-7 * SQUARE}
+        shadow-camera-right={7 * SQUARE}
+        shadow-camera-top={7 * SQUARE}
+        shadow-camera-bottom={-7 * SQUARE}
       />
       {/* Soft surroundings for metal to reflect (built in code, nothing downloaded) */}
       <Environment resolution={256} environmentIntensity={0.6}>
@@ -68,11 +69,11 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
 
       <OrbitControls
         enablePan={false}
-        maxDistance={22}
+        maxDistance={22 * SQUARE}
         minPolarAngle={0.2}
         maxPolarAngle={1.3}
         target={debugCam?.target ?? [0, 0, 0]}
-        minDistance={debugCam ? 0.5 : 7}
+        minDistance={debugCam ? 0.5 : 6}
       />
     </Canvas>
   )

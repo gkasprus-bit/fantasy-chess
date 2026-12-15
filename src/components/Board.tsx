@@ -1,5 +1,5 @@
 import type { Square } from 'chess.js'
-import { ALL_SQUARES, isDarkSquare, squareToPosition } from '../game/coords'
+import { ALL_SQUARES, SQUARE, isDarkSquare, squareToPosition } from '../game/coords'
 
 type Props = {
   selected: Square | null
@@ -17,18 +17,18 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
     <group>
       {/* Stone table top under the board */}
       <mesh position={[0, -0.55, 0]} receiveShadow>
-        <boxGeometry args={[14, 0.5, 14]} />
+        <boxGeometry args={[8 * SQUARE + 5, 0.5, 8 * SQUARE + 5]} />
         <meshStandardMaterial color="#3a3530" roughness={0.95} />
       </mesh>
 
       {/* Wooden frame */}
       <mesh position={[0, -0.2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[9.4, 0.4, 9.4]} />
+        <boxGeometry args={[8 * SQUARE + 1.4, 0.4, 8 * SQUARE + 1.4]} />
         <meshStandardMaterial color="#3b2414" roughness={0.7} />
       </mesh>
       {/* Gold trim */}
       <mesh position={[0, -0.01, 0]} receiveShadow>
-        <boxGeometry args={[8.3, 0.04, 8.3]} />
+        <boxGeometry args={[8 * SQUARE + 0.3, 0.04, 8 * SQUARE + 0.3]} />
         <meshStandardMaterial color="#b8892e" metalness={0.8} roughness={0.35} />
       </mesh>
 
@@ -50,12 +50,12 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
                 onSquareClick(sq)
               }}
             >
-              <boxGeometry args={[1, 0.1, 1]} />
+              <boxGeometry args={[SQUARE, 0.1, SQUARE]} />
               <meshStandardMaterial color={color} roughness={0.6} />
             </mesh>
             {isTarget && (
               <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-                <circleGeometry args={[0.16, 24]} />
+                <circleGeometry args={[0.16 * SQUARE, 24]} />
                 <meshBasicMaterial color="#7fe07a" transparent opacity={0.85} />
               </mesh>
             )}

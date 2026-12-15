@@ -5,26 +5,94 @@ import { squareToPosition } from './coords'
  * "Choreography": where a piece stands, which way it looks and what it is doing
  * at any moment of a move. Pure maths, no drawing, so it works the same for
  * placeholder shapes and for animated character models.
+ *
+ * All times are in milliseconds of game time (see game/time.ts).
  */
 
 /** What the character is doing. Matches the animation clips a model can have. */
 export type Phase = 'idle' | 'walk' | 'attack' | 'hit' | 'death'
 
+/** Walking pace in board units per second (a square is SQUARE units wide). */
+export const WALK_SPEED = 1.15
+/** How far before the victim the attacker stops to strike (board units). */
+export const STRIKE_DISTANCE = 0.55
+
+/** Lengths in seconds at normal animation speed. */
+const TIMING = {
+  /** Shortest walk, so even tiny steps look like steps */
+  minWalk: 0.45,
+  /** A knight's jump always takes this long, however far */
+  hop: 0.9,
+  /** The attack animation */
+  attack: 1.55,
+  /** From the start of the attack to the blow landing */
+  hitAfter: 1.2,
+  /** From the blow to the body starting to vanish */
+  vanishAfterHit: 0.85,
+  /** How long the body takes to vanish */
+  vanish: 0.4,
+  /** Pause between the attack and stepping onto the square */
+  pause: 0.1,
+}
+
+/** Exact moments of a capture. */
+export type CaptureTimes = {
+  approachEnd: number
+  hit: number
+  attackEnd: number
+  stepStart: number
+  stepEnd: number
+  vanishStart: number
+  vanishEnd: number
+}
+
 export type Motion =
-  | { kind: 'move'; from: Square; to: Square; start: number; duration: number; hop: boolean }
-  | { kind: 'capture'; from: Square; to: Square; victim: Square; start: number; duration: number }
+  | { kind: 'move'; from: Square; to: Square; start: number; end: number; hop: boolean }
+  | { kind: 'capture'; from: Square; to: Square; victim: Square; start: number; end: number; times: CaptureTimes }
 
 /** A captured piece playing its death before it disappears. */
-export type Dying = { start: number; duration: number; attackerFrom: Square }
+export type Dying = { attackerFrom: Square; hit: number; vanishStart: number; vanishEnd: number }
 
-/** Base lengths in seconds, before the animation-speed setting is applied. */
-export const DURATION = { move: 0.6, capture: 3.0 }
+const dist = (a: Square, b: Square) => {
+  const [ax, az] = squareToPosition(a)
+  const [bx, bz] = squareToPosition(b)
+  return Math.hypot(bx - ax, bz - az)
+}
+const walkMs = (distance: number, factor: number) => Math.max(TIMING.minWalk, distance / WALK_SPEED) * 1000 * factor
 
-/** Moments of a capture, as fractions of its duration. */
-export const CAPTURE = { approachEnd: 0.2, hit: 0.6, attackEnd: 0.72, stepStart: 0.75, vanishStart: 0.88 }
+/** Where the attacker stops to strike: just in front of the victim. */
+export function strikePoint(from: Square, victim: Square): [number, number] {
+  const [fx, fz] = squareToPosition(from)
+  const [vx, vz] = squareToPosition(victim)
+  const len = Math.hypot(vx - fx, vz - fz) || 1
+  return [vx - ((vx - fx) / len) * STRIKE_DISTANCE, vz - ((vz - fz) / len) * STRIKE_DISTANCE]
+}
 
-/** How far before the victim the attacker stops to strike (in squares). */
-export const STRIKE_DISTANCE = 0.55
+/** Plans an ordinary move. `factor` is the animation-speed setting (1 = normal, smaller = faster). */
+export function planMove(from: Square, to: Square, hop: boolean, start: number, factor: number): Motion {
+  const ms = hop ? TIMING.hop * 1000 * factor : walkMs(dist(from, to), factor)
+  return { kind: 'move', from, to, start, end: start + ms, hop }
+}
+
+/** Plans a capture for the attacker and the victim. */
+export function planCapture(from: Square, to: Square, victim: Square, start: number, factor: number): { motion: Motion; dying: Dying } {
+  const [px, pz] = strikePoint(from, victim)
+  const [fx, fz] = squareToPosition(from)
+  const [tx, tz] = squareToPosition(to)
+  const s = 1000 * factor
+  const approachEnd = start + walkMs(Math.hypot(px - fx, pz - fz), factor)
+  const hit = approachEnd + TIMING.hitAfter * s
+  const attackEnd = approachEnd + TIMING.attack * s
+  const vanishStart = hit + TIMING.vanishAfterHit * s
+  const vanishEnd = vanishStart + TIMING.vanish * s
+  const stepStart = attackEnd + TIMING.pause * s
+  const stepEnd = stepStart + walkMs(Math.hypot(tx - px, tz - pz), factor)
+  const times: CaptureTimes = { approachEnd, hit, attackEnd, stepStart, stepEnd, vanishStart, vanishEnd }
+  return {
+    motion: { kind: 'capture', from, to, victim, start, end: Math.max(stepEnd, vanishEnd), times },
+    dying: { attackerFrom: from, hit, vanishStart, vanishEnd },
+  }
+}
 
 export type Pose = {
   x: number
@@ -42,78 +110,96 @@ export type Pose = {
   vanish: number
   /** How long (in seconds) the current phase lasts, so animations can be sped up to fit */
   phaseSeconds: number
+  /** Walking speed in board units per second, so steps can match the ground covered */
+  speed: number
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+/** Walking: a short speed-up and slow-down, steady pace in between. */
+const walkEase = (t: number) => {
+  const a = 0.15
+  const k = 1 / (1 - a)
+  if (t < a) return (k * t * t) / (2 * a)
+  if (t > 1 - a) return 1 - (k * (1 - t) * (1 - t)) / (2 * a)
+  return k * (t - a / 2)
+}
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const progress = (now: number, from: number, to: number) => (to > from ? clamp01((now - from) / (to - from)) : 1)
 /** Models face +z, so this turns a direction into a rotation around the vertical axis. */
 const yawTo = (dx: number, dz: number) => Math.atan2(dx, dz)
 
 export function isActive(motion: Motion | undefined, dying: Dying | undefined, now: number): boolean {
   if (dying) return true
-  return !!motion && now < motion.start + motion.duration
+  return !!motion && now < motion.end
+}
+
+function walkPose(rest: Pose, ax: number, az: number, bx: number, bz: number, from: number, to: number, now: number): Pose {
+  const e = walkEase(progress(now, from, to))
+  const seconds = (to - from) / 1000
+  const d = Math.hypot(bx - ax, bz - az)
+  return {
+    ...rest,
+    x: lerp(ax, bx, e),
+    z: lerp(az, bz, e),
+    yaw: d > 0.05 ? yawTo(bx - ax, bz - az) : rest.yaw,
+    phase: 'walk',
+    phaseSeconds: seconds,
+    speed: seconds > 0 ? d / seconds : 0,
+  }
 }
 
 export function poseAt(square: Square, motion: Motion | undefined, dying: Dying | undefined, now: number): Pose {
   const [sx, sz] = squareToPosition(square)
-  const rest: Pose = { x: sx, z: sz, y: 0, yaw: null, phase: 'idle', lunge: 0, fall: 0, vanish: 0, phaseSeconds: 0 }
+  const rest: Pose = { x: sx, z: sz, y: 0, yaw: null, phase: 'idle', lunge: 0, fall: 0, vanish: 0, phaseSeconds: 0, speed: 0 }
 
   if (dying) {
-    const t = (now - dying.start) / dying.duration
-    const sec = dying.duration / 1000
     const [ax, az] = squareToPosition(dying.attackerFrom)
     const faceAttacker = yawTo(ax - sx, az - sz)
-    if (t < CAPTURE.hit) return { ...rest, yaw: faceAttacker }
-    const fallT = clamp01((t - CAPTURE.hit) / (CAPTURE.vanishStart - CAPTURE.hit))
-    const vanish = clamp01((t - CAPTURE.vanishStart) / (1 - CAPTURE.vanishStart))
-    const hit = fallT < 0.15
+    if (now < dying.hit) return { ...rest, yaw: faceAttacker }
+    const fallT = progress(now, dying.hit, dying.vanishStart)
+    const vanish = progress(now, dying.vanishStart, dying.vanishEnd)
+    const isHit = fallT < 0.15
     return {
       ...rest,
       yaw: faceAttacker,
-      phase: hit ? 'hit' : 'death',
+      phase: isHit ? 'hit' : 'death',
       fall: ease(fallT),
       vanish,
-      phaseSeconds: (hit ? 0.15 * (CAPTURE.vanishStart - CAPTURE.hit) : 1 - CAPTURE.hit) * sec,
+      phaseSeconds: isHit ? (0.15 * (dying.vanishStart - dying.hit)) / 1000 : (dying.vanishEnd - dying.hit) / 1000,
     }
   }
 
-  if (!motion) return rest
-  const t = clamp01((now - motion.start) / motion.duration)
-  if (t >= 1) return rest
-  const sec = motion.duration / 1000
-
+  if (!motion || now >= motion.end) return rest
   const [fx, fz] = squareToPosition(motion.from)
   const [tx, tz] = squareToPosition(motion.to)
 
   if (motion.kind === 'move') {
-    const e = ease(t)
-    return {
-      ...rest,
-      x: lerp(fx, tx, e),
-      z: lerp(fz, tz, e),
-      y: motion.hop ? Math.sin(Math.PI * t) * 0.6 : 0,
-      yaw: yawTo(tx - fx, tz - fz),
-      phase: 'walk',
-      phaseSeconds: sec,
+    if (motion.hop) {
+      const t = progress(now, motion.start, motion.end)
+      const e = ease(t)
+      return {
+        ...rest,
+        x: lerp(fx, tx, e),
+        z: lerp(fz, tz, e),
+        y: Math.sin(Math.PI * t) * 0.6,
+        yaw: yawTo(tx - fx, tz - fz),
+        phase: 'walk',
+        phaseSeconds: (motion.end - motion.start) / 1000,
+      }
     }
+    return walkPose(rest, fx, fz, tx, tz, motion.start, motion.end, now)
   }
 
   // Capture: walk up to the victim, strike, wait for it to fall, step onto the square.
+  const { times } = motion
+  const [px, pz] = strikePoint(motion.from, motion.victim)
   const [vx, vz] = squareToPosition(motion.victim)
-  const dx = vx - fx
-  const dz = vz - fz
-  const len = Math.hypot(dx, dz) || 1
-  const px = vx - (dx / len) * STRIKE_DISTANCE
-  const pz = vz - (dz / len) * STRIKE_DISTANCE
-  const strikeYaw = yawTo(dx, dz)
+  const strikeYaw = yawTo(vx - fx, vz - fz)
 
-  if (t < CAPTURE.approachEnd) {
-    const e = ease(t / CAPTURE.approachEnd)
-    return { ...rest, x: lerp(fx, px, e), z: lerp(fz, pz, e), yaw: strikeYaw, phase: 'walk', phaseSeconds: CAPTURE.approachEnd * sec }
-  }
-  if (t < CAPTURE.attackEnd) {
-    const a = (t - CAPTURE.approachEnd) / (CAPTURE.attackEnd - CAPTURE.approachEnd)
+  if (now < times.approachEnd) return { ...walkPose(rest, fx, fz, px, pz, motion.start, times.approachEnd, now), yaw: strikeYaw }
+  if (now < times.attackEnd) {
+    const a = progress(now, times.approachEnd, times.attackEnd)
     return {
       ...rest,
       x: px,
@@ -121,12 +207,11 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
       yaw: strikeYaw,
       phase: 'attack',
       lunge: Math.sin(Math.PI * a) * 0.2,
-      phaseSeconds: (CAPTURE.attackEnd - CAPTURE.approachEnd) * sec,
+      phaseSeconds: (times.attackEnd - times.approachEnd) / 1000,
     }
   }
-  if (t < CAPTURE.stepStart) return { ...rest, x: px, z: pz, yaw: strikeYaw }
-
-  const e = ease((t - CAPTURE.stepStart) / (1 - CAPTURE.stepStart))
-  const stepYaw = Math.hypot(tx - px, tz - pz) > 0.05 ? yawTo(tx - px, tz - pz) : strikeYaw
-  return { ...rest, x: lerp(px, tx, e), z: lerp(pz, tz, e), yaw: stepYaw, phase: 'walk', phaseSeconds: (1 - CAPTURE.stepStart) * sec }
+  if (now < times.stepStart) return { ...rest, x: px, z: pz, yaw: strikeYaw }
+  if (now < times.stepEnd) return walkPose({ ...rest, yaw: strikeYaw }, px, pz, tx, tz, times.stepStart, times.stepEnd, now)
+  // The attacker is already on the square, waiting for the victim to finish vanishing.
+  return { ...rest, x: tx, z: tz }
 }

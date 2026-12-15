@@ -49,7 +49,7 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
   /** Resting direction: models face +z, so White turns around to face Black. */
   const restYaw = piece.color === 'w' ? Math.PI : 0
   const yaw = useRef(restYaw)
-  const [anim, setAnim] = useState<{ phase: Phase; seconds: number }>({ phase: 'idle', seconds: 0 })
+  const [anim, setAnim] = useState<{ phase: Phase; seconds: number; speed: number }>({ phase: 'idle', seconds: 0, speed: 0 })
   const phaseRef = useRef<Phase>('idle')
   const supported = useRef<Set<Phase>>(new Set())
   const onSupported = useCallback((phases: Set<Phase>) => {
@@ -89,7 +89,7 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
 
     if (pose.phase !== phaseRef.current) {
       phaseRef.current = pose.phase
-      setAnim({ phase: pose.phase, seconds: pose.phaseSeconds })
+      setAnim({ phase: pose.phase, seconds: pose.phaseSeconds, speed: pose.speed })
     }
   })
 
@@ -109,7 +109,7 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
         {model ? (
           // While the GLB file loads, the dwarf built from shapes stands in.
           <Suspense fallback={<DwarfPawn color={piece.color} />}>
-            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} tint={team.tint} attachments={model.attachments} onSupported={onSupported} />
+            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} speed={anim.speed} tint={team.tint} attachments={model.attachments} onSupported={onSupported} />
           </Suspense>
         ) : (
           <group position={[0, -0.1, 0]}>

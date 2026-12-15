@@ -92,6 +92,15 @@ Pliki: `src/game/effects.ts` (kiedy i gdzie), `src/components/Effects.tsx` (czą
 **Zwolnione tempo do testów:** dopisz do adresu `?slow=10`, a wszystko dzieje się 10× wolniej
 (działa tylko podczas pracy nad grą, nie w wydanej wersji).
 
+## Większa plansza i naturalne tempo (2026-12-15)
+
+- Pola są **1,3× większe** (`SQUARE` w `src/game/coords.ts`); postacie zostały tej samej wielkości.
+- Postacie chodzą **stałym tempem** (`WALK_SPEED` = 1,15 jednostki/s w `src/game/choreography.ts`):
+  ruch o 1 pole trwa ok. 1,1 s, dłuższe ruchy dłużej. Skoczek zawsze skacze 0,9 s.
+- **Kroki zgrane z tempem**: szybkość animacji chodu liczona z prędkości i wzrostu postaci.
+- Bicie: podejście (zależnie od odległości), atak 1,55 s, trafienie po 1,2 s ataku,
+  ofiara znika 0,85 s po trafieniu, zwycięzca wchodzi na pole.
+
 ## Plan
 
 1. ✅ Krasnolud z Meshy **bez animacji** w grze, wygląd zaakceptowany.

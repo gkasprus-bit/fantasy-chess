@@ -45,6 +45,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 - Miecz króla odchudzony (1 500 ścian) i przypięty do prawej dłoni.
 
+- Autor: większa plansza, za szybki chód, król za duży. Zrobione: pola 1,3× większe,
+  stałe tempo chodu (dłuższy ruch = dłużej), kroki dopasowane do tempa.
+
 **Następny krok:**
 - Kolejne figury: hetman, goniec, skoczek, wieża.
 - Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.

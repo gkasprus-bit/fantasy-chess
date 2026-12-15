@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
-import { DURATION, type Dying, type Motion } from './choreography'
+import { planCapture, planMove, type Dying, type Motion } from './choreography'
 import { now as gameNow, TIME_SCALE } from './time'
 import { effectsForMotion, instantCaptureEffects, type EffectEvent } from './effects'
 
@@ -57,32 +57,23 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
       : null
 
   const animate = factor > 0
-  const moveMs = DURATION.move * factor * 1000
-  const captureMs = DURATION.capture * factor * 1000
   const victimId = capturedSquare ? (pieces.find((p) => p.square === capturedSquare && !p.dying)?.id ?? null) : null
+  const mover = pieces.find((p) => p.square === move.from && !p.dying)
+  const capture = animate && capturedSquare ? planCapture(move.from, move.to, capturedSquare, now, factor) : null
+  const moverMotion: Motion | undefined = !animate ? undefined : capture ? capture.motion : planMove(move.from, move.to, mover?.type === 'n', now, factor)
+  const rookMotion: Motion | undefined = animate && rookMove ? planMove(rookMove[0], rookMove[1], false, now, factor) : undefined
 
   const next = pieces
     .filter((p) => animate || p.id !== victimId)
     .map((p): PieceState => {
-      if (p.id === victimId) return { ...p, dying: { start: now, duration: captureMs, attackerFrom: move.from } }
-      if (p.square === move.from && !p.dying) {
-        const motion: Motion | undefined = !animate
-          ? undefined
-          : capturedSquare
-            ? { kind: 'capture', from: move.from, to: move.to, victim: capturedSquare, start: now, duration: captureMs }
-            : { kind: 'move', from: move.from, to: move.to, start: now, duration: moveMs, hop: p.type === 'n' }
-        return { ...p, square: move.to, type: move.promotion ?? p.type, motion }
-      }
-      if (rookMove && p.square === rookMove[0]) {
-        const motion: Motion | undefined = animate
-          ? { kind: 'move', from: rookMove[0], to: rookMove[1], start: now, duration: moveMs, hop: false }
-          : undefined
-        return { ...p, square: rookMove[1], motion }
-      }
+      if (p.id === victimId && capture) return { ...p, dying: capture.dying }
+      if (p === mover) return { ...p, square: move.to, type: move.promotion ?? p.type, motion: moverMotion }
+      if (rookMove && p.square === rookMove[0]) return { ...p, square: rookMove[1], motion: rookMotion }
       return p
     })
 
-  return { pieces: next, victimId: animate ? victimId : null, duration: animate ? (capturedSquare ? captureMs : moveMs) : 0 }
+  const end = Math.max(moverMotion?.end ?? now, rookMotion?.end ?? now)
+  return { pieces: next, victimId: animate ? victimId : null, duration: end - now }
 }
 
 export function useChessGame(animSpeed: AnimSpeed = 'normal') {
