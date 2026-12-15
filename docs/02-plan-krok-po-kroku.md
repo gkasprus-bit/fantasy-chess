@@ -43,7 +43,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 - [x] Test: krasnolud-pionek zbudowany w kodzie z prostych brył (`src/components/models/DwarfPawn.tsx`)
 - [x] Test: prawdziwy model krasnoluda z Meshy wczytany z pliku GLB (2026-12-15)
-- [ ] Topór i tarcza jako osobne modele, trzymane w dłoniach (tarcza w kolorze drużyny)
+- [x] Topór i tarcza jako osobne modele, trzymane w dłoniach (2026-12-15)
+- [ ] Tarcza w kolorze drużyny (na razie: broń czarnych przyciemniona jak postać)
 - [ ] Odchudzenie pliku modelu dla telefonu (teraz 13,9 MB, głównie tekstury 4096)
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
 - [ ] 4 areny (po jednej na rasę), zrobimy **po** postaciach i animacjach

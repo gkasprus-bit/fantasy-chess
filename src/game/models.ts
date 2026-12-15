@@ -1,16 +1,45 @@
 import type { PieceSymbol } from 'chess.js'
 import type { RaceId } from './races'
 
+/** An item (weapon, shield) held by a character, attached to one of its bones. */
+export type Attachment = {
+  url: string
+  /** Bone name in the model (Mixamo skeleton names, without the ":") */
+  bone: string
+  /** Size of the item's longest side, as a fraction of the character's height */
+  size: number
+  /** The point of the item that sits in the hand, in the item file's own units */
+  grip: [number, number, number]
+  /** Where the grip goes, relative to the bone (in the skeleton's units: centimetres) */
+  position: [number, number, number]
+  /** Turn of the item relative to the bone, in degrees */
+  rotation: [number, number, number]
+  /** Extra turn around the bone's length (roughly "left/right" for a hanging hand), in degrees */
+  turn?: number
+}
+
+export type CharacterModel = { url: string; height: number; attachments?: Attachment[] }
+
+const DWARF_AXE = '/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb'
+const DWARF_SHIELD = '/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb'
+
 /**
  * Real 3D character models (GLB files in public/models/).
  * A piece without an entry here uses the placeholder shapes.
  */
-export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol, { url: string; height: number }>>>> = {
+export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol, CharacterModel>>>> = {
   dwarves: {
-    p: { url: '/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb', height: 0.85 },
+    p: {
+      url: '/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb',
+      height: 0.85,
+      attachments: [
+        { url: DWARF_AXE, bone: 'mixamorigRightHand', size: 0.5, grip: [0, -0.45, 0], position: [0, 9, 2], rotation: [90, 90, 0], turn: -45 },
+        { url: DWARF_SHIELD, bone: 'mixamorigLeftForeArm', size: 0.4, grip: [0, 0, 0], position: [-9, 12, 0], rotation: [0, 0, 0], turn: 90 },
+      ],
+    },
   },
 }
 
-export function characterModel(race: RaceId, type: PieceSymbol) {
+export function characterModel(race: RaceId, type: PieceSymbol): CharacterModel | undefined {
   return CHARACTER_MODELS[race]?.[type]
 }

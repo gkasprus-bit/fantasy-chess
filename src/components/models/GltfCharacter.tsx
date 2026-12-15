@@ -3,6 +3,8 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import { AnimationClip, Box3, Color, Group, LoopOnce, LoopRepeat, Mesh, MeshStandardMaterial, Object3D, Vector3, VectorKeyframeTrack } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Phase } from '../../game/choreography'
+import type { Attachment as AttachmentSpec } from '../../game/models'
+import { Attachment } from './Attachment'
 
 /**
  * How animation clip names are recognised (names differ between Meshy, Mixamo, etc.).
@@ -53,6 +55,8 @@ type Props = {
   phaseSeconds: number
   /** Colour multiplied over the model (e.g. to darken Black's army); null = original colours */
   tint: string | null
+  /** Weapons and shields held by the character */
+  attachments?: AttachmentSpec[]
   /** Tells the piece which phases this model can animate itself; the rest gets simple stand-in movement. */
   onSupported?: (phases: Set<Phase>) => void
 }
@@ -62,12 +66,12 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, phaseSeconds, tint, onSupported }: Props) {
+export function GltfCharacter({ url, height, phase, phaseSeconds, tint, attachments, onSupported }: Props) {
   const { scene, animations } = useGLTF(url)
   const root = useRef<Group>(null)
   useMemo(() => removeRootMotion(animations, scene), [animations, scene])
 
-  const { object, scale, offset } = useMemo(() => {
+  const { object, scale, offset, modelHeight, boneScales } = useMemo(() => {
     const object = cloneSkinned(scene)
     const tintColor = tint ? new Color(tint) : null
     object.traverse((child) => {
@@ -87,8 +91,15 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, tint, onSuppor
     const center = box.getCenter(new Vector3())
     const scale = size.y > 0 ? height / size.y : 1
     const offset: [number, number, number] = [-center.x * scale, -box.min.y * scale, -center.z * scale]
-    return { object, scale, offset }
-  }, [scene, height, tint])
+    // Bone sizes measured now, while the copy is not yet placed in the scene, so they
+    // are relative to the character itself (the rig uses centimetres).
+    const boneScales = new Map<string, number>()
+    for (const spec of attachments ?? []) {
+      const bone = object.getObjectByName(spec.bone)
+      if (bone) boneScales.set(spec.bone, bone.getWorldScale(new Vector3()).x)
+    }
+    return { object, scale, offset, modelHeight: size.y, boneScales }
+  }, [scene, height, tint, attachments])
 
   const { actions, names } = useAnimations(animations, root)
 
@@ -146,6 +157,12 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, tint, onSuppor
       <group ref={root}>
         <primitive object={object} />
       </group>
+      {attachments?.map((spec) => {
+        const bone = object.getObjectByName(spec.bone)
+        return bone ? (
+          <Attachment key={spec.url} spec={spec} bone={bone} boneScale={boneScales.get(spec.bone) ?? 1} characterHeight={modelHeight} tint={tint} />
+        ) : null
+      })}
     </group>
   )
 }

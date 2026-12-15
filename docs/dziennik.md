@@ -29,8 +29,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor wrzucił topór i tarczę, ale są **za ciężkie** (782 tys. i 1,1 mln ścian), więc trzeba je odchudzić.
 - Autor: **usunąć okręgi** wokół postaci. Zrobione: zamiast tego czarne postacie są przyciemnione.
 
+- Autor odchudził broń w Meshy (Remesh, po 1 500 ścian). Claude przypiął **topór do prawej dłoni**
+  i **tarczę do lewego przedramienia**; broń rusza się razem z animacjami.
+
 **Następny krok:**
-- Odchudzić topór i tarczę (Remesh w Meshy), potem Claude przypnie je do dłoni.
+- Kolejne postacie krasnoludów (wieża, skoczek, goniec, hetman, król).
+- Iskry, pył i dźwięki przy biciu.
+- Zmniejszenie tekstur (4096 → 1024) przed testem na telefonie.
 - Topór i tarcza jako osobne modele.
 - Zmniejszenie tekstur modelu dla telefonu.
 

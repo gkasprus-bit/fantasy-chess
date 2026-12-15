@@ -107,7 +107,7 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
         {model ? (
           // While the GLB file loads, the dwarf built from shapes stands in.
           <Suspense fallback={<DwarfPawn color={piece.color} />}>
-            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} tint={team.tint} onSupported={onSupported} />
+            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} tint={team.tint} attachments={model.attachments} onSupported={onSupported} />
           </Suspense>
         ) : (
           <group position={[0, -0.1, 0]}>

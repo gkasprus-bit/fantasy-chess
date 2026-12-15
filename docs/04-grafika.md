@@ -39,6 +39,19 @@ topór **782 000 ścian / 31,5 MB**, tarcza **1 111 000 ścian / 40,2 MB**.
 Cel: topór ok. **1 500** ścian, tarcza ok. **1 000**, tekstury **1024**.
 Przy przedmiotach trzeba w Meshy użyć **Remesh** (albo low-poly) przed pobraniem.
 
+Po **Remesh** w Meshy (opcja „Naprawił” = stała liczba ścian, „Zwyczaj” = własna liczba):
+topór i tarcza mają po **1 500 ścian** (~10 MB każdy, tekstury wciąż 4096).
+
+## Jak broń jest przypięta do postaci
+
+- W `src/game/models.ts` każda postać może mieć listę przedmiotów (`attachments`):
+  plik, **kość** szkieletu (np. `mixamorigRightHand`), wielkość, punkt chwytu, przesunięcie i obrót.
+- Przedmiot jest „dzieckiem” kości, więc rusza się razem z ręką w każdej animacji.
+- Krasnolud-pionek: **topór** w prawej dłoni (skierowany do przodu, ostrze pionowo),
+  **tarcza** na zewnętrznej stronie lewego przedramienia.
+- Ustawienia dobrane na zbliżeniach z automatycznej przeglądarki (parametr `?cam=` w adresie,
+  działa tylko w trybie deweloperskim).
+
 ## Najważniejsza zasada: tylko własne lub legalne grafiki
 
 Nie wolno brać obrazków z World of Warcraft, Hearthstone itp. (ani z Google Grafika).

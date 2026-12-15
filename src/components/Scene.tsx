@@ -8,8 +8,17 @@ import type { Color } from 'chess.js'
 
 type Game = ReturnType<typeof useChessGame>
 
+/** Development only: ?cam=px,py,pz,tx,ty,tz puts the camera somewhere exact (for Claude's screenshots). */
+function debugCamera(): { position: [number, number, number]; target: [number, number, number] } | null {
+  if (!import.meta.env.DEV) return null
+  const v = new URLSearchParams(window.location.search).get('cam')?.split(',').map(Number)
+  return v && v.length === 6 ? { position: [v[0], v[1], v[2]], target: [v[3], v[4], v[5]] } : null
+}
+const debugCam = debugCamera()
+
 /** Camera sits behind White, like a player at a real table. Portrait phones need it further back. */
 function initialCamera(): [number, number, number] {
+  if (debugCam) return debugCam.position
   const portrait = window.innerHeight > window.innerWidth
   return portrait ? [0, 13, 12] : [0, 8.5, 9.5]
 }
@@ -56,11 +65,11 @@ export function Scene({ game, races }: { game: Game; races: Record<Color, RaceId
 
       <OrbitControls
         enablePan={false}
-        minDistance={7}
         maxDistance={22}
         minPolarAngle={0.2}
         maxPolarAngle={1.3}
-        target={[0, 0, 0]}
+        target={debugCam?.target ?? [0, 0, 0]}
+        minDistance={debugCam ? 0.5 : 7}
       />
     </Canvas>
   )
