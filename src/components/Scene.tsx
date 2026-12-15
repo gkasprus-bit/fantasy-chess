@@ -1,9 +1,11 @@
+import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
 import { Effects } from './Effects'
+import { PostEffects } from './PostEffects'
 import { SQUARE } from '../game/coords'
 import { RACES, type RaceId } from '../game/races'
 import { arenaFor } from '../game/arenas'
@@ -33,7 +35,9 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
   const arena = arenaFor(races.w)
   return (
     <Canvas shadows camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
-      {arena.id === 'mine' ? <MineArena /> : <DefaultArena />}
+      {/* Textures load in the background; until then the arena simply isn't drawn */}
+      <Suspense fallback={null}>
+        {arena.id === 'mine' ? <MineArena /> : <DefaultArena />}
 
       <Board
         selected={game.selected}
@@ -43,11 +47,13 @@ export function Scene({ game, races, sound }: { game: Game; races: Record<Color,
         onSquareClick={game.onSquareClick}
         style={arena.board}
       />
+      </Suspense>
       {game.pieces.map((p) => (
         <Piece key={p.id} piece={p} race={RACES[races[p.color]]} lifted={p.square === game.selected} onClick={() => game.onSquareClick(p.square)} />
       ))}
 
       <Effects events={game.effects} sound={sound} />
+      <PostEffects />
 
       <OrbitControls
         enablePan={false}

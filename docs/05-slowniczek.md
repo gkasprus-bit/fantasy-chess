@@ -54,4 +54,8 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Cząsteczki (particles)** | Setki małych punktów (iskry, pył), które razem tworzą efekt. |
 | **Web Audio** | Wbudowany w przeglądarkę „syntezator”, którym tworzymy dźwięki bez plików. |
 | **Panorama 360° (equirectangular)** | Obraz „dookoła”, rozciągnięty na prostokąt 2:1, który gra owija wokół sceny jako tło. |
+| **Tekstura PBR** | Zestaw obrazków: kolor, wypukłości (normal map) i połysk (roughness). Daje realistyczne powierzchnie. |
+| **Bloom (poświata)** | Efekt, w którym jasne światła „rozlewają” blask wokół siebie. |
+| **Ambient occlusion (AO)** | Przyciemnienie zakamarków i miejsc styku, które dodaje obrazowi głębi. |
+| **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

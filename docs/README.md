@@ -19,6 +19,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [09-animacje.md](09-animacje.md) | Animacje postaci: chód, atak, śmierć, scenariusz bicia |
 | [10-postacie-krasnoludy.md](10-postacie-krasnoludy.md) | Opisy do Meshy: wieża, skoczek, goniec, hetman, król |
 | [11-arena-kopalnia.md](11-arena-kopalnia.md) | Arena krasnoludów (kopalnia): co jest i co dorobić |
+| [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 
 ## O autorze projektu

@@ -17,6 +17,18 @@ Plik: `src/components/arena/MineArena.tsx`, tekstury malowane w kodzie: `src/com
 
 Arena jest wybierana według rasy **białych** (`src/game/arenas.ts`). Rasy bez areny mają „Salę treningową”.
 
+## Poprawka grafiki (2026-12-15)
+
+Autor: „graficznie trochę słabo”. Zrobione:
+- **Prawdziwe tekstury** (CC0, ambientCG) z mapami wypukłości: pola z chropowatej skały
+  i ciemnego kamienia, rama z bruku, podest i ściany ze skały, dno z kamienistego gruntu,
+  stemple z drewna z sękami. Pliki: `public/textures/`, ładowanie: `src/components/arena/pbr.ts`.
+- **Efekty obrazu** (`src/components/PostEffects.tsx`): cienie w zakamarkach (AO), poświata (bloom)
+  dla latarni, run, kryształów i iskier, korekcja kolorów, winieta, wygładzanie krawędzi.
+
+Najwięcej jeszcze dadzą: panorama 360° i prawdziwe modele (stemple, wagonik itd.) z Meshy.
+Na telefonie efekty obrazu mogą być za ciężkie, więc później ustawienie „jakość grafiki”.
+
 ## Do zrobienia przez autora
 
 ### 1. Panorama 360° (tło w oddali)

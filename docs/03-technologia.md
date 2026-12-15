@@ -14,6 +14,7 @@ a na końcu zapakowana w aplikację na telefon.
 | **chess.js** | Pilnuje zasad szachów | Etap 1 |
 | **Stockfish** | Przeciwnik komputerowy | Etap 4 |
 | **Capacitor** | Zamienia grę w aplikację na Androida i iPhone'a | Etap 6 |
+| **@react-three/postprocessing** | Efekty obrazu: poświata, cienie w zakamarkach, winieta | od teraz |
 | **Supabase** | Konta graczy i gra online (gotowy serwer do wynajęcia) | Etap 7 |
 
 ## Dlaczego tak? (prostym językiem)

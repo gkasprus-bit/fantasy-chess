@@ -52,6 +52,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   (3D blisko planszy + panorama w oddali). Zrobiona część 3D w kodzie: kamienna plansza z runami,
   skalny podest, stemple z migoczącymi latarniami, kryształy, pył. Arena wg rasy białych.
 
+- Autor: „graficznie trochę słabo”. Zrobione: prawdziwe tekstury CC0 (ambientCG) i efekty obrazu
+  (poświata, AO, winieta, korekcja kolorów). Plansza wygląda teraz jak kuta w skale.
+
 **Następny krok:**
 - Autor: panorama 360° kopalni (np. Skybox AI) i przedmioty z Meshy (opisy w `11-arena-kopalnia.md`).
 - Kolejne figury: hetman, goniec, skoczek, wieża.

@@ -4,7 +4,8 @@ import { Environment, Lightformer } from '@react-three/drei'
 import { AdditiveBlending, BackSide, BufferAttribute, CylinderGeometry, PointLight, Points, type BufferGeometry } from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
-import { rock, runes, wood } from './textures'
+import { runes } from './textures'
+import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
 /**
@@ -49,7 +50,7 @@ function Lantern({ seed, light }: { seed: number; light: boolean }) {
       </mesh>
       <mesh position={[0, -0.45, 0]}>
         <boxGeometry args={[0.22, 0.32, 0.22]} />
-        <meshStandardMaterial color="#ffb35c" emissive="#ff8a2a" emissiveIntensity={3} />
+        <meshStandardMaterial color="#ffb35c" emissive="#ff8a2a" emissiveIntensity={6} toneMapped={false} />
       </mesh>
       <mesh position={[0, -0.27, 0]}>
         <coneGeometry args={[0.18, 0.12, 4]} />
@@ -64,24 +65,25 @@ function Lantern({ seed, light }: { seed: number; light: boolean }) {
 function MineSupport({ angle, lantern, seed }: { angle: number; lantern: boolean; seed: number }) {
   const x = Math.sin(angle) * SUPPORT_RING
   const z = Math.cos(angle) * SUPPORT_RING
-  const map = wood()
+  const post = usePbr('Wood098', [0.5, 2])
+  const beam = usePbr('Wood098', [2, 0.5])
   return (
     <group position={[x, 0, z]} rotation-y={angle}>
       {[-1.7, 1.7].map((px) => (
         <mesh key={px} position={[px, 1.6, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.38, 4.6, 0.38]} />
-          <meshStandardMaterial map={map} color="#8c6c4c" roughness={0.9} />
+          <meshStandardMaterial {...post} color="#a89580" />
         </mesh>
       ))}
       <mesh position={[0, 3.95, 0]} castShadow>
         <boxGeometry args={[4.2, 0.42, 0.42]} />
-        <meshStandardMaterial map={map} color="#8c6c4c" roughness={0.9} />
+        <meshStandardMaterial {...beam} color="#a89580" />
       </mesh>
       {/* Diagonal braces */}
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * 1.25, 3.45, 0]} rotation-z={s * 0.8}>
           <boxGeometry args={[0.2, 1.0, 0.2]} />
-          <meshStandardMaterial map={map} color="#76583c" roughness={0.9} />
+          <meshStandardMaterial {...post} color="#968470" />
         </mesh>
       ))}
       <group position={[0, 3.75, 0.05]}>
@@ -109,7 +111,7 @@ function Crystals({ position, rotation, color }: { position: [number, number, nu
       {shards.map((s, i) => (
         <mesh key={`b${i}`} position={[s.x, s.h / 2, s.z]} rotation={[s.tiltX * 0.8, 0, s.tiltZ * 0.8]} scale={[1, s.h * 4, 1]}>
           <octahedronGeometry args={[0.14, 0]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} roughness={0.15} transparent opacity={0.85} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.6} roughness={0.15} transparent opacity={0.9} />
         </mesh>
       ))}
       <pointLight position={[0, 1, 0]} color={color} intensity={6} distance={7} decay={1.8} />
@@ -156,7 +158,10 @@ function Dust() {
 export function MineArena() {
   const platform = useMemo(() => roughen(new CylinderGeometry(HALF + 2.2, HALF + 3.2, 1.2, 48, 3), 0.25, 1), [])
   const walls = useMemo(() => roughen(new CylinderGeometry(24, 26, 16, 64, 8, true), 1.6, 4), [])
-  const rocks = rock(6)
+  const platformRock = usePbr('Rock030', [4, 1])
+  const frameStone = usePbr('PavingStones142', [3, 3])
+  const floor = usePbr('Ground068', [10, 10])
+  const wallRock = usePbr('Rock030', [10, 3])
   const runeMap = runes()
   // Angles around the board (0 = in front of the player). Nothing straight in front, so the view stays clear.
   const supports = [90, 140, 180, 220, 270].map((deg) => (deg * Math.PI) / 180)
@@ -167,11 +172,11 @@ export function MineArena() {
       <fog attach="fog" args={['#120c08', 16, 40]} />
 
       {/* Lighting: dim warm cave, a soft key light from above, lanterns and crystals do the rest */}
-      <ambientLight intensity={0.22} color="#ffd9b0" />
+      <ambientLight intensity={0.32} color="#ffd9b0" />
       <hemisphereLight args={['#ffcf99', '#1a120c', 0.35]} />
       <directionalLight
         position={[4, 14, 7]}
-        intensity={1.5}
+        intensity={2.1}
         color="#ffd7a0"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -188,12 +193,12 @@ export function MineArena() {
 
       {/* Rough stone platform the board rests on */}
       <mesh geometry={platform} position={[0, -0.75, 0]} receiveShadow castShadow>
-        <meshStandardMaterial map={rocks} color="#8a8078" roughness={0.95} />
+        <meshStandardMaterial {...platformRock} color="#a89c90" />
       </mesh>
       {/* Dark stone frame with a bronze edge and glowing runes */}
       <mesh position={[0, -0.12, 0]} receiveShadow castShadow>
         <boxGeometry args={[2 * HALF + 1.2, 0.3, 2 * HALF + 1.2]} />
-        <meshStandardMaterial map={rocks} color="#4a433c" roughness={0.8} />
+        <meshStandardMaterial {...frameStone} color="#8a8178" />
       </mesh>
       <mesh position={[0, 0.0, 0]}>
         <boxGeometry args={[2 * HALF + 0.25, 0.06, 2 * HALF + 0.25]} />
@@ -203,7 +208,7 @@ export function MineArena() {
         <group key={side} rotation-y={(side * Math.PI) / 2}>
           <mesh position={[0, 0.035, HALF + 0.38]} rotation-x={-Math.PI / 2} raycast={() => null}>
             <planeGeometry args={[2 * HALF, 0.3]} />
-            <meshBasicMaterial map={runeMap} color="#ff9a3c" transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial map={runeMap} color={[1.9, 0.85, 0.28]} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       ))}
@@ -211,10 +216,10 @@ export function MineArena() {
       {/* Cave floor and walls */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -1.3, 0]} receiveShadow>
         <circleGeometry args={[30, 48]} />
-        <meshStandardMaterial map={rock(10)} color="#5d554c" roughness={1} />
+        <meshStandardMaterial {...floor} color="#8a7f72" />
       </mesh>
       <mesh geometry={walls} position={[0, 6.5, 0]}>
-        <meshStandardMaterial map={rock(8)} color="#4a423a" roughness={1} side={BackSide} />
+        <meshStandardMaterial {...wallRock} color="#6e655b" side={BackSide} />
       </mesh>
 
       {/* Wooden mine supports around the board; four of them have a lantern that gives real light */}
