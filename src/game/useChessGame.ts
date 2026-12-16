@@ -169,11 +169,10 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     let fresh = initialPieces(chessRef.current)
     const factor = SPEED_FACTOR[speedRef.current]
     if (entrance && factor > 0) {
-      const now = gameNow()
-      const motions = planEntrance(fresh, now, factor)
+      // The armies wait on the bridges (start = never) until beginEntrance() is called.
+      const motions = planEntrance(fresh, Infinity, factor)
       fresh = fresh.map((p) => ({ ...p, motion: motions.get(p.id) }))
-      // No moves until everyone has arrived.
-      busyUntil.current = Math.max(...[...motions.values()].map((m) => m.end))
+      busyUntil.current = Infinity
     }
     piecesRef.current = fresh
     setPieces(fresh)
@@ -181,6 +180,21 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     setSelected(null)
     setLastMove(null)
     setVersion((v) => v + 1)
+  }, [])
+
+  /** Sends the waiting armies marching onto the board (after the welcome message). */
+  const beginEntrance = useCallback(() => {
+    const waiting = piecesRef.current.filter((p) => p.motion?.kind === 'enter' && !Number.isFinite(p.motion.start))
+    if (!waiting.length) {
+      if (!Number.isFinite(busyUntil.current)) busyUntil.current = 0
+      return
+    }
+    const factor = SPEED_FACTOR[speedRef.current] || 1
+    const motions = planEntrance(piecesRef.current, gameNow(), factor)
+    const next = piecesRef.current.map((p) => (motions.has(p.id) ? { ...p, motion: motions.get(p.id) } : p))
+    busyUntil.current = Math.max(...[...motions.values()].map((m) => m.end))
+    piecesRef.current = next
+    setPieces(next)
   }, [])
 
   const status: GameStatus = {
@@ -195,5 +209,5 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     ? (pieces.find((p) => p.type === 'k' && p.color === status.turn && !p.dying)?.square ?? null)
     : null
 
-  return { pieces, effects, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame }
+  return { pieces, effects, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame, beginEntrance }
 }

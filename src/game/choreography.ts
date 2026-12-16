@@ -162,6 +162,7 @@ const pathLength = (path: [number, number][]) => path.slice(1).reduce((sum, p, i
  * The pieces with the farthest squares lead, so nobody walks through anyone already standing.
  */
 export function planEntrance(pieces: { id: string; color: Color; square: Square }[], start: number, factor: number): Map<string, Motion> {
+  // `start` may be Infinity: the armies then wait on the bridges until the entrance is started.
   const out = new Map<string, Motion>()
   for (const color of ['w', 'b'] as Color[]) {
     const side = ENTRANCE.side[color]
@@ -268,8 +269,14 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
   if (!motion || now >= motion.end) return rest
 
   if (motion.kind === 'enter') {
-    // Steady march along the path: find the segment we are on.
     const path = motion.path
+    // Not started yet (waiting for the welcome message): stand in the column on the bridge.
+    if (now < motion.start) {
+      const [ax, az] = path[0]
+      const [bx, bz] = path[1]
+      return { ...rest, x: ax, z: az, yaw: yawTo(bx - ax, bz - az) }
+    }
+    // Steady march along the path: find the segment we are on.
     let d = Math.max(0, ((now - motion.start) / 1000) * motion.speed)
     for (let i = 1; i < path.length; i++) {
       const [ax, az] = path[i - 1]

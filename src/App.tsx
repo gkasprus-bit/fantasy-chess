@@ -5,6 +5,7 @@ import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
 import { arenaFor } from './game/arenas'
+import { Welcome } from './components/Welcome'
 import { defaultQuality, type Quality } from './game/quality'
 
 function statusText(s: GameStatus): string {
@@ -36,6 +37,8 @@ export default function App() {
   // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
   const [screen, setScreen] = useState<'menu' | 'races' | 'game'>('menu')
+  // Every new match gets a fresh welcome message (the key restarts it)
+  const [match, setMatch] = useState(0)
 
   if (screen === 'menu') {
     return (
@@ -56,6 +59,7 @@ export default function App() {
         onStart={(races) => {
           setSettings((prev) => ({ ...prev, races }))
           game.newGame(arenaFor(races.w).entrance)
+          setMatch((m) => m + 1)
           setScreen('game')
         }}
       />
@@ -65,12 +69,19 @@ export default function App() {
   return (
     <div className="app">
       <Scene game={game} races={settings.races} sound={sound} quality={quality} />
+      <Welcome key={match} onDone={game.beginEntrance} />
       <div className="hud">
         <button className="btn" onClick={() => setScreen('menu')}>
           Menu
         </button>
         <div className="status">{statusText(game.status)}</div>
-        <button className="btn" onClick={() => game.newGame(arenaFor(settings.races.w).entrance)}>
+        <button
+          className="btn"
+          onClick={() => {
+            game.newGame(arenaFor(settings.races.w).entrance)
+            setMatch((m) => m + 1)
+          }}
+        >
           Nowa gra
         </button>
       </div>

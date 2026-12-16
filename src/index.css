@@ -613,3 +613,82 @@ body,
     center / contain no-repeat;
   filter: drop-shadow(0 2px 0 #3a2208) drop-shadow(0 0 8px rgba(255, 190, 80, 0.45));
 }
+
+/* ---------- Start of a match: loading screen and the welcome message ---------- */
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.welcome-overlay.loading {
+  background: rgba(5, 8, 14, 0.82);
+  pointer-events: auto;
+}
+
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: #f3dfb0;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.loading-text {
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 #000;
+}
+
+.loading-bar {
+  width: min(360px, 70vw);
+  height: 14px;
+  border: 2px solid #c99a45;
+  border-radius: 8px;
+  background: #1a0f08;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 0 12px rgba(255, 190, 80, 0.25);
+  overflow: hidden;
+}
+
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #ffe08a, #c98a2c);
+  transition: width 0.2s;
+}
+
+/* The big message: grows in with a golden glow, holds, then fades away */
+.welcome-title {
+  font-size: clamp(2.2rem, 7vw, 5.2rem);
+  animation: welcome 2.6s ease-in-out forwards;
+}
+
+@keyframes welcome {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(6px);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: blur(0);
+  }
+  28% {
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}

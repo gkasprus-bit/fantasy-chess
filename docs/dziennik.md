@@ -117,6 +117,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Ok. 9 s; przy „Animacje: szybkie” krócej, przy „wyłączone” bez wejścia. Ruchy są zablokowane do końca wejścia.
   Kod: `planEntrance` i `ENTRANCE` w `choreography.ts`, `Bridge` w `MineArena.tsx`, `entrance` w `arenas.ts`.
 
+- Autor: przy wczytywaniu armie były już w połowie drogi. Teraz: najpierw ekran **„Wczytywanie armii…”**
+  z paskiem postępu, gdy wszystko wczytane: duży złoty napis **„WELCOME LOSERS”** (ok. 2,6 s),
+  a dopiero potem armie ruszają z mostów (do tego czasu stoją w kolumnach). Tak przy każdym nowym meczu.
+  Kod: `Welcome.tsx`, `beginEntrance` w `useChessGame.ts`.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
