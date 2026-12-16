@@ -74,7 +74,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - **Nowe zasady ras wprowadzone:** w menu nie da się wybrać tej samej rasy po obu stronach (druga jest „zajęta”),
   czarne nie są już przyciemniane (pełne kolory), menu pokazuje arenę białych.
 
-- **Optymalizacja** (gra zaczęła się cinąć). Pomiar: gra rysowała **454 osobne elementy na klatkę**
+- **Optymalizacja** (gra zaczęła się ciąć). Pomiar: gra rysowała **454 osobne elementy na klatkę**
   (telefony lubią ok. 100–150). Zmiany:
   - **stała kamera** (pomysł autora): bez obracania, ustawia się sama do ekranu poziomego i pionowego,
   - tło kopalni to teraz **jeden płaski obraz za planszą** (bez walca 360°, bez szwów),
