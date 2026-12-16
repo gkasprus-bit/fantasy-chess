@@ -48,9 +48,9 @@ Postacie muszą być „lekkie” (low-poly), bo na telefonie jest naraz 32 figu
   Telefony (ekran dotykowy) startują na niskiej.
 - Tekstury modeli: maks. 1024 punkty, JPEG. Skrypt: `python3 narzedzia/zmniejsz-modele.py`
   (zmniejsza tylko nowe pliki, oryginały kopiuje do `modele-zrodlowe/`, poza gitem).
-- **Stała kamera** (`FixedCamera` w `Scene.tsx`): nie da się jej obracać; inne ustawienie dla ekranu pionowego.
-  W trybie deweloperskim `?cam=...` nadal pozwala Claude'owi ustawić kamerę do zrzutów.
-- Tło areny to płaski obraz za planszą, zawsze zwrócony do kamery.
+- Kamera **obraca się** wokół planszy (od 2026-12-16 znowu; przez chwilę była stała). Startuje za białymi,
+  na pionowym ekranie wyżej i dalej. Obiektyw 34° (węższy niż zwykle, mniej zniekształceń).
+- Tło kopalni to obraz na walcu 360° (`kopalnia-panorama.jpg`), szew wygładzony w kodzie.
 - Plansza to 2 sklejone kształty (deski, kamienie), a nie 128 osobnych. Powtarzalne drobiazgi (nity, kropki ruchów)
   rysujemy hurtem (instancing). Cel: jak najmniej osobnych elementów na klatkę (pomiar: `__gl.info` w trybie dev).
 - Filtrów nasycenia i kontrastu nie używamy: razem robiły czarne plamy na prawdziwej karcie graficznej.

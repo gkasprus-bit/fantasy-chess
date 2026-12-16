@@ -95,6 +95,14 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   **Nowe tło** od autora: `public/arenas/kopalnia-tlo.jpg` (oryginał w `modele-zrodlowe/kopalnia-tlo-z-gory.png`).
   Usunięte przednie łańcuchy (szły prosto w kamerę i przecinały boki ekranu).
 
+- Autor: nadal źle, plansza nie wygląda, jakby wisiała; **kamera ma się znowu obracać**. Zrobione:
+  - obracanie kamery wróciło (bez przesuwania, z ograniczonym oddalaniem i kątem),
+  - tło znów dookoła (stary obraz kopalni z boku na walcu 360°, `kopalnia-panorama.jpg`; obraz „z góry” nieużywany,
+    oryginał w `modele-zrodlowe/`),
+  - plansza z platformą, ramą, 4 łańcuchami, figurami i efektami **delikatnie się kołysze** (`Sway` w `Scene.tsx`),
+  - pod planszą poświata i warstwy mgły w głębi otchłani (`Abyss`), przy obracaniu widać głębię.
+  Arena dzieli się teraz na otoczenie (`MineArena`) i część wiszącą (`MinePlatform`).
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

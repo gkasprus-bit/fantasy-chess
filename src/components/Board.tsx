@@ -191,7 +191,9 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
         rotation-x={-Math.PI / 2}
         onClick={(e) => {
           e.stopPropagation()
-          const sq = squareAt(e.point.x, e.point.z)
+          // The board may sway (hanging in the mine), so turn the hit point into board coordinates.
+          const p = e.object.parent ? e.object.parent.worldToLocal(e.point.clone()) : e.point
+          const sq = squareAt(p.x, p.z)
           if (sq) onSquareClick(sq)
         }}
       >

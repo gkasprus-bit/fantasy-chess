@@ -1,13 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
   InstancedMesh,
-  Mesh,
   Object3D,
-  PerspectiveCamera,
+  BackSide,
+  CanvasTexture,
+  RepeatWrapping,
   Matrix4,
   SRGBColorSpace,
   PointLight,
@@ -218,62 +219,138 @@ function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
   )
 }
 
-/** The painted picture of the cavern (made with ChatGPT), in public/arenas/. */
-const BACKDROP_URL = '/arenas/kopalnia-tlo.jpg'
-/** How far behind everything the picture hangs */
-const BACKDROP_DISTANCE = 60
+/** The painted picture of the cavern seen from the side (made with ChatGPT), in public/arenas/. */
+const BACKDROP_URL = '/arenas/kopalnia-panorama.jpg'
+const BACKDROP_RADIUS = 34
 
 /**
- * The far cavern: the painted picture hung behind the scene, facing the camera and filling
- * the whole view (like a theatre backdrop). The camera doesn't turn, so no seams are ever seen.
+ * The picture's left and right edges show different things, so where they meet there would be
+ * a hard line. This blends the right edge into a mirrored copy of the left edge, so the two
+ * edges continue smoothly into each other.
+ */
+function blendSeam(image: HTMLImageElement): HTMLCanvasElement {
+  const w = image.width
+  const h = image.height
+  const band = Math.round(w * 0.1)
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const g = canvas.getContext('2d')!
+  g.drawImage(image, 0, 0)
+  const strip = document.createElement('canvas')
+  strip.width = band
+  strip.height = h
+  const sg = strip.getContext('2d')!
+  sg.translate(band, 0)
+  sg.scale(-1, 1)
+  sg.drawImage(image, 0, 0, band, h, 0, 0, band, h)
+  sg.setTransform(1, 0, 0, 1, 0, 0)
+  const fade = sg.createLinearGradient(0, 0, band, 0)
+  fade.addColorStop(0, 'rgba(0,0,0,0)')
+  fade.addColorStop(1, 'rgba(0,0,0,1)')
+  sg.globalCompositeOperation = 'destination-in'
+  sg.fillStyle = fade
+  sg.fillRect(0, 0, band, h)
+  g.drawImage(strip, w - band, 0)
+  return canvas
+}
+
+/**
+ * The far cavern: the painted picture wrapped all the way around the scene, like wallpaper
+ * on a huge cylinder, so there is something to see whichever way the camera turns.
+ * The middle of the picture is in front of the player; its edges meet behind.
  */
 function Backdrop() {
-  const texture = useTexture(BACKDROP_URL)
-  texture.colorSpace = SRGBColorSpace
-  const camera = useThree((s) => s.camera) as PerspectiveCamera
-  const size = useThree((s) => s.size)
-  const mesh = useRef<Mesh>(null)
-  // Follows the camera every frame (a few sums; also keeps up with screen turns and test cameras).
-  useFrame(() => {
-    const m = mesh.current
-    if (!m) return
-    // Place it straight ahead of the camera, turned to face it.
-    const ahead = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion)
-    m.position.copy(camera.position).addScaledVector(ahead, BACKDROP_DISTANCE)
-    m.quaternion.copy(camera.quaternion)
-    // Big enough to cover the view at that distance, keeping the picture's own shape.
-    const viewH = 2 * BACKDROP_DISTANCE * Math.tan((camera.fov * Math.PI) / 360)
-    const viewW = viewH * (size.width / size.height)
-    const image = texture.image as HTMLImageElement
-    const aspect = image.width / image.height
-    const w = Math.max(viewW, viewH * aspect) * 1.02
-    m.scale.set(w, w / aspect, 1)
-  })
+  const picture = useTexture(BACKDROP_URL)
+  const texture = useMemo(() => {
+    const t = new CanvasTexture(blendSeam(picture.image as HTMLImageElement))
+    t.colorSpace = SRGBColorSpace
+    t.wrapS = RepeatWrapping
+    // Seen from inside the cylinder the picture would be flipped; -1 turns it the right way round.
+    t.repeat.set(-1, 1)
+    t.needsUpdate = true
+    return t
+  }, [picture])
+  // Keep the picture's 2:1 shape: circumference = 2 x height.
+  const height = Math.PI * BACKDROP_RADIUS
   return (
-    <mesh ref={mesh} raycast={() => null} renderOrder={-1}>
-      <planeGeometry />
-      <meshBasicMaterial map={texture} fog={false} toneMapped={false} depthWrite={false} color={[0.85, 0.85, 0.85]} />
+    <mesh position={[0, -12, 0]} raycast={() => null}>
+      <cylinderGeometry args={[BACKDROP_RADIUS, BACKDROP_RADIUS, height, 96, 1, true]} />
+      <meshBasicMaterial map={texture} side={BackSide} fog={false} toneMapped={false} color={[0.85, 0.85, 0.85]} />
     </mesh>
   )
 }
 
-export function MineArena() {
+/** The depth under the board: a glow far below and layers of glowing mist, so the abyss looks deep. */
+function Abyss() {
+  return (
+    <>
+      <mesh position={[0, -60, 0]} rotation-x={-Math.PI / 2} raycast={() => null}>
+        <circleGeometry args={[SHAFT, 32]} />
+        <meshBasicMaterial color={[0.15, 0.9, 1.0]} toneMapped={false} fog={false} />
+      </mesh>
+      {[
+        { y: -8, size: 22, color: [0.02, 0.09, 0.1] },
+        { y: -20, size: 30, color: [0.03, 0.13, 0.15] },
+        { y: -38, size: 42, color: [0.04, 0.2, 0.22] },
+      ].map((h) => (
+        <sprite key={h.y} position={[0, h.y, 0]} scale={[h.size, h.size, 1]} raycast={() => null}>
+          <spriteMaterial map={dot()} color={h.color as [number, number, number]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
+        </sprite>
+      ))}
+    </>
+  )
+}
+
+/**
+ * The hanging part of the arena: the thick platform under the board, its iron frame,
+ * corner blocks and the four chains. Scene.tsx puts it (with the board and pieces) into a
+ * slowly swaying group, so the whole thing visibly hangs.
+ */
+export function MinePlatform() {
   const platformWood = usePbr('Wood098', [4, 0.6])
   const bandIron = usePbr('Metal064', [6, 0.3])
 
   // Chains run from the board's corners up and outwards into the darkness.
   const corner = SLAB - 0.35
-  const chains = [
-    [1, 1],
-    [1, -1],
-    [-1, 1],
-    [-1, -1],
-  ].map(([sx, sz]) => ({
-    x: sx * corner,
-    z: sz * corner,
-    to: [sx * (SLAB + 4.5), 24, sz * (SLAB + 4.5)] as [number, number, number],
-  }))
+  const chains = useMemo(
+    () =>
+      [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ].map(([sx, sz]) => ({
+        x: sx * corner,
+        z: sz * corner,
+        to: [sx * (SLAB + 4.5), 26, sz * (SLAB + 4.5)] as [number, number, number],
+      })),
+    [corner],
+  )
 
+  return (
+    <>
+      <mesh position={[0, -0.5, 0]} receiveShadow castShadow>
+        <boxGeometry args={[2 * SLAB - 0.1, 1.0, 2 * SLAB - 0.1]} />
+        <meshStandardMaterial {...platformWood} color="#7a5236" />
+      </mesh>
+      {[-0.25, -0.8].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[2 * SLAB + 0.02, 0.16, 2 * SLAB + 0.02]} />
+          <meshStandardMaterial normalMap={bandIron.normalMap} roughnessMap={bandIron.roughnessMap} color="#6a5244" metalness={0.65} />
+        </mesh>
+      ))}
+      <IronFrame />
+      <CornerBlocks corners={chains} />
+      {chains.map((c, i) => (
+        <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
+      ))}
+    </>
+  )
+}
+
+/** Everything around the hanging board: lights, the painted cavern, the abyss, floating dust and embers. */
+export function MineArena() {
   return (
     <>
       {/* Cool turquoise depths, warm lanterns: the two colours of the concept art */}
@@ -301,28 +378,9 @@ export function MineArena() {
         <Lightformer form="rect" intensity={1.0} color="#a07bff" position={[8, 3, -4]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
       </Environment>
 
-      {/* The hanging platform: a thick wooden base with iron bands, under the board */}
-      <mesh position={[0, -0.5, 0]} receiveShadow castShadow>
-        <boxGeometry args={[2 * SLAB - 0.1, 1.0, 2 * SLAB - 0.1]} />
-        <meshStandardMaterial {...platformWood} color="#7a5236" />
-      </mesh>
-      {[-0.25, -0.8].map((y) => (
-        <mesh key={y} position={[0, y, 0]}>
-          <boxGeometry args={[2 * SLAB + 0.02, 0.16, 2 * SLAB + 0.02]} />
-          <meshStandardMaterial normalMap={bandIron.normalMap} roughnessMap={bandIron.roughnessMap} color="#6a5244" metalness={0.65} />
-        </mesh>
-      ))}
-      <IronFrame />
-      <CornerBlocks corners={chains} />
-      {/* Only the far chains: the near ones would run straight at the (fixed) camera and cut across the view. */}
-      {chains
-        .filter((c) => c.z < 0)
-        .map((c, i) => (
-          <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
-        ))}
-
       {/* The far cavern (painted picture) all around */}
       <Backdrop />
+      <Abyss />
 
 
       {/* Lights of the lanterns and crystals in the picture, so they also light the board */}
