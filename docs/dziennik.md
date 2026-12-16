@@ -43,11 +43,6 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Reszta mrocznych elfów przez API (ok. 56 kredytów za postać, za zgodą autora).
 - Można też dorobić animacje starym postaciom (nowy szkielet przez API, ok. 20 kredytów za postać).
 
-## (starsze z tego dnia)
-
-**Następny krok:**
-- Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.
-
 ## 2026-12-15 (wieczór): golem i płynność gry
 
 **Zrobione:**
