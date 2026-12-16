@@ -1,4 +1,4 @@
-# Dokumentacja projektu „Szachy Fantasy”
+# Dokumentacja projektu „Fantasy Chess” (dawniej „Szachy Fantasy”)
 
 Ten folder to **pamięć projektu**. Zapisujemy tu wszystko, co ustaliliśmy,
 żeby w każdej kolejnej rozmowie z Claude można było kontynuować pracę

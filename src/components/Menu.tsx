@@ -12,7 +12,10 @@ export type GameSettings = {
 export function MainMenu({ onPlay }: { onPlay: (mode: GameMode) => void }) {
   return (
     <div className="main-menu">
-      <h1 className="game-title">Szachy Fantasy</h1>
+      <header className="title-wrap">
+        <h1 className="game-title">Fantasy Chess</h1>
+        <div className="title-flourish" />
+      </header>
       <div className="menu-buttons">
         {MODES.map((m) => (
           <button key={m.id} className="menu-btn" disabled={!m.available} onClick={() => onPlay(m.id)}>

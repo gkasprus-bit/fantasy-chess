@@ -108,6 +108,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   `index.css`, sekcja „Ornate buttons”). Na wąskich ekranach przyciski trochę mniejsze.
 - Poprawki pionu: szerszy obiektyw na telefonie trzymanym pionowo (plansza się mieści), miękka poświata otchłani.
 
+- Autor: **nowa nazwa gry: „Fantasy Chess”**. Tytuł w menu w tym samym stylu co przyciski: złote litery,
+  zawijasy po bokach, ozdobna linia z fioletowym kamieniem pod spodem. Tytuł karty przeglądarki też zmieniony.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
