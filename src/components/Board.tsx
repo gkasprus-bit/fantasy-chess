@@ -18,7 +18,7 @@ type BoardStyle = 'wood' | 'stone'
 /** Square colours per style. Stone squares are tinted on top of a painted stone texture. */
 const COLORS: Record<BoardStyle, { light: string; dark: string; lastLight: string; lastDark: string; selected: string; check: string }> = {
   wood: { light: '#d9b98a', dark: '#6b4a2f', lastLight: '#d6c86a', lastDark: '#8a7a2a', selected: '#5f9e4a', check: '#b8332a' },
-  stone: { light: '#a08c7a', dark: '#7a7482', lastLight: '#ffd27a', lastDark: '#c8a860', selected: '#9fe08a', check: '#ff6a58' },
+  stone: { light: '#d8c7aa', dark: '#5e5964', lastLight: '#ffd98a', lastDark: '#c8a860', selected: '#a6e890', check: '#ff6a58' },
 }
 
 /**
@@ -51,32 +51,13 @@ function glue(pieces: { square: Square; geometry: BufferGeometry }[]): Part {
   return { geometry, ranges }
 }
 
-const PLANKS = 3
 const seeded = (n: number) => (n % 10) / 10
 
-/** Light squares of the mine board: three planks each, with small gaps, uneven heights, alternating direction. */
-function buildPlanks(squares: Square[]): Part {
-  const width = SQUARE / PLANKS
-  const m = new Matrix4()
-  const r = new Matrix4()
-  return glue(
-    squares.flatMap((sq) => {
-      const index = ALL_SQUARES.indexOf(sq)
-      const [x, z] = squareToPosition(sq)
-      return Array.from({ length: PLANKS }, (_, i) => {
-        const seed = index * 3 + i
-        const lift = seeded(seed * 29) * 0.025
-        m.makeTranslation(x, 0, z).multiply(r.makeRotationY(index % 2 === 0 ? 0 : Math.PI / 2))
-        m.multiply(r.makeTranslation((i - (PLANKS - 1) / 2) * width, 0.05 + lift, 0))
-        const geometry = box(width - 0.035, 0.1, SQUARE - 0.04, m, [0.25, 1], [seeded(seed * 37), seeded(seed * 53)])
-        return { square: sq, geometry }
-      })
-    }),
-  )
-}
-
-/** Plain slabs, one per square (dark squares of the mine board, or every square of the wooden board). */
-function buildSlabs(squares: Square[], textured: boolean): Part {
+/**
+ * Slabs, one per square. `gap` leaves a narrow groove between squares (the carved board in
+ * the mine: the rock shows through the grooves).
+ */
+function buildSlabs(squares: Square[], textured: boolean, gap = 0): Part {
   const m = new Matrix4()
   return glue(
     squares.map((sq) => {
@@ -84,7 +65,7 @@ function buildSlabs(squares: Square[], textured: boolean): Part {
       const [x, z] = squareToPosition(sq)
       m.makeTranslation(x, 0.05, z)
       const repeat: [number, number] = textured ? [0.35, 0.35] : [1, 1]
-      return { square: sq, geometry: box(SQUARE, 0.1, SQUARE, m, repeat, [seeded(index * 37), seeded(index * 53)]) }
+      return { square: sq, geometry: box(SQUARE - gap, 0.1, SQUARE - gap, m, repeat, [seeded(index * 37), seeded(index * 53)]) }
     }),
   )
 }
@@ -102,20 +83,22 @@ function useSquareColors(part: Part, colors: Record<string, string>) {
   }, [part, colors])
 }
 
+/** The board carved into the floating rock: light squares of pale stone, dark ones of slate, grooves between. */
 function StoneBoard({ colors }: { colors: Record<string, string> }) {
-  const planks = useMemo(() => buildPlanks(ALL_SQUARES.filter((s) => !isDarkSquare(s))), [])
-  const stones = useMemo(() => buildSlabs(ALL_SQUARES.filter(isDarkSquare), true), [])
-  useSquareColors(planks, colors)
-  useSquareColors(stones, colors)
-  const wood = usePbr('Wood098')
-  const rock = usePbr('Rock030')
+  const light = useMemo(() => buildSlabs(ALL_SQUARES.filter((s) => !isDarkSquare(s)), true, 0.07), [])
+  const dark = useMemo(() => buildSlabs(ALL_SQUARES.filter(isDarkSquare), true, 0.07), [])
+  useSquareColors(light, colors)
+  useSquareColors(dark, colors)
+  const pale = usePbr('Rock030')
+  const slate = usePbr('Rock030')
   return (
     <>
-      <mesh geometry={planks.geometry} receiveShadow>
-        <meshStandardMaterial {...wood} vertexColors normalScale={[1.3, 1.3]} />
+      <mesh geometry={light.geometry} receiveShadow>
+        {/* Pale stone: only the rock's bumps and roughness, its own light colour (the rock photo is too dark) */}
+        <meshStandardMaterial normalMap={pale.normalMap} roughnessMap={pale.roughnessMap} vertexColors normalScale={[1.4, 1.4]} />
       </mesh>
-      <mesh geometry={stones.geometry} receiveShadow>
-        <meshStandardMaterial {...rock} vertexColors roughness={1} normalScale={[1.2, 1.2]} />
+      <mesh geometry={dark.geometry} receiveShadow>
+        <meshStandardMaterial {...slate} vertexColors roughness={1} normalScale={[1.2, 1.2]} />
       </mesh>
     </>
   )

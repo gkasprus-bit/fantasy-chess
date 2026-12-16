@@ -106,3 +106,12 @@ Do NOT include: chessboard, chess pieces, characters, chains, text, logos, symbo
 Format: wide landscape, 16:9, high resolution.
 ```
 Ten sam schemat posłuży dla aren pozostałych ras (zmienić tylko opis miejsca).
+
+## Plansza: lewitująca skała (2026-12-16)
+
+Plansza to kawał skały unoszący się nad otchłanią, na 4 łańcuchach (`MinePlatform` w `MineArena.tsx`):
+- skała generowana w kodzie (`src/components/arena/rock.ts`, funkcja `makeRock`): płaski wierzch, kanciasty spód,
+- pola wyrzeźbione w kamieniu (`StoneBoard` w `Board.tsx`): jasne = jasny kamień (faktura Rock030 bez koloru zdjęcia),
+  ciemne = łupek Rock030, między polami żłobienia,
+- kamienne obramowanie (`CarvedRim`) z przerwami tam, gdzie wchodzą mosty,
+- małe odłamki skał obok (`FloatingRocks`).

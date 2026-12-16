@@ -1,10 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, Lightformer, useTexture } from '@react-three/drei'
+import { Environment, Lightformer, RoundedBox, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
   CatmullRomCurve3,
+  DoubleSide,
+  Group,
   InstancedMesh,
   TubeGeometry,
   Object3D,
@@ -22,6 +24,7 @@ import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE } from '../../game/choreography'
 import { usePbr } from './pbr'
+import { makeRock } from './rock'
 import { dot } from '../Effects'
 
 /**
@@ -157,56 +160,56 @@ function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, num
   )
 }
 
-/** Iron frame around the board: thick bars raised above the squares, with rivets. */
-function IronFrame() {
-  const iron = usePbr('Metal064', [4, 0.4])
-  const bar = 0.7
-  const length = 2 * SLAB
-  const count = Math.floor(length / 0.62)
-  const rivets = useMemo(() => {
-    const out: [number, number, number][] = []
-    for (let side = 0; side < 4; side++) {
-      const a = (side * Math.PI) / 2
-      for (let i = 0; i < count; i++) {
-        const along = -length / 2 + 0.45 + i * ((length - 0.9) / (count - 1))
-        const out_ = SLAB - bar / 2
-        // Same as rotating (along, out_) by the side's angle around the vertical axis
-        out.push([along * Math.cos(a) + out_ * Math.sin(a), 0.19, -along * Math.sin(a) + out_ * Math.cos(a)])
-      }
+/**
+ * The raised stone border around the carved board, with an opening on each side where a
+ * bridge comes in (so the marching pieces don't walk through it).
+ */
+function CarvedRim() {
+  const maps = usePbr('Rock030', [2, 0.3])
+  const width = 0.55
+  const inner = HALF + 0.03
+  const mid = inner + width / 2
+  const gap = 1.9
+  const parts = useMemo(() => {
+    const out: { x: number; z: number; w: number; d: number }[] = []
+    // Front and back: whole bars (corners included)
+    for (const sz of [-1, 1]) out.push({ x: 0, z: sz * mid, w: 2 * (inner + width), d: width })
+    // Left and right: split around the bridge opening
+    for (const color of ['w', 'b'] as const) {
+      const sx = ENTRANCE.side[color]
+      const lane = ENTRANCE.laneZ[color]
+      const pieces: [number, number][] = [
+        [-inner, lane - gap / 2],
+        [lane + gap / 2, inner],
+      ]
+      for (const [from, to] of pieces) if (to - from > 0.05) out.push({ x: sx * mid, z: (from + to) / 2, w: width, d: to - from })
     }
     return out
-  }, [count, length])
+  }, [inner, mid])
   return (
     <>
-      {[0, 1, 2, 3].map((side) => (
-        <group key={side} rotation-y={(side * Math.PI) / 2}>
-          <mesh position={[0, 0.0, SLAB - bar / 2]} castShadow receiveShadow>
-            <boxGeometry args={[length, 0.36, bar]} />
-            <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#7d6150" metalness={0.65} />
-          </mesh>
-        </group>
+      {parts.map((p, i) => (
+        <RoundedBox key={i} args={[p.w, 0.26, p.d]} radius={0.06} smoothness={2} position={[p.x, 0.12, p.z]} castShadow receiveShadow>
+          <meshStandardMaterial {...maps} color="#8c7d70" roughness={1} />
+        </RoundedBox>
       ))}
-      <Copies spots={rivets}>
-        <sphereGeometry args={[0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#a88468" metalness={0.8} roughness={0.35} />
-      </Copies>
     </>
   )
 }
 
-/** Heavy iron blocks on the corners, where the chains hold the board (with rivets and a ring on top). */
+/** Iron anchors set into the rock's corners, where the chains hold it (with rivets and a ring on top). */
 function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
   const iron = usePbr('Metal064', [1, 1])
   const rivets = useMemo(
-    () => corners.flatMap(({ x, z }) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * 0.42, 0.48, z + b * 0.42] as [number, number, number]))),
+    () => corners.flatMap(({ x, z }) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * 0.3, 0.33, z + b * 0.3] as [number, number, number]))),
     [corners],
   )
-  const rings = useMemo(() => corners.map(({ x, z }) => [x, 0.6, z] as [number, number, number]), [corners])
+  const rings = useMemo(() => corners.map(({ x, z }) => [x, 0.42, z] as [number, number, number]), [corners])
   return (
     <>
       {corners.map(({ x, z }, i) => (
-        <mesh key={i} position={[x, 0.1, z]} castShadow receiveShadow>
-          <boxGeometry args={[1.25, 0.75, 1.25]} />
+        <mesh key={i} position={[x, 0.18, z]} castShadow receiveShadow>
+          <boxGeometry args={[0.85, 0.3, 0.85]} />
           <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#76594a" metalness={0.65} />
         </mesh>
       ))}
@@ -380,11 +383,11 @@ function Bridge({ side, z }: { side: number; z: number }) {
  * slowly swaying group, so the whole thing visibly hangs.
  */
 export function MinePlatform() {
-  const platformWood = usePbr('Wood098', [4, 0.6])
-  const bandIron = usePbr('Metal064', [6, 0.3])
+  const rockMaps = usePbr('Rock030', [1, 1])
+  const rock = useMemo(() => makeRock(3, SLAB + 0.45, 7.5, 64), [])
 
-  // Chains run from the board's corners up and outwards into the darkness.
-  const corner = SLAB - 0.35
+  // Chains run from the corners of the rock up and outwards into the darkness.
+  const corner = SLAB - 0.3
   const chains = useMemo(
     () =>
       [
@@ -402,25 +405,54 @@ export function MinePlatform() {
 
   return (
     <>
-      <mesh position={[0, -0.5, 0]} receiveShadow castShadow>
-        <boxGeometry args={[2 * SLAB - 0.1, 1.0, 2 * SLAB - 0.1]} />
-        <meshStandardMaterial {...platformWood} color="#7a5236" />
+      {/* The floating chunk of rock; its flat top is just under the squares */}
+      <mesh geometry={rock} position={[0, 0.02, 0]} receiveShadow castShadow>
+        {/* Fully matt rock, drawn from both sides (some faces of the generated shape face inwards) */}
+        <meshStandardMaterial map={rockMaps.map} normalMap={rockMaps.normalMap} color="#9a8877" flatShading roughness={1} metalness={0} envMapIntensity={0.5} side={DoubleSide} />
       </mesh>
-      {[-0.25, -0.8].map((y) => (
-        <mesh key={y} position={[0, y, 0]}>
-          <boxGeometry args={[2 * SLAB + 0.02, 0.16, 2 * SLAB + 0.02]} />
-          <meshStandardMaterial normalMap={bandIron.normalMap} roughnessMap={bandIron.roughnessMap} color="#6a5244" metalness={0.65} />
-        </mesh>
-      ))}
-      <IronFrame />
+      <CarvedRim />
       <CornerBlocks corners={chains} />
       {chains.map((c, i) => (
-        <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
+        <Chain key={i} from={[c.x, 0.42, c.z]} to={c.to} />
       ))}
       {/* The bridges the armies march in over: White's on the left, Black's on the right */}
       <Bridge side={ENTRANCE.side.w} z={ENTRANCE.laneZ.w} />
       <Bridge side={ENTRANCE.side.b} z={ENTRANCE.laneZ.b} />
     </>
+  )
+}
+
+/** Small chunks of rock floating near the board, slowly bobbing up and down. */
+function FloatingRocks() {
+  const maps = usePbr('Rock030', [1, 1])
+  const rocks = useMemo(
+    () =>
+      [
+        { seed: 11, half: 0.9, depth: 1.4, pos: [-10.5, -1.5, -4] },
+        { seed: 23, half: 0.6, depth: 1.0, pos: [11, -0.6, -6.5] },
+        { seed: 37, half: 1.2, depth: 1.9, pos: [9.5, -3.5, 5.5] },
+        { seed: 41, half: 0.5, depth: 0.8, pos: [-8.5, 0.8, 7.5] },
+      ].map((r) => ({ ...r, geometry: makeRock(r.seed, r.half, r.depth, 20) })),
+    [],
+  )
+  const group = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    const g = group.current
+    if (!g) return
+    const t = clock.elapsedTime * TIME_SCALE
+    g.children.forEach((c, i) => {
+      c.position.y = rocks[i].pos[1] + Math.sin(t * 0.5 + i * 1.7) * 0.25
+      c.rotation.y = t * 0.05 * (i % 2 ? 1 : -1)
+    })
+  })
+  return (
+    <group ref={group}>
+      {rocks.map((r, i) => (
+        <mesh key={i} geometry={r.geometry} position={r.pos as [number, number, number]}>
+          <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#8f8174" flatShading roughness={1} envMapIntensity={0.3} side={DoubleSide} />
+        </mesh>
+      ))}
+    </group>
   )
 }
 
@@ -430,7 +462,7 @@ export function MineArena() {
     <>
       {/* Cool turquoise depths, warm lanterns: the two colours of the concept art */}
       <color attach="background" args={['#03191d']} />
-      <fog attach="fog" args={['#07333a', 18, 60]} />
+      <fog attach="fog" args={['#07333a', 30, 75]} />
 
       <ambientLight intensity={0.5} color="#cfe8ff" />
       <hemisphereLight args={['#ffd9a8', '#1a6670', 0.8]} />
@@ -446,7 +478,7 @@ export function MineArena() {
         shadow-camera-bottom={-7 * SQUARE}
       />
       {/* Cool light rising from the depths, lighting the platform from below */}
-      <pointLight position={[0, -9, 0]} color="#2fd0d8" intensity={45} distance={30} decay={1.4} />
+      <pointLight position={[0, -9, 0]} color="#2fd0d8" intensity={26} distance={30} decay={1.4} />
       <Environment resolution={256} environmentIntensity={0.5}>
         <Lightformer form="rect" intensity={2.5} color="#ffc27a" position={[0, 6, 6]} scale={[12, 4, 1]} />
         <Lightformer form="rect" intensity={1.6} color="#2fc8d0" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
@@ -456,6 +488,7 @@ export function MineArena() {
       {/* The far cavern (painted picture) all around */}
       <Backdrop />
       <Abyss />
+      <FloatingRocks />
 
 
       {/* Lights of the lanterns and crystals in the picture, so they also light the board */}

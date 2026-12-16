@@ -125,6 +125,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   drobne podpisy (np. „Wkrótce”) w spokojniejszym **Cinzel**. Darmowe (licencja SIL OFL), dołączone do gry (pakiety `@fontsource`), działają bez internetu.
 - Gdy armie staną na polach: napis **„Let the war begin!”** (w tym samym stylu). Na arenie bez mostów od razu po powitaniu.
 
+- **Plansza jako lewitująca skała:** zamiast drewnianej platformy z żelazną ramą jest kawał skały
+  (płaski wierzch, postrzępiony spód zwężający się w szpic, generowany w kodzie: `arena/rock.ts`).
+  Szachownica wyrzeźbiona w kamieniu: jasne pola z jasnego kamienia z żyłkami, ciemne z łupka, żłobienia między polami,
+  kamienne obramowanie z przerwami na mosty. Łańcuchy zostały (żelazne kotwy w rogach skały).
+  Obok unoszą się małe odłamki skał. Poprawki: skała matowa i rysowana z obu stron (wcześniej prześwitywała).
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
