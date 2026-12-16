@@ -1,13 +1,23 @@
 import { squareToPosition } from './coords'
-import { strikePoint, type Motion } from './choreography'
+import type { Motion } from './choreography'
 
 /**
  * Effects (particles + sounds) that belong to a move, each with the exact moment
  * it should happen, so they line up with the animations.
  */
-export type EffectKind = 'sparks' | 'dust' | 'poof' | 'whoosh' | 'step' | 'landing'
+export type EffectKind = 'sparks' | 'dust' | 'poof' | 'whoosh' | 'step' | 'landing' | 'arrow'
 
-export type EffectEvent = { id: number; kind: EffectKind; at: number; x: number; y: number; z: number }
+export type EffectEvent = {
+  id: number
+  kind: EffectKind
+  at: number
+  x: number
+  y: number
+  z: number
+  /** Flying things (arrows): where they land and when */
+  to?: [number, number, number]
+  until?: number
+}
 
 let nextId = 1
 const event = (kind: EffectKind, at: number, x: number, y: number, z: number): EffectEvent => ({ id: nextId++, kind, at, x, y, z })
@@ -24,18 +34,29 @@ export function effectsForMotion(m: Motion): EffectEvent[] {
 
   const { times } = m
   const [vx, vz] = squareToPosition(m.victim)
-  // Where the blow lands: between the attacker's striking spot and the victim, at chest height.
-  const [px, pz] = strikePoint(m.from, m.victim)
-  const hitX = (px + vx) / 2
-  const hitZ = (pz + vz) / 2
+  const [px, pz] = m.strike
   const fallLands = times.hit + 0.6 * (times.vanishStart - times.hit)
-
-  return [
-    event('whoosh', times.approachEnd + 0.1 * (times.hit - times.approachEnd), hitX, 0.55, hitZ),
-    event('sparks', times.hit, hitX, 0.55, hitZ),
+  const after = [
     event('dust', fallLands, vx, GROUND, vz),
     event('poof', times.vanishStart, vx, 0.25, vz),
     event('step', times.stepEnd, tx, GROUND, tz),
+  ]
+
+  if (m.ranged) {
+    // The arrow flies from the archer's hands into the victim's chest.
+    const arrow = event('arrow', times.release, px, 0.6, pz)
+    arrow.to = [vx, 0.5, vz]
+    arrow.until = times.hit
+    return [event('whoosh', times.release, px, 0.6, pz), arrow, event('sparks', times.hit, vx, 0.5, vz), ...after]
+  }
+
+  // Where the blow lands: between the attacker's striking spot and the victim, at chest height.
+  const hitX = (px + vx) / 2
+  const hitZ = (pz + vz) / 2
+  return [
+    event('whoosh', times.approachEnd + 0.1 * (times.hit - times.approachEnd), hitX, 0.55, hitZ),
+    event('sparks', times.hit, hitX, 0.55, hitZ),
+    ...after,
   ]
 }
 

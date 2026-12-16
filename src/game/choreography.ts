@@ -33,11 +33,20 @@ const TIMING = {
   vanish: 0.4,
   /** Pause between the attack and stepping onto the square */
   pause: 0.1,
+  /** Archers: turning to face the target before shooting */
+  aim: 0.25,
+  /** Archers: from the start of the shot to the arrow leaving the bow */
+  release: 0.95,
 }
+
+/** Arrow speed in board units per second */
+export const ARROW_SPEED = 9
 
 /** Exact moments of a capture. */
 export type CaptureTimes = {
   approachEnd: number
+  /** Archers only: the moment the arrow leaves the bow (otherwise equals hit) */
+  release: number
   hit: number
   attackEnd: number
   stepStart: number
@@ -48,7 +57,19 @@ export type CaptureTimes = {
 
 export type Motion =
   | { kind: 'move'; from: Square; to: Square; start: number; end: number; hop: boolean }
-  | { kind: 'capture'; from: Square; to: Square; victim: Square; start: number; end: number; times: CaptureTimes }
+  | {
+      kind: 'capture'
+      from: Square
+      to: Square
+      victim: Square
+      start: number
+      end: number
+      times: CaptureTimes
+      /** Where the attacker stands while attacking */
+      strike: [number, number]
+      /** Shoots from its own square instead of walking up to the victim */
+      ranged: boolean
+    }
 
 /** A captured piece playing its death before it disappears. */
 export type Dying = { attackerFrom: Square; hit: number; vanishStart: number; vanishEnd: number }
@@ -74,22 +95,36 @@ export function planMove(from: Square, to: Square, hop: boolean, start: number, 
   return { kind: 'move', from, to, start, end: start + ms, hop }
 }
 
-/** Plans a capture for the attacker and the victim. */
-export function planCapture(from: Square, to: Square, victim: Square, start: number, factor: number): { motion: Motion; dying: Dying } {
-  const [px, pz] = strikePoint(from, victim)
+/**
+ * Plans a capture for the attacker and the victim.
+ * Melee: walk up to the victim, strike, step onto the square.
+ * Ranged (archers): turn, shoot from where it stands, wait for the victim to fall, then walk over.
+ */
+export function planCapture(
+  from: Square,
+  to: Square,
+  victim: Square,
+  start: number,
+  factor: number,
+  ranged = false,
+): { motion: Motion; dying: Dying } {
   const [fx, fz] = squareToPosition(from)
   const [tx, tz] = squareToPosition(to)
+  const [vx, vz] = squareToPosition(victim)
+  const [px, pz] = ranged ? [fx, fz] : strikePoint(from, victim)
   const s = 1000 * factor
-  const approachEnd = start + walkMs(Math.hypot(px - fx, pz - fz), factor)
-  const hit = approachEnd + TIMING.hitAfter * s
+  const approachEnd = ranged ? start + TIMING.aim * s : start + walkMs(Math.hypot(px - fx, pz - fz), factor)
+  const release = ranged ? approachEnd + TIMING.release * s : approachEnd + TIMING.hitAfter * s
+  const hit = ranged ? release + (Math.hypot(vx - px, vz - pz) / ARROW_SPEED) * 1000 * factor : release
   const attackEnd = approachEnd + TIMING.attack * s
   const vanishStart = hit + TIMING.vanishAfterHit * s
   const vanishEnd = vanishStart + TIMING.vanish * s
-  const stepStart = attackEnd + TIMING.pause * s
+  // An archer would walk through the falling victim, so it waits until the body starts to vanish.
+  const stepStart = Math.max(attackEnd, ranged ? vanishStart : 0) + TIMING.pause * s
   const stepEnd = stepStart + walkMs(Math.hypot(tx - px, tz - pz), factor)
-  const times: CaptureTimes = { approachEnd, hit, attackEnd, stepStart, stepEnd, vanishStart, vanishEnd }
+  const times: CaptureTimes = { approachEnd, release, hit, attackEnd, stepStart, stepEnd, vanishStart, vanishEnd }
   return {
-    motion: { kind: 'capture', from, to, victim, start, end: Math.max(stepEnd, vanishEnd), times },
+    motion: { kind: 'capture', from, to, victim, start, end: Math.max(stepEnd, vanishEnd), times, strike: [px, pz], ranged },
     dying: { attackerFrom: from, hit, vanishStart, vanishEnd },
   }
 }
@@ -193,11 +228,14 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
 
   // Capture: walk up to the victim, strike, wait for it to fall, step onto the square.
   const { times } = motion
-  const [px, pz] = strikePoint(motion.from, motion.victim)
+  const [px, pz] = motion.strike
   const [vx, vz] = squareToPosition(motion.victim)
   const strikeYaw = yawTo(vx - fx, vz - fz)
 
-  if (now < times.approachEnd) return { ...walkPose(rest, fx, fz, px, pz, motion.start, times.approachEnd, now), yaw: strikeYaw }
+  if (now < times.approachEnd) {
+    if (motion.ranged) return { ...rest, yaw: strikeYaw }
+    return { ...walkPose(rest, fx, fz, px, pz, motion.start, times.approachEnd, now), yaw: strikeYaw }
+  }
   if (now < times.attackEnd) {
     const a = progress(now, times.approachEnd, times.attackEnd)
     return {
@@ -206,7 +244,7 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
       z: pz,
       yaw: strikeYaw,
       phase: 'attack',
-      lunge: Math.sin(Math.PI * a) * 0.2,
+      lunge: motion.ranged ? 0 : Math.sin(Math.PI * a) * 0.2,
       phaseSeconds: (times.attackEnd - times.approachEnd) / 1000,
     }
   }

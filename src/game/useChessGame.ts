@@ -3,6 +3,8 @@ import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'che
 import { planCapture, planMove, type Dying, type Motion } from './choreography'
 import { now as gameNow, TIME_SCALE } from './time'
 import { effectsForMotion, instantCaptureEffects, type EffectEvent } from './effects'
+import { characterModel } from './models'
+import type { RaceId } from './races'
 
 /** One piece on the board. The id stays the same for the whole game, so the 3D figure can walk between squares. */
 export type PieceState = {
@@ -42,7 +44,7 @@ function initialPieces(chess: Chess): PieceState[] {
  * With animations on, the moving pieces get a motion and the captured piece stays
  * on the board (marked as dying) until its death is over.
  */
-function applyMove(pieces: PieceState[], move: Move, now: number, factor: number): { pieces: PieceState[]; victimId: string | null; duration: number } {
+function applyMove(pieces: PieceState[], move: Move, now: number, factor: number, ranged: boolean): { pieces: PieceState[]; victimId: string | null; duration: number } {
   const capturedSquare: Square | null = move.flags.includes('e')
     ? ((move.to[0] + move.from[1]) as Square)
     : move.captured
@@ -59,7 +61,7 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
   const animate = factor > 0
   const victimId = capturedSquare ? (pieces.find((p) => p.square === capturedSquare && !p.dying)?.id ?? null) : null
   const mover = pieces.find((p) => p.square === move.from && !p.dying)
-  const capture = animate && capturedSquare ? planCapture(move.from, move.to, capturedSquare, now, factor) : null
+  const capture = animate && capturedSquare ? planCapture(move.from, move.to, capturedSquare, now, factor, ranged) : null
   const moverMotion: Motion | undefined = !animate ? undefined : capture ? capture.motion : planMove(move.from, move.to, mover?.type === 'n', now, factor)
   const rookMotion: Motion | undefined = animate && rookMove ? planMove(rookMove[0], rookMove[1], false, now, factor) : undefined
 
@@ -76,7 +78,10 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
   return { pieces: next, victimId: animate ? victimId : null, duration: end - now }
 }
 
-export function useChessGame(animSpeed: AnimSpeed = 'normal') {
+/** The races playing, so archers (models marked `ranged`) can shoot instead of walking up. */
+export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Color, RaceId>) {
+  const racesRef = useRef(races)
+  racesRef.current = races
   const chessRef = useRef(new Chess())
   const speedRef = useRef(animSpeed)
   speedRef.current = animSpeed
@@ -110,7 +115,9 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal') {
       // For now a pawn reaching the last rank always becomes a queen.
       const move = chessRef.current.move({ from, to, promotion: 'q' })
       const now = gameNow()
-      const result = applyMove(piecesRef.current, move, now, SPEED_FACTOR[speedRef.current])
+      const race = racesRef.current?.[move.color]
+      const ranged = !!race && !!characterModel(race, move.piece)?.ranged
+      const result = applyMove(piecesRef.current, move, now, SPEED_FACTOR[speedRef.current], ranged)
       piecesRef.current = result.pieces
       setPieces(result.pieces)
       busyUntil.current = now + result.duration

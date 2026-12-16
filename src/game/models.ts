@@ -18,7 +18,13 @@ export type Attachment = {
   turn?: number
 }
 
-export type CharacterModel = { url: string; height: number; attachments?: Attachment[] }
+export type CharacterModel = {
+  url: string
+  height: number
+  attachments?: Attachment[]
+  /** Archer: captures by shooting from its square instead of walking up to the victim */
+  ranged?: boolean
+}
 
 const DWARF_AXE = '/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb'
 const DWARF_SHIELD = '/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb'
@@ -95,7 +101,7 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
   },
   elves: {
     // Pawn: shadow guard (made by Claude through the Meshy API; idle, walk, slash, hit, death)
-    p: { url: '/models/elfy-pionek.glb', height: 0.85 },
+    p: { url: '/models/elfy-pionek.glb', height: 0.85, ranged: true },
   },
 }
 

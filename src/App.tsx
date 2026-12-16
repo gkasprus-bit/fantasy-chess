@@ -27,14 +27,14 @@ export default function App() {
     window.addEventListener('pointerdown', unlockAudio, { once: true })
     return () => window.removeEventListener('pointerdown', unlockAudio)
   }, [])
-  const game = useChessGame(animSpeed)
-  // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
-  if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
-  const [screen, setScreen] = useState<'menu' | 'game'>('menu')
   const [settings, setSettings] = useState<GameSettings>({
     mode: 'local',
     races: { w: 'dwarves', b: 'orcs' },
   })
+  const game = useChessGame(animSpeed, settings.races)
+  // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
+  if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
+  const [screen, setScreen] = useState<'menu' | 'game'>('menu')
 
   if (screen === 'menu') {
     return (

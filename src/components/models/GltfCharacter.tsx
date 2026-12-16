@@ -10,15 +10,41 @@ import { TIME_SCALE } from '../../game/time'
 
 /**
  * How animation clip names are recognised (names differ between Meshy, Mixamo, etc.).
- * Patterns are tried in order, so "Walking" wins over "Running".
+ * Each clip belongs to exactly one phase; phases are checked in this order, so
+ * "Shot_and_Fall_Backward" counts as a death, not as a (bow) shot.
+ * Within a phase, earlier pattern groups win: "Walking" is used rather than "Running".
+ * All clips of the winning group are variants: one is picked at random each time.
  */
-const CLIP_PATTERNS: Record<Phase, RegExp[]> = {
-  idle: [/idle/i, /stand|breath/i],
-  walk: [/walk/i, /run|move/i],
-  attack: [/attack|slash|swing|strike/i, /punch|combo/i],
-  hit: [/hit|react|impact|damage/i],
-  death: [/death|die|dying|dead/i],
+const CLIP_PATTERNS: [Phase, RegExp[]][] = [
+  ['death', [/death|die|dying|dead|fall|knock_?down/i]],
+  ['hit', [/hit|react|impact|damage/i]],
+  ['attack', [/attack|slash|swing|strike|punch|combo|shoot|shot|archery|cast|spell|thrust|chop|slam|kick|pounce|jab|hook|uppercut|judgment/i]],
+  ['walk', [/walk/i, /run|move|canter|sprint/i]],
+  ['idle', [/idle/i, /stand|breath/i]],
+]
+
+/** Sorts the clip names into phases (see CLIP_PATTERNS). */
+function sortClips(names: string[]): Partial<Record<Phase, string[]>> {
+  const groups: Partial<Record<Phase, string[][]>> = {}
+  for (const name of names) {
+    for (const [phase, patterns] of CLIP_PATTERNS) {
+      const i = patterns.findIndex((p) => p.test(name))
+      if (i < 0) continue
+      const g = (groups[phase] ??= [])
+      ;(g[i] ??= []).push(name)
+      break
+    }
+  }
+  const out: Partial<Record<Phase, string[]>> = {}
+  for (const [phase] of CLIP_PATTERNS) {
+    const best = groups[phase]?.find((g) => g && g.length)
+    if (best) out[phase] = best
+  }
+  return out
 }
+
+const pick = <T,>(list: T[] | undefined): T | undefined => (list?.length ? list[Math.floor(Math.random() * list.length)] : undefined)
+
 const PLAY_ONCE: Phase[] = ['attack', 'hit', 'death']
 /** Limits on how much a clip may be sped up to fit its moment in a move. */
 const MAX_SPEEDUP: Record<Phase, number> = { idle: 1, walk: 3, attack: 2.6, hit: 3, death: 2.2 }
@@ -110,27 +136,16 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
   const { actions, names, mixer } = useAnimations(animations, root)
   mixer.timeScale = TIME_SCALE
 
-  const clipFor = useMemo(() => {
-    const map: Partial<Record<Phase, string>> = {}
-    for (const phase of Object.keys(CLIP_PATTERNS) as Phase[]) {
-      for (const pattern of CLIP_PATTERNS[phase]) {
-        const name = names.find((n) => pattern.test(n))
-        if (name) {
-          map[phase] = name
-          break
-        }
-      }
-    }
-    return map
-  }, [names])
+  const clipsFor = useMemo(() => sortClips(names), [names])
 
   useEffect(() => {
-    onSupported?.(new Set(Object.keys(clipFor) as Phase[]))
-  }, [clipFor, onSupported])
+    onSupported?.(new Set(Object.keys(clipsFor) as Phase[]))
+  }, [clipsFor, onSupported])
 
   // Without a "hit" clip the death starts straight away; anything else missing falls back to idle.
-  const clipName = (phase === 'hit' ? (clipFor.hit ?? clipFor.death) : clipFor[phase]) ?? clipFor.idle
-  const clipPhase: Phase = phase === 'hit' && !clipFor.hit ? 'death' : phase
+  const clipPhase: Phase = phase === 'hit' && !clipsFor.hit ? 'death' : clipsFor[phase] ? phase : 'idle'
+  // A new random variant each time the phase starts (e.g. a different bow shot each capture).
+  const clipName = useMemo(() => pick(clipsFor[clipPhase]), [clipsFor, clipPhase])
 
   useEffect(() => {
     const action = clipName ? actions[clipName] : null
