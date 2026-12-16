@@ -35,7 +35,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 ## Etap 2: Wygląd na telefon
 
-- [ ] Plansza dopasowuje się do ekranu telefonu
+- [x] Plansza dopasowuje się do ekranu telefonu (kamera inaczej w pionie i w poziomie)
 - [ ] Wygodne dotykanie palcem
 - [ ] Możliwość otwarcia gry na telefonie (przez internet, bez sklepu)
 
@@ -44,13 +44,15 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Test: krasnolud-pionek zbudowany w kodzie z prostych brył (`src/components/models/DwarfPawn.tsx`)
 - [x] Test: prawdziwy model krasnoluda z Meshy wczytany z pliku GLB (2026-12-15)
 - [x] Topór i tarcza jako osobne modele, trzymane w dłoniach (2026-12-15)
-- [ ] Tarcza w kolorze drużyny (na razie: broń czarnych przyciemniona jak postać)
+- [x] ~~Tarcza w kolorze drużyny~~ niepotrzebne: strony zawsze grają różnymi rasami (2026-12-16)
 - [x] Odchudzenie modeli dla telefonu (tekstury 1024 JPEG, skrypt `narzedzia/zmniejsz-modele.py`; razem 11 MB)
 - [x] Ustawienie jakości grafiki (wysoka / niska) i ograniczona ostrość obrazu
-- [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
+- [x] ~~Kolor drużyny na postaciach~~ niepotrzebne: różne rasy po obu stronach
 - [ ] 4 areny (po jednej na rasę): [x] kopalnia (krasnoludy), [x] cmentarz (nieumarli), [ ] orkowie, [ ] mroczne elfy
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
-  - [ ] Kopalnia: panorama 360° i przedmioty z Meshy
+  - [ ] Kopalnia: lepsza panorama 360° (autor: później)
+  - [x] Kopalnia: lewitująca skała, mosty z płyt, wejście armii
+  - [ ] Cmentarz: ocena autora, ewentualnie namalowane niebo
 - [x] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [x] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
@@ -58,7 +60,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
   - Orkowie (16-postacie-orkowie.md, przez API): [x] pionek, [x] wieża, [x] skoczek (posąg, dzik bez szkieletu), [x] goniec, [x] hetman, [x] król
   - Mroczne elfy (opisy w 14-postacie-mroczne-elfy.md, wszystko przez API z pełnymi animacjami): [x] pionek (łucznik), [x] wieża, [x] skoczek, [x] goniec, [x] hetman, [x] król
   - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [x] hetman, [x] goniec (tylko chód), [x] skoczek (baran; tylko chód i bieg), [x] wieża (golem; brak animacji spoczynku i śmierci)
-- [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
+- [x] Animacje krasnoluda-pionka: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
+- [ ] Animacje dla pozostałych starszych postaci (krasnoludy, nieumarli: często tylko chód), przez Meshy API
 - [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)
 - [x] Skoczek przeskakuje łukiem
@@ -74,7 +77,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 ## Etap 5: Dźwięk i szlif
 
-- [ ] Dźwięki ruchu, bicia, szacha
+- [x] Dźwięki ruchu i bicia (tworzone w kodzie)
+- [ ] Dźwięk szacha
 - [ ] Muzyka w tle
 - [x] Menu główne (obraz władców ras) i wybór rasy (portale)
 - [ ] Ustawienia w menu

@@ -26,6 +26,13 @@ bez tłumaczenia wszystkiego od nowa.
 | [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 
+## Narzędzia w projekcie
+
+- `narzedzia/meshy.mjs`: Meshy przez API (patrz 15-meshy-api.md).
+- `narzedzia/zmniejsz-modele.py`: zmniejsza tekstury modeli do 1024.
+- `narzedzia/zrzuty/`: skrypty Claude'a do zrzutów ekranu i pomiarów (README w środku).
+- `narzedzia/styl/`: obrazki krasnoludów jako wzór stylu dla nowych postaci.
+
 ## O autorze projektu
 
 - Autor **nie jest programistą** i nie ma doświadczenia w programowaniu.

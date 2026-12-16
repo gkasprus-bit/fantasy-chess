@@ -6,6 +6,30 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ## 2026-12-16
 
+### Stan na koniec sesji (czytaj najpierw)
+
+**Działa:**
+- 4 rasy z kompletem 6 figur: krasnoludy (autor w Meshy), nieumarli (autor), mroczne elfy i orkowie (Claude przez Meshy API).
+  Elfy i orkowie mają pełne animacje z wariantami (losowanymi), pionki elfów to łucznicy z łukiem.
+- Zasady ras: bez tej samej rasy po obu stronach, czarne bez przyciemniania, arena = rasa białych.
+- Areny: **kopalnia** (krasnoludy: lewitująca skała z wyrzeźbioną szachownicą na 4 łańcuchach, mosty z kamiennych płyt,
+  kołysanie, tło 360° `kopalnia-panorama.jpg`) i **cmentarz** (nieumarli, cały w kodzie). Reszta ras: „Sala treningowa”.
+- Start meczu: wczytywanie → „WELCOME LOSERS” → wejście armii po mostach/ścieżkach → „LET THE WAR BEGIN!”.
+- Menu z obrazów autora (ekran główny + wybór ras w portalach), nazwa **Fantasy Chess**, ozdobne przyciski
+  (złote ramki, zawijasy, kamienie), czcionki Cinzel Decorative / Cinzel. Kamera obraca się (bez przesuwania).
+- Optymalizacja: ok. 150 elementów na klatkę, przycisk „Grafika: wysoka/niska”, tekstury modeli 1024.
+- Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 33 kredyty.**
+
+**Do zrobienia (kolejność do decyzji autora):**
+1. Ocena cmentarza przez autora (klimat, jasność; może namalowane niebo z ChatGPT jak w kopalni).
+2. Areny dla orków i mrocznych elfów (schemat: otoczenie + część z planszą, wejście po ścieżkach).
+3. Panorama kopalni lepsza (autor: „za jakiś czas”).
+4. Wymaga kredytów Meshy: broń dla elfów (kostur, włócznia, miecz ~90), animacje dla starszych postaci
+   (krasnoludy, nieumarli, ~20 za postać przez `dokoncz`/`animacje`), szkielet dzika orków, poprawa stylu elfów (bliżej WoW).
+5. Promocja pionka z wyborem figury, gra z komputerem (Stockfish), wersja na telefon (Capacitor), online.
+
+**Jak Claude sprawdza:** skrypty Playwright w `narzedzia/zrzuty/` (opis w ich README).
+
 **Zrobione:**
 - Autor: poprawki krasnoludów później, teraz **kolejna rasa: nieumarli**.
 - Autor zdecydował: **pionki nieumarłych to trupy chodzące na czworakach, powyginane jak pająki**.
