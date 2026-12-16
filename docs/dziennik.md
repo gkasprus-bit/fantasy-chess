@@ -83,6 +83,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   - usunięte niewidoczne rzeczy (dno szybu, mgiełki w głębi).
   Wynik: **454 → ok. 150 elementów na klatkę**, na niskiej grafice stałe 60 klatek nawet na bardzo ostrym ekranie.
 
+- Autor: plansza wyglądała „pod kątem”. Kamera ma teraz **wąski obiektyw z daleka** (kąt 28° zamiast 45°),
+  więc daleka krawędź planszy jest prawie tak szeroka jak bliska.
+- **Nowe menu** z obrazków autora (ChatGPT): `public/menu/menu-tlo.jpg` (ekran główny z władcami ras wokół planszy)
+  i `public/menu/wybor-rasy.jpg` (cztery portale). Wybór: najpierw białe klikają portal, potem czarne;
+  nazwy ras na tabliczkach, znaczki „Białe/Czarne”, rasa białych zablokowana dla czarnych, na górze arena.
+  Na telefonie pionowo portale układają się w siatkę 2×2.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

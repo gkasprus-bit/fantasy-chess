@@ -76,7 +76,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 - [ ] Dźwięki ruchu, bicia, szacha
 - [ ] Muzyka w tle
-- [ ] Menu główne, ustawienia
+- [x] Menu główne (obraz władców ras) i wybór rasy (portale)
+- [ ] Ustawienia w menu
 
 ## Etap 6: Prawdziwa aplikacja w sklepie
 

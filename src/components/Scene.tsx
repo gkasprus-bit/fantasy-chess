@@ -33,10 +33,13 @@ function DevStats() {
   return null
 }
 
+/** Camera lens: a narrow angle of view keeps the board from looking distorted. */
+const FOV = 28
+
 /** Camera sits behind White, like a player at a real table. */
 function initialCamera(): [number, number, number] {
   if (debugCam) return debugCam.position
-  return [0, 11, 12.4]
+  return [0, 18, 18]
 }
 
 /**
@@ -50,12 +53,19 @@ function FixedCamera() {
   useLayoutEffect(() => {
     const aspect = size.width / size.height
     const portrait = aspect < 1
-    const elevation = ((portrait ? 64 : 42) * Math.PI) / 180
-    // Far enough for the board with its frame (about 12.5 wide) to fit the screen's width.
-    const halfFov = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * aspect)
-    const distance = Math.max(16.6, 6.6 / Math.tan(halfFov) + 2)
+    const elevation = ((portrait ? 64 : 45) * Math.PI) / 180
+    // A narrow lens from further away (like a telephoto photo): the far edge of the board
+    // stays almost as wide as the near one, so the board doesn't look tilted or stretched.
+    camera.fov = FOV
+    const vHalf = (FOV * Math.PI) / 360
+    const hHalf = Math.atan(Math.tan(vHalf) * aspect)
+    // Far enough for the board with its frame (about 12.5 wide) to fit the width...
+    const fitWidth = 6.6 / Math.tan(hHalf) + 2
+    // ...and its depth (seen at an angle) plus the pieces, with room for the buttons, the height.
+    const fitHeight = ((6.3 * Math.sin(elevation) + 0.8) / Math.tan(vHalf)) * 1.15 + 2
+    const distance = Math.max(fitWidth, fitHeight)
     camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance)
-    camera.lookAt(0, portrait ? 0 : -0.4, 0)
+    camera.lookAt(0, portrait ? 0 : -0.3, 0)
     camera.updateProjectionMatrix()
   }, [camera, size])
   return null
@@ -65,7 +75,7 @@ export function Scene({ game, races, sound, quality }: { game: Game; races: Reco
   // The battle takes place in the home arena of the race playing White.
   const arena = arenaFor(races.w)
   return (
-    <Canvas shadows dpr={pixelRatio(quality)} camera={{ position: initialCamera(), fov: 45 }} onPointerMissed={game.clearSelection}>
+    <Canvas shadows dpr={pixelRatio(quality)} camera={{ position: initialCamera(), fov: debugCam ? 45 : FOV }} onPointerMissed={game.clearSelection}>
       {/* Textures load in the background; until then the arena simply isn't drawn */}
       <Suspense fallback={null}>
         {arena.id === 'mine' ? <MineArena /> : <DefaultArena />}

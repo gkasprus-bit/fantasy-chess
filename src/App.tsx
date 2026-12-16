@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { unlockAudio } from './game/sound'
 import { Scene } from './components/Scene'
-import { Menu, type GameSettings } from './components/Menu'
+import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
 import { defaultQuality, type Quality } from './game/quality'
@@ -34,14 +34,26 @@ export default function App() {
   const game = useChessGame(animSpeed, settings.races)
   // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
-  const [screen, setScreen] = useState<'menu' | 'game'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'races' | 'game'>('menu')
 
   if (screen === 'menu') {
     return (
-      <Menu
-        initial={settings}
-        onStart={(s) => {
-          setSettings(s)
+      <MainMenu
+        onPlay={(mode) => {
+          setSettings((prev) => ({ ...prev, mode }))
+          setScreen('races')
+        }}
+      />
+    )
+  }
+
+  if (screen === 'races') {
+    return (
+      <RaceSelect
+        initial={settings.races}
+        onBack={() => setScreen('menu')}
+        onStart={(races) => {
+          setSettings((prev) => ({ ...prev, races }))
           game.newGame()
           setScreen('game')
         }}
