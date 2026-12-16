@@ -8,7 +8,7 @@ Spis wszystkiego, czego nie zrobiliśmy sami od zera. Ważne przed wydaniem gry.
 | Modele 3D postaci i broni (`public/models/`) | Meshy (generowane przez autora) | zależy od planu Meshy: darmowy = **CC BY 4.0** (trzeba podać „Meshy”), płatny = pełne prawa | przed wydaniem: płatny plan albo „Modele: Meshy” w napisach |
 | Obrazy menu (`public/menu/menu-tlo.jpg`, `wybor-rasy.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | jak tło kopalni: **sprawdzić warunki przed wydaniem** | |
 | Czcionki Cinzel i Cinzel Decorative (pakiety `@fontsource/cinzel`, `@fontsource/cinzel-decorative`) | The Cinzel Project Authors | SIL Open Font License 1.1: wolno używać w grze, także płatnej | https://github.com/NDISCOVER/Cinzel |
-| Tło kopalni (`public/arenas/kopalnia-tlo.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | wg regulaminu OpenAI prawa do wyników ma użytkownik; **sprawdzić aktualne warunki przed wydaniem** | |
+| Tło kopalni (`public/arenas/kopalnia-panorama.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | wg regulaminu OpenAI prawa do wyników ma użytkownik; **sprawdzić aktualne warunki przed wydaniem** | |
 | Dźwięki | zrobione w kodzie (`src/game/sound.ts`) | nasze | |
 | Efekty cząsteczkowe, tekstury runiczne | zrobione w kodzie | nasze | |
 | Biblioteki programistyczne (React, Three.js, chess.js itd.) | npm | MIT i podobne, wolne | |
