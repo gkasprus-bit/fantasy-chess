@@ -22,7 +22,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
-import { ENTRANCE } from '../../game/choreography'
+import { CRYPTS, ENTRANCE } from '../../game/choreography'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 import { CarvedRim } from './MineArena'
@@ -127,11 +127,12 @@ function crossGeometry(): BufferGeometry {
 function free(x: number, z: number) {
   if (Math.hypot(x, z) < SLAB + 3) return false
   for (const color of ['w', 'b'] as const) {
-    const side = ENTRANCE.side[color]
-    if (Math.sign(x) === side && Math.abs(z - ENTRANCE.laneZ[color]) < 2.2) return false
+    const cx = CRYPTS.x[color]
+    // Not on a crypt, its path to the altar or the ramp
+    if (Math.abs(x - cx) < 4.4 && Math.abs(z - CRYPTS.z) < 4.2) return false
+    if (Math.abs(x - cx) < 1.8 && z > CRYPTS.z && z < ENTRANCE.laneZ[color] + 1.8) return false
+    if (Math.sign(x) === ENTRANCE.side[color] && Math.abs(z - ENTRANCE.laneZ[color]) < 1.8 && Math.abs(x) < CRYPTS.rampFoot + 1.5) return false
   }
-  // Keep the way to the crypt clear
-  if (Math.abs(x) < 3 && z < -SLAB) return false
   return true
 }
 
@@ -206,7 +207,7 @@ function DeadTrees() {
       [15, -12],
       [-19, 6],
       [18, 9],
-      [-8, -19],
+      [0, -21],
       [9, 20],
     ]
     places.forEach(([x, z], t) => {
@@ -243,8 +244,8 @@ function DeadTrees() {
   )
 }
 
-/** The crypt behind Black's side: a small stone mausoleum with pillars and a green glow in the doorway. */
-function Crypt() {
+/** A crypt far behind the board: a small stone mausoleum with pillars and a green glow in the doorway. One army comes out of it. */
+function Crypt({ x }: { x: number }) {
   const stone = usePbr('PavingStones142', [1.5, 1.5])
   const rock = usePbr('Rock030', [1, 1])
   const roof = useMemo(() => {
@@ -258,8 +259,8 @@ function Crypt() {
     return g
   }, [])
   return (
-    <group position={[0, GROUND, -23]}>
-      <RoundedBox args={[7, 0.5, 6]} radius={0.08} position={[0, 0.25, 0]} receiveShadow>
+    <group position={[x, GROUND, CRYPTS.z]}>
+      <RoundedBox args={[7, CRYPTS.plinth, 2 * CRYPTS.plinthFront]} radius={0.08} position={[0, CRYPTS.plinth / 2, 0]} receiveShadow>
         <meshStandardMaterial {...matte(rock)} color="#6d716c" roughness={1} />
       </RoundedBox>
       <mesh position={[0, 2.5, -0.4]} castShadow receiveShadow>
@@ -404,7 +405,8 @@ export function GraveyardArena() {
       </mesh>
       <Graves />
       <DeadTrees />
-      <Crypt />
+      <Crypt x={CRYPTS.x.w} />
+      <Crypt x={CRYPTS.x.b} />
       <Fence />
       <GhostLight position={[-11, GROUND + 1.2, -6]} seed={1} />
       <GhostLight position={[12, GROUND + 1.2, 7]} seed={2} />
@@ -437,12 +439,25 @@ function Candle({ position }: { position: [number, number, number] }) {
 
 /**
  * The altar the board stands on (two stone steps), candles on its corners and the two low
- * stone paths the armies march in along.
+ * stone paths and ramps the armies come in along from their crypts.
  */
 export function GraveyardPlatform() {
   const rock = usePbr('Rock030', [2, 2])
-  const path = usePbr('PavingStones142', [8, 1])
+  const path = usePbr('PavingStones142', [2, 8])
   const corner = SLAB + 0.15
+  // A stone ramp from the ground up to the edge of the board (pointing outwards along +x)
+  const ramp = useMemo(() => {
+    const length = CRYPTS.rampFoot - ENTRANCE.edge
+    const s = new Shape()
+    s.moveTo(-0.3, GROUND)
+    s.lineTo(length, GROUND)
+    s.lineTo(0, 0.04)
+    s.lineTo(-0.3, 0.04)
+    s.lineTo(-0.3, GROUND)
+    const g = new ExtrudeGeometry(s, { depth: 1.9, bevelEnabled: false })
+    g.translate(0, 0, -0.95)
+    return g
+  }, [])
   return (
     <>
       <RoundedBox args={[2 * (SLAB + 0.5), 0.62, 2 * (SLAB + 0.5)]} radius={0.08} smoothness={2} position={[0, 0.02 - 0.31, 0]} receiveShadow castShadow>
@@ -460,15 +475,22 @@ export function GraveyardPlatform() {
       ].map(([sx, sz]) => (
         <Candle key={`${sx}${sz}`} position={[sx * corner, 0.3, sz * corner]} />
       ))}
-      {/* Paths for the marching armies: White's from the left, Black's from the right */}
+      {/* Stone paths from each crypt door to the altar, and a ramp up onto the board */}
       {(['w', 'b'] as const).map((color) => {
-        const side = ENTRANCE.side[color]
-        const length = 22
+        const cx = CRYPTS.x[color]
+        const lane = ENTRANCE.laneZ[color]
+        const from = CRYPTS.z + CRYPTS.plinthFront
+        const to = lane + 0.95
         return (
-          <mesh key={color} position={[side * (SLAB + 0.4 + length / 2), (0.04 + GROUND) / 2, ENTRANCE.laneZ[color]]} receiveShadow>
-            <boxGeometry args={[length, 0.04 - GROUND, 1.9]} />
-            <meshStandardMaterial {...matte(path)} color="#80847e" roughness={1} />
-          </mesh>
+          <group key={color}>
+            <mesh position={[cx, GROUND + 0.02, (from + to) / 2]} receiveShadow raycast={() => null}>
+              <boxGeometry args={[1.9, 0.04, to - from]} />
+              <meshStandardMaterial {...matte(path)} color="#80847e" roughness={1} />
+            </mesh>
+            <mesh geometry={ramp} position={[ENTRANCE.side[color] * ENTRANCE.edge, 0, lane]} rotation-y={color === 'w' ? Math.PI : 0} receiveShadow castShadow raycast={() => null}>
+              <meshStandardMaterial {...matte(path)} color="#80847e" roughness={1} />
+            </mesh>
+          </group>
         )
       })}
     </>

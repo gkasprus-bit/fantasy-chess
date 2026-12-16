@@ -52,6 +52,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
   - [ ] Kopalnia: lepsza panorama 360° (autor: później)
   - [x] Kopalnia: lewitująca skała, mosty z płyt, wejście armii
+  - [x] Cmentarz: armie wychodzą z dwóch krypt (zamiast wchodzić z boków)
   - [ ] Cmentarz: ocena autora, ewentualnie namalowane niebo
 - [x] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))

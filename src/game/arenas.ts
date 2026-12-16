@@ -1,4 +1,5 @@
 import type { RaceId } from './races'
+import type { EntranceStyle } from './choreography'
 
 /**
  * Arenas: the place where the battle happens. Each race will get its own.
@@ -11,14 +12,14 @@ export type ArenaInfo = {
   name: string
   /** Look of the board squares */
   board: 'wood' | 'stone'
-  /** Has bridges: the armies march in over them before the match */
-  entrance: boolean
+  /** How the armies come onto the board before the match: over bridges, out of crypts, or not at all (null) */
+  entrance: EntranceStyle | null
 }
 
 export const ARENAS: Record<ArenaId, ArenaInfo> = {
-  default: { id: 'default', name: 'Sala treningowa', board: 'wood', entrance: false },
-  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone', entrance: true },
-  graveyard: { id: 'graveyard', name: 'Cmentarz nieumarłych', board: 'stone', entrance: true },
+  default: { id: 'default', name: 'Sala treningowa', board: 'wood', entrance: null },
+  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone', entrance: 'bridges' },
+  graveyard: { id: 'graveyard', name: 'Cmentarz nieumarłych', board: 'stone', entrance: 'crypts' },
 }
 
 const ARENA_FOR_RACE: Partial<Record<RaceId, ArenaId>> = {

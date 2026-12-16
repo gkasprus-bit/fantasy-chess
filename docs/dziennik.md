@@ -4,7 +4,16 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
-## 2026-12-16
+## 2026-12-16 (później): wyjście z krypt na cmentarzu
+
+- Autor: na cmentarzu postacie mają **wychodzić z krypt**, a nie wchodzić z boków.
+- Zrobione: zamiast jednej krypty są **dwie**, daleko za planszą: lewa dla białych, prawa dla czarnych.
+  Postacie czekają ukryte w środku. Po „Welcome Losers” wychodzą po kolei przez zielone drzwi (co 0,4 s),
+  schodzą z cokołu i idą kamienną ścieżką obok ołtarza. Potem wchodzą rampą na planszę i rozchodzą się na swoje pola.
+- Marsz z krypt jest trochę szybszy niż po mostach, bo droga jest dłuższa. Całe wejście trwa ok. 15 s.
+- Kod: `EntranceStyle` (`'bridges'` lub `'crypts'`) w `choreography.ts`, ustawienia krypt w `CRYPTS`
+  i trasa w `cryptPath()`. Punkty trasy mają teraz wysokość (ziemia jest niżej niż plansza).
+  Arena mówi, jakie ma wejście (`entrance` w `arenas.ts`). W kopalni wszystko po staremu (sprawdzone).
 
 ### Stan na koniec sesji (czytaj najpierw)
 
@@ -14,7 +23,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Zasady ras: bez tej samej rasy po obu stronach, czarne bez przyciemniania, arena = rasa białych.
 - Areny: **kopalnia** (krasnoludy: lewitująca skała z wyrzeźbioną szachownicą na 4 łańcuchach, mosty z kamiennych płyt,
   kołysanie, tło 360° `kopalnia-panorama.jpg`) i **cmentarz** (nieumarli, cały w kodzie). Reszta ras: „Sala treningowa”.
-- Start meczu: wczytywanie → „WELCOME LOSERS” → wejście armii po mostach/ścieżkach → „LET THE WAR BEGIN!”.
+- Start meczu: wczytywanie → „WELCOME LOSERS” → wejście armii (kopalnia: po mostach, cmentarz: z krypt) → „LET THE WAR BEGIN!”.
 - Menu z obrazów autora (ekran główny + wybór ras w portalach), nazwa **Fantasy Chess**, ozdobne przyciski
   (złote ramki, zawijasy, kamienie), czcionki Cinzel Decorative / Cinzel. Kamera obraca się (bez przesuwania).
 - Optymalizacja: ok. 150 elementów na klatkę, przycisk „Grafika: wysoka/niska”, tekstury modeli 1024.

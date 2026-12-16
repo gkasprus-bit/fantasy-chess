@@ -73,11 +73,12 @@ export type Motion =
       ranged: boolean
     }
   | {
-      /** Walking onto the board along a path (the entrance over the bridges before a match) */
+      /** Walking onto the board along a path (the entrance over the bridges or out of the crypts before a match) */
       kind: 'enter'
       from: Square
       to: Square
-      path: [number, number][]
+      /** Points [x, z, height]; height 0 is the board, below zero is the ground around it */
+      path: [number, number, number][]
       start: number
       end: number
       speed: number
@@ -154,20 +155,69 @@ export const ENTRANCE = {
   speed: 2.3,
 }
 
-const pathLength = (path: [number, number][]) => path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0)
+/** How an army comes onto the board: over a bridge (mine) or out of a crypt (graveyard). */
+export type EntranceStyle = 'bridges' | 'crypts'
 
 /**
- * The entrance before a match: each army stands in a column on its bridge, then marches onto
- * the board along the lane between its first two ranks; every piece turns off at its own file.
- * The pieces with the farthest squares lead, so nobody walks through anyone already standing.
+ * The graveyard: each army has its own crypt far behind the board, White's on the left and
+ * Black's on the right. The pieces come out of the door one by one, walk along a stone path
+ * beside the altar, climb a ramp onto it and turn into their lane (the same lane as on the bridges).
  */
-export function planEntrance(pieces: { id: string; color: Color; square: Square }[], start: number, factor: number): Map<string, Motion> {
-  // `start` may be Infinity: the armies then wait on the bridges until the entrance is started.
+export const CRYPTS = {
+  /** Height of the ground around the altar (the board is at 0) */
+  ground: -0.62,
+  /** Height of the crypt's stone plinth above the ground */
+  plinth: 0.5,
+  /** Centre of each crypt; its door faces the board (+z) */
+  x: { w: -8.8, b: 8.8 } as Record<Color, number>,
+  z: -16,
+  /** From the crypt's centre to the front edge of its plinth */
+  plinthFront: 3,
+  /** Where the ramp onto the altar starts (distance from the board's centre) */
+  rampFoot: 8.8,
+  /** Seconds between one piece and the next leaving the crypt */
+  gap: 0.4,
+  /** Marching pace: the way from the crypts is long, so a bit quicker than over the bridges */
+  speed: 3,
+}
+
+/** The way from a crypt door to the start of the lane on the board, for one army. */
+export function cryptPath(color: Color): [number, number, number][] {
+  const { ground, plinth, x, z, plinthFront, rampFoot } = CRYPTS
+  const cx = x[color]
+  const side = ENTRANCE.side[color]
+  const lane = ENTRANCE.laneZ[color]
+  return [
+    [cx, z - 0.3, ground + plinth], // inside, in the dark
+    [cx, z + plinthFront - 0.4, ground + plinth], // out of the door, across the plinth
+    [cx, z + plinthFront + 0.4, ground], // down the step
+    [side * rampFoot, lane, ground], // along the path beside the altar
+    [side * ENTRANCE.edge, lane, 0], // up the ramp onto the board
+  ]
+}
+
+const pathLength = (path: [number, number, number][]) =>
+  path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0)
+
+/**
+ * The entrance before a match. With bridges each army stands in a column on its bridge, then
+ * marches onto the board along the lane between its first two ranks. With crypts the pieces
+ * wait hidden inside and come out of the door one after another. Every piece turns off at its
+ * own file; the ones with the farthest squares lead, so nobody walks through anyone standing.
+ */
+export function planEntrance(
+  pieces: { id: string; color: Color; square: Square }[],
+  start: number,
+  factor: number,
+  style: EntranceStyle = 'bridges',
+): Map<string, Motion> {
+  // `start` may be Infinity: the armies then wait until the entrance is started.
   const out = new Map<string, Motion>()
+  const speed = (style === 'crypts' ? CRYPTS.speed : ENTRANCE.speed) / factor
   for (const color of ['w', 'b'] as Color[]) {
     const side = ENTRANCE.side[color]
     const lane = ENTRANCE.laneZ[color]
-    // Farthest from this army's bridge first; on the same file, the back rank first.
+    // Farthest from this army's side first; on the same file, the back rank first.
     const army = pieces
       .filter((p) => p.color === color)
       .sort((a, b) => {
@@ -177,14 +227,19 @@ export function planEntrance(pieces: { id: string; color: Color; square: Square 
       })
     army.forEach((p, i) => {
       const [x, z] = squareToPosition(p.square)
-      const path: [number, number][] = [
-        [side * (ENTRANCE.edge + (i + 1) * ENTRANCE.spacing), lane],
-        [side * ENTRANCE.edge, lane],
-        [x, lane],
-        [x, z],
+      const onBoard: [number, number, number][] = [
+        [x, lane, 0],
+        [x, z, 0],
       ]
-      const speed = ENTRANCE.speed / factor
-      out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start, end: start + (pathLength(path) / speed) * 1000, speed })
+      let path: [number, number, number][]
+      let begin = start
+      if (style === 'crypts') {
+        path = [...cryptPath(color), ...onBoard]
+        begin = start + i * CRYPTS.gap * 1000 * factor
+      } else {
+        path = [[side * (ENTRANCE.edge + (i + 1) * ENTRANCE.spacing), lane, 0], [side * ENTRANCE.edge, lane, 0], ...onBoard]
+      }
+      out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start: begin, end: begin + (pathLength(path) / speed) * 1000, speed })
     })
   }
   return out
@@ -270,17 +325,17 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
 
   if (motion.kind === 'enter') {
     const path = motion.path
-    // Not started yet (waiting for the welcome message): stand in the column on the bridge.
+    // Not started yet (waiting for the welcome message): stand in the column on the bridge (or inside the crypt).
     if (now < motion.start) {
-      const [ax, az] = path[0]
+      const [ax, az, ay] = path[0]
       const [bx, bz] = path[1]
-      return { ...rest, x: ax, z: az, yaw: yawTo(bx - ax, bz - az) }
+      return { ...rest, x: ax, z: az, y: ay, yaw: yawTo(bx - ax, bz - az) }
     }
     // Steady march along the path: find the segment we are on.
     let d = Math.max(0, ((now - motion.start) / 1000) * motion.speed)
     for (let i = 1; i < path.length; i++) {
-      const [ax, az] = path[i - 1]
-      const [bx, bz] = path[i]
+      const [ax, az, ay] = path[i - 1]
+      const [bx, bz, by] = path[i]
       const len = Math.hypot(bx - ax, bz - az)
       if (d <= len || i === path.length - 1) {
         const t = len > 0 ? Math.min(d / len, 1) : 1
@@ -288,6 +343,7 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
           ...rest,
           x: ax + (bx - ax) * t,
           z: az + (bz - az) * t,
+          y: ay + (by - ay) * t,
           yaw: len > 0.01 ? yawTo(bx - ax, bz - az) : rest.yaw,
           phase: 'walk',
           phaseSeconds: (motion.end - motion.start) / 1000,
