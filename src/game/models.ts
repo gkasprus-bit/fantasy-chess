@@ -24,10 +24,13 @@ export type CharacterModel = {
   attachments?: Attachment[]
   /** Archer: captures by shooting from its square instead of walking up to the victim */
   ranged?: boolean
+  /** Extra turn (degrees) while shooting, for animations that aim sideways (bow arm towards the target) */
+  aimTurn?: number
 }
 
 const DWARF_AXE = '/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb'
 const DWARF_SHIELD = '/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb'
+const ELF_BOW = '/models/elfy-luk.glb'
 const DWARF_KING_SWORD = '/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_texture_remesh_tri.glb'
 
 /**
@@ -101,7 +104,13 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
   },
   elves: {
     // Pawn: shadow guard (made by Claude through the Meshy API; idle, walk, slash, hit, death)
-    p: { url: '/models/elfy-pionek.glb', height: 0.85, ranged: true },
+    p: {
+      url: '/models/elfy-pionek.glb',
+      height: 0.85,
+      ranged: true,
+      aimTurn: -90,
+      attachments: [{ url: ELF_BOW, bone: 'mixamorigLeftHand', size: 0.75, grip: [0, 0, 0], position: [0, 8, 3], rotation: [90, 90, 0] }],
+    },
   },
 }
 

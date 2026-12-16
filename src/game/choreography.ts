@@ -35,8 +35,10 @@ const TIMING = {
   pause: 0.1,
   /** Archers: turning to face the target before shooting */
   aim: 0.25,
-  /** Archers: from the start of the shot to the arrow leaving the bow */
-  release: 0.95,
+  /** Archers: the whole shot (drawing, aiming, letting go) takes longer than a sword blow */
+  shot: 2.2,
+  /** Archers: the arrow leaves the bow at this fraction of the shot */
+  release: 0.68,
 }
 
 /** Arrow speed in board units per second */
@@ -114,9 +116,9 @@ export function planCapture(
   const [px, pz] = ranged ? [fx, fz] : strikePoint(from, victim)
   const s = 1000 * factor
   const approachEnd = ranged ? start + TIMING.aim * s : start + walkMs(Math.hypot(px - fx, pz - fz), factor)
-  const release = ranged ? approachEnd + TIMING.release * s : approachEnd + TIMING.hitAfter * s
+  const release = ranged ? approachEnd + TIMING.shot * TIMING.release * s : approachEnd + TIMING.hitAfter * s
   const hit = ranged ? release + (Math.hypot(vx - px, vz - pz) / ARROW_SPEED) * 1000 * factor : release
-  const attackEnd = approachEnd + TIMING.attack * s
+  const attackEnd = approachEnd + (ranged ? TIMING.shot : TIMING.attack) * s
   const vanishStart = hit + TIMING.vanishAfterHit * s
   const vanishEnd = vanishStart + TIMING.vanish * s
   // An archer would walk through the falling victim, so it waits until the body starts to vanish.

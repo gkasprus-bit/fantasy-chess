@@ -42,8 +42,12 @@ export function Attachment({ spec, bone, boneScale, characterHeight, tint }: Pro
   }, [scene, tint, boneScale, characterHeight, spec.size])
 
   const toRad = (d: number) => (d * Math.PI) / 180
+  // The position is given in centimetres. Skeletons differ: website rigs count in centimetres
+  // (bone scale 0.01), API rigs in metres (bone scale 1), so convert to the bone's own units.
+  const cm = 0.01 / (boneScale || 1)
+  const position: [number, number, number] = [spec.position[0] * cm, spec.position[1] * cm, spec.position[2] * cm]
   return createPortal(
-    <group position={spec.position} rotation-y={toRad(spec.turn ?? 0)}>
+    <group position={position} rotation-y={toRad(spec.turn ?? 0)}>
       <group rotation={[toRad(spec.rotation[0]), toRad(spec.rotation[1]), toRad(spec.rotation[2])]}>
         <group scale={scale}>
           <primitive object={object} position={[-spec.grip[0], -spec.grip[1], -spec.grip[2]]} />

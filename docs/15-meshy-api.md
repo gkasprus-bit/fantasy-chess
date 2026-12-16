@@ -52,6 +52,14 @@ w `narzedzia/meshy-zadania.json`, dzięki czemu można później dodać animacje
 Sprawdzone na pionku elfów: plik z animacjami zawiera model, szkielet Mixamo i wszystkie wybrane animacje
 (nazwy jak w bibliotece, np. Idle, Walk_Fight_Forward, Right_Hand_Sword_Slash, Hit_Reaction, Dead). Gra rozpoznaje je sama.
 
+Przedmioty (broń): `node narzedzia/meshy.mjs przedmiot elfy-luk "<opis>"` (ok. 30 kredytów, 1 500 ścian).
+
+**Ważne:** szkielety z API są w **metrach** (na stronie Meshy były w centymetrach). Kod przypinania broni
+sam to przelicza, a pozycję broni nadal podajemy w centymetrach.
+
+Animacje strzelania z łuku (224, 225, 226 Archery_Shot) celują w lewo od postaci, więc łucznik
+obraca się bokiem do celu (`aimTurn: -90` w `models.ts`).
+
 ## Uwagi
 
 - Model `meshy-7` do **tworzenia kształtu** znika 31.12.2026. Używamy `meshy-7.5` (do tekstur `meshy-7` zostaje).

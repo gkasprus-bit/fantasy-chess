@@ -75,5 +75,19 @@
     "id": "01a27f4b-0606-779d-90f3-da8de832ca50",
     "credits": 6,
     "at": "2026-12-16T14:39:29.505Z"
+  },
+  {
+    "kind": "text-to-3d",
+    "label": "elfy-luk",
+    "id": "01a27f51-9cf5-7418-8535-7415e1048f1b",
+    "credits": 30,
+    "at": "2026-12-16T14:47:20.820Z"
+  },
+  {
+    "kind": "animations",
+    "label": "elfy-pionek",
+    "id": "01a27f51-9cf1-74ca-894b-e59a7b8fa5c7",
+    "credits": 30,
+    "at": "2026-12-16T14:48:33.349Z"
   }
 ]

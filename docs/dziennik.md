@@ -39,6 +39,14 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Obrazek 6 kredytów + model, szkielet i 5 animacji 50 kredytów. Ma **wszystkie animacje**:
   spoczynek, chód, cięcie, reakcję na trafienie i śmierć. Bicie w grze sprawdzone. Kredytów zostało 810.
 
+- Autor: każda figura ma mieć inny atak, a pionki elfów **strzelają z łuku**; ataki nie mogą się ciągle powtarzać.
+  - Gra losuje wariant animacji przy każdym ataku, trafieniu i śmierci (jeśli model ma kilka).
+  - **Łucznicy** (`ranged` w `models.ts`) strzelają ze swojego pola, strzała leci łukiem, potem idą na pole ofiary.
+    Stoją bokiem przy strzale (`aimTurn: -90`), bo animacje celują lewą ręką z łukiem.
+  - Pionek elfów dostał nowe animacje (3 strzały, 2 trafienia, 3 upadki) i **łuk** (`elfy-luk.glb`) w lewej dłoni.
+  - Szkielety z API liczą w metrach, a te ze strony w centymetrach; przypinanie broni działa teraz z oboma.
+- Gotowe obrazki pozostałych elfów w `meshy-robocze/` (wieża i król poprawione: bez złączonych pięści, bez postumentu).
+
 **Następny krok:**
 - Reszta mrocznych elfów przez API (ok. 56 kredytów za postać, za zgodą autora).
 - Można też dorobić animacje starym postaciom (nowy szkielet przez API, ok. 20 kredytów za postać).

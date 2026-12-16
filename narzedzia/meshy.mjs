@@ -11,6 +11,8 @@
  *       picture from a description (Nano Banana 2), saved to meshy-robocze/<name>-N.png
  *   node narzedzia/meshy.mjs postac <name> <picture.png> <biped|quadruped> <animation ids, comma-separated> [polycount]
  *       picture -> 3D model -> skeleton -> animations -> public/models/<name>.glb (textures shrunk)
+ *   node narzedzia/meshy.mjs przedmiot <name> "<prompt>" [polycount]
+ *       item (weapon, shield) from a description, no skeleton -> public/models/<name>.glb
  *   node narzedzia/meshy.mjs animacje <name> <animation ids>
  *       new set of animations for a character made earlier (uses its saved skeleton)
  *
@@ -162,6 +164,25 @@ if (cmd === 'kredyty') {
     name,
   )
   await animate(name, rig.id, ids(actions))
+} else if (cmd === 'przedmiot') {
+  const [name, prompt, polycount = '1500'] = args
+  const task = await runTask(
+    'text-to-3d',
+    {
+      prompt,
+      ai_model: 'meshy-7.5',
+      texture_model: 'meshy-7',
+      enable_pbr: true,
+      should_remesh: true,
+      topology: 'triangle',
+      target_polycount: Number(polycount),
+      target_formats: ['glb'],
+    },
+    name,
+  )
+  const file = `public/models/${name}.glb`
+  await download(findUrl(task.output ?? task, ['model_urls.glb']), file)
+  execFileSync('python3', ['-I', 'narzedzia/zmniejsz-modele.py', file], { stdio: 'inherit' })
 } else if (cmd === 'animacje') {
   const [name, actions] = args
   const rig = lastTask(name, 'rigging')

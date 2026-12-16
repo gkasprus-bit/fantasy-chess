@@ -77,7 +77,11 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
       g.position.y += (BASE_Y + (lifted && !model ? LIFT : 0) - g.position.y) * smooth
     }
 
-    yaw.current = turnTowards(yaw.current, pose.yaw ?? restYaw, 1 - Math.pow(0.00001, delta))
+    // Archers stand sideways while shooting: the bow arm, not the face, points at the target.
+    const m = piece.motion
+    const aiming = !!model?.aimTurn && m?.kind === 'capture' && m.ranged && now < m.times.attackEnd
+    const targetYaw = (pose.yaw ?? restYaw) + (aiming ? ((model?.aimTurn ?? 0) * Math.PI) / 180 : 0)
+    yaw.current = turnTowards(yaw.current, targetYaw, 1 - Math.pow(0.00001, delta))
     g.rotation.y = yaw.current
 
     // Stand-in movement when the model has no animation of its own

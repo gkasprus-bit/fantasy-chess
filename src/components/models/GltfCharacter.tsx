@@ -172,7 +172,10 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
       action.timeScale = Math.min(Math.max((speed / (WALK_CYCLE_LENGTH * height)) * clip, 0.5), MAX_SPEEDUP.walk)
       return
     }
-    action.timeScale = phaseSeconds > 0 ? Math.min(Math.max(clip / phaseSeconds, 1), MAX_SPEEDUP[clipPhase]) : 1
+    // Attacks are also slowed down a little if short, so every variant fills its moment
+    // (a bow shot then lets go of the arrow at about the same time, whichever clip it is).
+    const min = clipPhase === 'attack' ? 0.6 : 1
+    action.timeScale = phaseSeconds > 0 ? Math.min(Math.max(clip / phaseSeconds, min), MAX_SPEEDUP[clipPhase]) : 1
   }, [clipName, clipPhase, phaseSeconds, speed, height, actions])
 
   return (
