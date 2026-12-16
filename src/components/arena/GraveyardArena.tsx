@@ -377,12 +377,12 @@ export function GraveyardArena() {
       <color attach="background" args={['#060a14']} />
       <fog attach="fog" args={['#0b1a1c', 16, 62]} />
 
-      <ambientLight intensity={0.35} color="#9fb4d8" />
-      <hemisphereLight args={['#3a4f7a', '#0d1a12', 0.7]} />
+      <ambientLight intensity={0.55} color="#9fb4d8" />
+      <hemisphereLight args={['#4a5f8a', '#0d1a12', 1.0]} />
       {/* Moonlight: cold, from the moon's side, casting long shadows */}
       <directionalLight
         position={[-12, 18, -14]}
-        intensity={1.6}
+        intensity={2.4}
         color="#b8c8ff"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -392,7 +392,9 @@ export function GraveyardArena() {
         shadow-camera-bottom={-8 * SQUARE}
       />
       {/* A warm light from the candles on the altar, so the pieces aren't only blue-green */}
-      <pointLight position={[0, 4, 3]} color="#ffb070" intensity={22} distance={16} decay={1.5} />
+      <pointLight position={[0, 4, 3]} color="#ffb070" intensity={40} distance={20} decay={1.5} />
+      {/* A pale beam of moonlight straight onto the board, so the battle stays easy to see */}
+      <spotLight position={[0, 15, 2]} angle={0.62} penumbra={0.95} intensity={75} distance={30} decay={1.2} color="#e2e8ff" />
       <Environment resolution={256} environmentIntensity={0.45}>
         <Lightformer form="rect" intensity={1.6} color="#a8b8ff" position={[-6, 8, -8]} scale={[12, 6, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#4dff9a" position={[0, -2, 8]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />

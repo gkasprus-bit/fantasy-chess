@@ -14,6 +14,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Kod: `EntranceStyle` (`'bridges'` lub `'crypts'`) w `choreography.ts`, ustawienia krypt w `CRYPTS`
   i trasa w `cryptPath()`. Punkty trasy mają teraz wysokość (ziemia jest niżej niż plansza).
   Arena mówi, jakie ma wejście (`entrance` w `arenas.ts`). W kopalni wszystko po staremu (sprawdzone).
+- Autor: plansza na cmentarzu za ciemna → mocniejszy księżyc i światło otoczenia, cieplejsza lampa nad ołtarzem
+  i nowy **snop księżycowego światła** (reflektor) z góry prosto na planszę.
 
 ### Stan na koniec sesji (czytaj najpierw)
 
