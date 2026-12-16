@@ -48,7 +48,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Odchudzenie modeli dla telefonu (tekstury 1024 JPEG, skrypt `narzedzia/zmniejsz-modele.py`; razem 11 MB)
 - [x] Ustawienie jakości grafiki (wysoka / niska) i ograniczona ostrość obrazu
 - [ ] Kolor drużyny na postaciach (tarcze, peleryny, sztandary)
-- [ ] 4 areny (po jednej na rasę)
+- [ ] 4 areny (po jednej na rasę): [x] kopalnia (krasnoludy), [x] cmentarz (nieumarli), [ ] orkowie, [ ] mroczne elfy
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
   - [ ] Kopalnia: panorama 360° i przedmioty z Meshy
 - [x] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,

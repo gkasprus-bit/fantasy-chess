@@ -11,6 +11,7 @@ import { RACES, type RaceId } from '../game/races'
 import { arenaFor } from '../game/arenas'
 import { DefaultArena } from './arena/DefaultArena'
 import { MineArena, MinePlatform } from './arena/MineArena'
+import { GraveyardArena, GraveyardPlatform } from './arena/GraveyardArena'
 import type { Color } from 'chess.js'
 import { pixelRatio, type Quality } from '../game/quality'
 
@@ -94,12 +95,13 @@ export function Scene({ game, races, sound, quality }: { game: Game; races: Reco
   return (
     <Canvas shadows dpr={pixelRatio(quality)} camera={{ position: initialCamera(), fov: debugCam ? 45 : FOV }} onPointerMissed={game.clearSelection}>
       {/* Textures load in the background; until then the arena simply isn't drawn */}
-      <Suspense fallback={null}>{arena.id === 'mine' ? <MineArena /> : <DefaultArena />}</Suspense>
+      <Suspense fallback={null}>{arena.id === 'mine' ? <MineArena /> : arena.id === 'graveyard' ? <GraveyardArena /> : <DefaultArena />}</Suspense>
 
       {/* What hangs on the chains (in the mine) sways together: platform, board, pieces, effects */}
       <Sway enabled={arena.id === 'mine'}>
         <Suspense fallback={null}>
           {arena.id === 'mine' && <MinePlatform />}
+          {arena.id === 'graveyard' && <GraveyardPlatform />}
           <Board
             selected={game.selected}
             legalTargets={game.legalTargets}

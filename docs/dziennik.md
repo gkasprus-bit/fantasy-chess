@@ -134,6 +134,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor: skała „idealnie”. **Mosty w tym samym stylu:** zamiast desek i lin ścieżka z lewitujących kamiennych płyt
   (każda to mały kawałek skały, wszystkie płyty mostu sklejone w jeden kształt), przy planszy kamienne słupki z latarenkami.
 
+- Autor: „zajebiście wyszło”. **Druga arena: cmentarz nieumarłych** (gdy nieumarli grają białymi), cała zrobiona w kodzie
+  (`arena/GraveyardArena.tsx`): wyrzeźbiona plansza na kamiennym ołtarzu z dwoma stopniami i świecami w rogach,
+  dwie kamienne ścieżki do wejścia armii, ok. 70 krzywych nagrobków i krzyży, martwe drzewa, krypta z zielonym
+  blaskiem w drzwiach (za czarnymi), żelazny płot, nocne niebo z gwiazdami i księżycem, mgła, zielone ogniki i światła.
+  Lekcja: z tekstur bierzemy tylko kolor i nierówności (bez mapy połysku), inaczej kamień i ziemia wyglądają na mokre.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

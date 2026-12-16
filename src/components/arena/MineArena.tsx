@@ -138,7 +138,7 @@ function Particles({ kind }: { kind: 'dust' | 'embers' }) {
  * Many copies of one small shape (rivets, rings), drawn in one go instead of one by one.
  * `spots` are positions; `rotation` is the same for all copies.
  */
-function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, number, number][]; rotation?: [number, number, number]; children: ReactNode }) {
+export function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, number, number][]; rotation?: [number, number, number]; children: ReactNode }) {
   const mesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const m = mesh.current
@@ -163,7 +163,7 @@ function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, num
  * The raised stone border around the carved board, with an opening on each side where a
  * bridge comes in (so the marching pieces don't walk through it).
  */
-function CarvedRim() {
+export function CarvedRim() {
   const maps = usePbr('Rock030', [2, 0.3])
   const width = 0.55
   const inner = HALF + 0.03
