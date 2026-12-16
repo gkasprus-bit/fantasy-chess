@@ -24,6 +24,10 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   To kilka pikseli w brodzie odbijało światło z prawie nieskończoną jasnością, a efekt poświaty
   robił z nich kulę. Jasność postaci jest teraz ograniczona (`limitBrightness.ts`).
 - Krasnoludy mają już wszystkie 6 figur.
+- Autor wrzucił resztę nieumarłych: **goniec, hetman, król** (tylko chód i bieg) i **skoczek**
+  (bez szkieletu, porusza się jak posąg). **Nieumarli mają wszystkie 6 figur.**
+- Opisy do Meshy dla **mrocznych elfów**: `14-postacie-mroczne-elfy.md` (popielata skóra, białe włosy,
+  czarny obsydian, fiolet i srebro; celowo inaczej niż nocne elfy z WoW).
 
 **Następny krok:**
 - Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.

@@ -20,6 +20,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [10-postacie-krasnoludy.md](10-postacie-krasnoludy.md) | Opisy do Meshy: wieża, skoczek, goniec, hetman, król |
 | [11-arena-kopalnia.md](11-arena-kopalnia.md) | Arena krasnoludów (kopalnia): co jest i co dorobić |
 | [13-postacie-nieumarli.md](13-postacie-nieumarli.md) | Opisy do Meshy dla nieumarłych: wszystkie figury i broń |
+| [14-postacie-mroczne-elfy.md](14-postacie-mroczne-elfy.md) | Opisy do Meshy dla mrocznych elfów: wszystkie figury i broń |
 | [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 

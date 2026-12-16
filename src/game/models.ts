@@ -75,6 +75,23 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       url: '/models/Meshy_AI_undead_rook_golem_rig_20261216_animate.glb',
       height: 1.0,
     },
+    // Knight: skeletal horse with a hooded rider (no skeleton yet: moves as a statue)
+    n: {
+      url: '/models/Meshy_AI_undead_chess_knight_remesh_1500_20261216_texture_remesh_tri.glb',
+      height: 1.05,
+    },
+    b: {
+      url: '/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb',
+      height: 1.05,
+    },
+    q: {
+      url: '/models/Meshy_AI_undead_queen_rigged_20261216_animate.glb',
+      height: 1.15,
+    },
+    k: {
+      url: '/models/Meshy_AI_undead_skeleton_king_rigged_20261216_animate.glb',
+      height: 1.3,
+    },
   },
 }
 
