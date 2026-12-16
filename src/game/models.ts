@@ -102,6 +102,16 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       height: 1.3,
     },
   },
+  orcs: {
+    // All made by Claude through the Meshy API, in the dwarves' style (7 animations each)
+    p: { url: '/models/orki-pionek.glb', height: 0.85 },
+    r: { url: '/models/orki-wieza.glb', height: 1.05 },
+    // Knight: boar rider. Meshy could not rig the boar, so it moves as a statue for now.
+    n: { url: '/models/orki-skoczek.glb', height: 1.05 },
+    b: { url: '/models/orki-goniec.glb', height: 1.05 },
+    q: { url: '/models/orki-hetman.glb', height: 1.15 },
+    k: { url: '/models/orki-krol.glb', height: 1.3 },
+  },
   elves: {
     // Pawn: shadow guard (made by Claude through the Meshy API; idle, walk, slash, hit, death)
     p: {

@@ -66,8 +66,14 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   (na koncie zostało 168). U dzika Meshy nie rozpoznał szkieletu czworonoga (trzeba powtórzyć, 5 kredytów).
   Nowe polecenie `dokoncz` w programie: szkielet + animacje dla modelu, który już jest (bez płacenia za model).
 
+- Autor podniósł limit klucza. **Orkowie gotowi:** pionek (topór: 2 ciosy), wieża (uderzenie w ziemię, kopnięcie),
+  goniec (2 zaklęcia), hetman (seria, wirujący atak), król (zamach młotem, seria); każdy z trafieniem i 2 upadkami.
+  **Dzik (skoczek)** drugi raz bez rozpoznanego szkieletu, więc na razie jest posągiem. Zostały 33 kredyty.
+- **Wszystkie 4 rasy mają komplet 6 figur.**
+
 **Następny krok:**
-- Autor podnosi limit kredytów klucza w Meshy, Claude kończy orków poleceniem `dokoncz` (ok. 150 kredytów).
+- Zasada „bez tej samej rasy po obu stronach” i usunięcie przyciemnienia czarnych (teraz czarne armie są bardzo ciemne).
+- Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
 - Animacje dla starszych postaci (krasnoludy, nieumarli).
 

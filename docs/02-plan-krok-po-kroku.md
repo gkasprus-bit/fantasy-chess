@@ -55,6 +55,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
   - Nieumarli (opisy w 13-postacie-nieumarli.md): [x] pionek (bez animacji), [x] wieża, [x] skoczek (bez szkieletu), [x] goniec, [x] hetman, [x] król
+  - Orkowie (16-postacie-orkowie.md, przez API): [x] pionek, [x] wieża, [x] skoczek (posąg, dzik bez szkieletu), [x] goniec, [x] hetman, [x] król
   - Mroczne elfy (opisy w 14-postacie-mroczne-elfy.md, wszystko przez API z pełnymi animacjami): [x] pionek (łucznik), [x] wieża, [x] skoczek, [x] goniec, [x] hetman, [x] król
   - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [x] hetman, [x] goniec (tylko chód), [x] skoczek (baran; tylko chód i bieg), [x] wieża (golem; brak animacji spoczynku i śmierci)
 - [ ] Animacje krasnoluda: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
