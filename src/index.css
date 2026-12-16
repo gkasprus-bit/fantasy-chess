@@ -753,3 +753,30 @@ body,
     padding: 0.62em 0.9em;
   }
 }
+
+/* Frames-per-second counter (top-left corner of the game screen) */
+.fps {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  top: max(12px, env(safe-area-inset-top));
+  padding: 3px 9px;
+  border: 1px solid rgba(214, 170, 90, 0.55);
+  border-radius: 6px;
+  background: rgba(20, 12, 6, 0.6);
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  z-index: 5;
+}
+.fps[data-level='good'] { color: #9be37a; }
+.fps[data-level='ok'] { color: #f2c94c; }
+.fps[data-level='bad'] { color: #ff7a5c; }
+/* Narrow screens: the buttons fill the top row, so the counter goes just below them */
+@media (max-width: 700px) {
+  .fps {
+    top: calc(max(12px, env(safe-area-inset-top)) + 46px);
+    font-size: 11px;
+  }
+}

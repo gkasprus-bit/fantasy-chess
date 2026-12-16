@@ -5,6 +5,7 @@ import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
 import { arenaFor } from './game/arenas'
+import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
 import { defaultQuality, type Quality } from './game/quality'
 
@@ -70,6 +71,7 @@ export default function App() {
     <div className="app">
       <Scene game={game} races={settings.races} sound={sound} quality={quality} />
       <Welcome key={match} onDone={game.beginEntrance} />
+      <FpsCounter />
       <div className="hud">
         <button className="btn" onClick={() => setScreen('menu')}>
           Menu

@@ -24,6 +24,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Ścieżki plików z `public/` idą przez `asset()` (`src/assetUrl.ts`), bo strona jest pod `/fantasy-chess/`.
 - Na GitHubie pojawił się zapis od **Rafała** (testowa linijka w `docs/01-wizja-gry.md`, sprawdzał dostęp do edycji).
   Zostawiona; autor zdecyduje, czy ją usunąć.
+- **Licznik FPS** w lewym górnym rogu gry (na telefonie pod przyciskami): zielony od 50, żółty 30–49, czerwony poniżej 30
+  (`src/components/FpsCounter.tsx`).
 
 ### Stan na koniec sesji (czytaj najpierw)
 
