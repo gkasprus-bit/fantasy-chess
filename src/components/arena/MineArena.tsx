@@ -1,14 +1,14 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending,
-  BackSide,
   BufferAttribute,
-  CanvasTexture,
   InstancedMesh,
+  Mesh,
+  Object3D,
+  PerspectiveCamera,
   Matrix4,
-  RepeatWrapping,
   SRGBColorSpace,
   PointLight,
   Points,
@@ -128,12 +128,50 @@ function Particles({ kind }: { kind: 'dust' | 'embers' }) {
   )
 }
 
+/**
+ * Many copies of one small shape (rivets, rings), drawn in one go instead of one by one.
+ * `spots` are positions; `rotation` is the same for all copies.
+ */
+function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, number, number][]; rotation?: [number, number, number]; children: ReactNode }) {
+  const mesh = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const m = mesh.current
+    if (!m) return
+    const o = new Object3D()
+    spots.forEach((p, i) => {
+      o.position.set(...p)
+      o.rotation.set(...rotation)
+      o.updateMatrix()
+      m.setMatrixAt(i, o.matrix)
+    })
+    m.instanceMatrix.needsUpdate = true
+  }, [spots, rotation])
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, spots.length]} raycast={() => null}>
+      {children}
+    </instancedMesh>
+  )
+}
+
 /** Iron frame around the board: thick bars raised above the squares, with rivets. */
 function IronFrame() {
   const iron = usePbr('Metal064', [4, 0.4])
   const bar = 0.7
   const length = 2 * SLAB
-  const rivets = Math.floor(length / 0.62)
+  const count = Math.floor(length / 0.62)
+  const rivets = useMemo(() => {
+    const out: [number, number, number][] = []
+    for (let side = 0; side < 4; side++) {
+      const a = (side * Math.PI) / 2
+      for (let i = 0; i < count; i++) {
+        const along = -length / 2 + 0.45 + i * ((length - 0.9) / (count - 1))
+        const out_ = SLAB - bar / 2
+        // Same as rotating (along, out_) by the side's angle around the vertical axis
+        out.push([along * Math.cos(a) + out_ * Math.sin(a), 0.19, -along * Math.sin(a) + out_ * Math.cos(a)])
+      }
+    }
+    return out
+  }, [count, length])
   return (
     <>
       {[0, 1, 2, 3].map((side) => (
@@ -142,102 +180,79 @@ function IronFrame() {
             <boxGeometry args={[length, 0.36, bar]} />
             <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#7d6150" metalness={0.65} />
           </mesh>
-          {Array.from({ length: rivets }, (_, i) => (
-            <mesh key={i} position={[-length / 2 + 0.45 + i * ((length - 0.9) / (rivets - 1)), 0.19, SLAB - bar / 2]} castShadow>
-              <sphereGeometry args={[0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-              <meshStandardMaterial color="#a88468" metalness={0.8} roughness={0.35} />
-            </mesh>
-          ))}
         </group>
       ))}
+      <Copies spots={rivets}>
+        <sphereGeometry args={[0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#a88468" metalness={0.8} roughness={0.35} />
+      </Copies>
     </>
   )
 }
 
-/** Heavy iron block on each corner, where a chain holds the board. */
-function CornerBlock({ x, z }: { x: number; z: number }) {
+/** Heavy iron blocks on the corners, where the chains hold the board (with rivets and a ring on top). */
+function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
   const iron = usePbr('Metal064', [1, 1])
+  const rivets = useMemo(
+    () => corners.flatMap(({ x, z }) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * 0.42, 0.48, z + b * 0.42] as [number, number, number]))),
+    [corners],
+  )
+  const rings = useMemo(() => corners.map(({ x, z }) => [x, 0.6, z] as [number, number, number]), [corners])
   return (
-    <group position={[x, 0.1, z]}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[1.25, 0.75, 1.25]} />
-        <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#76594a" metalness={0.65} />
-      </mesh>
-      {[-1, 1].flatMap((a) =>
-        [-1, 1].map((b) => (
-          <mesh key={`${a}${b}`} position={[a * 0.42, 0.38, b * 0.42]}>
-            <sphereGeometry args={[0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color="#5e463a" metalness={0.85} roughness={0.4} />
-          </mesh>
-        )),
-      )}
-      <mesh position={[0, 0.5, 0]} rotation-x={Math.PI / 2}>
+    <>
+      {corners.map(({ x, z }, i) => (
+        <mesh key={i} position={[x, 0.1, z]} castShadow receiveShadow>
+          <boxGeometry args={[1.25, 0.75, 1.25]} />
+          <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#76594a" metalness={0.65} />
+        </mesh>
+      ))}
+      <Copies spots={rivets}>
+        <sphereGeometry args={[0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#5e463a" metalness={0.85} roughness={0.4} />
+      </Copies>
+      <Copies spots={rings} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.3, 0.1, 10, 18]} />
         <meshStandardMaterial color="#6e5446" metalness={0.8} roughness={0.5} />
-      </mesh>
-    </group>
+      </Copies>
+    </>
   )
 }
 
 /** The painted picture of the cavern (made with ChatGPT), in public/arenas/. */
 const BACKDROP_URL = '/arenas/kopalnia-tlo.jpg'
-const BACKDROP_RADIUS = 32
+/** How far behind everything the picture hangs */
+const BACKDROP_DISTANCE = 60
 
 /**
- * The far cavern: one painted picture stretched all the way around the scene, like wallpaper
- * on a cylinder. The middle of the picture (the abyss with the arch) is in front of the player;
- * its left and right edges (both rock walls) meet behind the player.
+ * The far cavern: the painted picture hung behind the scene, facing the camera and filling
+ * the whole view (like a theatre backdrop). The camera doesn't turn, so no seams are ever seen.
  */
-/**
- * The picture's left and right edges show different things, so where they meet there would be
- * a hard line. This blends the right edge into a mirrored copy of the left edge, so the two
- * edges continue smoothly into each other.
- */
-function blendSeam(image: HTMLImageElement | ImageBitmap): HTMLCanvasElement {
-  const w = image.width
-  const h = image.height
-  const band = Math.round(w * 0.1)
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const g = canvas.getContext('2d')!
-  g.drawImage(image, 0, 0)
-  // The left edge, mirrored, faded in towards the right edge.
-  const strip = document.createElement('canvas')
-  strip.width = band
-  strip.height = h
-  const sg = strip.getContext('2d')!
-  sg.translate(band, 0)
-  sg.scale(-1, 1)
-  sg.drawImage(image, 0, 0, band, h, 0, 0, band, h)
-  sg.setTransform(1, 0, 0, 1, 0, 0)
-  const fade = sg.createLinearGradient(0, 0, band, 0)
-  fade.addColorStop(0, 'rgba(0,0,0,0)')
-  fade.addColorStop(1, 'rgba(0,0,0,1)')
-  sg.globalCompositeOperation = 'destination-in'
-  sg.fillStyle = fade
-  sg.fillRect(0, 0, band, h)
-  g.drawImage(strip, w - band, 0)
-  return canvas
-}
-
 function Backdrop() {
-  const picture = useTexture(BACKDROP_URL)
-  const texture = useMemo(() => {
-    const t = new CanvasTexture(blendSeam(picture.image as HTMLImageElement))
-    t.colorSpace = SRGBColorSpace
-    t.wrapS = RepeatWrapping
-    // Seen from inside the cylinder the picture would be flipped; -1 turns it the right way round.
-    t.repeat.set(-1, 1)
-    t.needsUpdate = true
-    return t
-  }, [picture])
-  // The picture covers the whole circle; keep its 2:1 shape (circumference = 2 × height).
-  const height = Math.PI * BACKDROP_RADIUS
+  const texture = useTexture(BACKDROP_URL)
+  texture.colorSpace = SRGBColorSpace
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const size = useThree((s) => s.size)
+  const mesh = useRef<Mesh>(null)
+  // Follows the camera every frame (a few sums; also keeps up with screen turns and test cameras).
+  useFrame(() => {
+    const m = mesh.current
+    if (!m) return
+    // Place it straight ahead of the camera, turned to face it.
+    const ahead = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion)
+    m.position.copy(camera.position).addScaledVector(ahead, BACKDROP_DISTANCE)
+    m.quaternion.copy(camera.quaternion)
+    // Big enough to cover the view at that distance, keeping the picture's own shape.
+    const viewH = 2 * BACKDROP_DISTANCE * Math.tan((camera.fov * Math.PI) / 360)
+    const viewW = viewH * (size.width / size.height)
+    const image = texture.image as HTMLImageElement
+    const aspect = image.width / image.height
+    const w = Math.max(viewW, viewH * aspect) * 1.02
+    m.scale.set(w, w / aspect, 1)
+  })
   return (
-    <mesh position={[0, -10, 0]} raycast={() => null}>
-      <cylinderGeometry args={[BACKDROP_RADIUS, BACKDROP_RADIUS, height, 96, 1, true]} />
-      <meshBasicMaterial map={texture} side={BackSide} fog={false} toneMapped={false} color={[0.85, 0.85, 0.85]} />
+    <mesh ref={mesh} raycast={() => null} renderOrder={-1}>
+      <planeGeometry />
+      <meshBasicMaterial map={texture} fog={false} toneMapped={false} depthWrite={false} color={[0.85, 0.85, 0.85]} />
     </mesh>
   )
 }
@@ -298,9 +313,7 @@ export function MineArena() {
         </mesh>
       ))}
       <IronFrame />
-      {chains.map((c, i) => (
-        <CornerBlock key={i} x={c.x} z={c.z} />
-      ))}
+      <CornerBlocks corners={chains} />
       {chains.map((c, i) => (
         <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
       ))}
@@ -308,19 +321,6 @@ export function MineArena() {
       {/* The far cavern (painted picture) all around */}
       <Backdrop />
 
-      <mesh position={[0, -62, 0]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[SHAFT, 32]} />
-        <meshBasicMaterial color={[0.15, 0.9, 1.0]} toneMapped={false} fog={false} />
-      </mesh>
-      {/* Glowing haze of the depths, seen around the edges of the platform */}
-      {[
-        { y: -22, size: 30, color: [0.02, 0.12, 0.14] },
-        { y: -40, size: 40, color: [0.03, 0.18, 0.2] },
-      ].map((h) => (
-        <sprite key={h.y} position={[0, h.y, 0]} scale={[h.size, h.size, 1]} raycast={() => null}>
-          <spriteMaterial map={dot()} color={h.color as [number, number, number]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
-        </sprite>
-      ))}
 
       {/* Lights of the lanterns and crystals in the picture, so they also light the board */}
       <LanternLight position={[-9, 2, -6]} seed={1} />

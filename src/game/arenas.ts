@@ -12,12 +12,11 @@ export type ArenaInfo = {
   /** Look of the board squares */
   board: 'wood' | 'stone'
   /** How far the player may zoom the camera out (keeps the camera inside a cave) */
-  maxCameraDistance: number
 }
 
 export const ARENAS: Record<ArenaId, ArenaInfo> = {
-  default: { id: 'default', name: 'Sala treningowa', board: 'wood', maxCameraDistance: 28 },
-  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone', maxCameraDistance: 17 },
+  default: { id: 'default', name: 'Sala treningowa', board: 'wood' },
+  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone' },
 }
 
 const ARENA_FOR_RACE: Partial<Record<RaceId, ArenaId>> = {

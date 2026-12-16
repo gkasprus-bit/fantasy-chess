@@ -1,12 +1,12 @@
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useLayoutEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import type { PerspectiveCamera } from 'three'
 import type { useChessGame } from '../game/useChessGame'
 import { Board } from './Board'
 import { Piece } from './Piece'
 import { Effects } from './Effects'
 import { PostEffects } from './PostEffects'
-import { SQUARE } from '../game/coords'
 import { RACES, type RaceId } from '../game/races'
 import { arenaFor } from '../game/arenas'
 import { DefaultArena } from './arena/DefaultArena'
@@ -24,11 +24,41 @@ function debugCamera(): { position: [number, number, number]; target: [number, n
 }
 const debugCam = debugCamera()
 
-/** Camera sits behind White, like a player at a real table. Portrait phones need it further back. */
+/** Development only: exposes the renderer so Claude's scripts can read draw-call counts. */
+function DevStats() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  if (import.meta.env.DEV) Object.assign(window, { __gl: gl, __scene: scene, __camera: camera })
+  return null
+}
+
+/** Camera sits behind White, like a player at a real table. */
 function initialCamera(): [number, number, number] {
   if (debugCam) return debugCam.position
-  const portrait = window.innerHeight > window.innerWidth
-  return portrait ? [0, 13 * SQUARE, 12 * SQUARE] : [0, 8.5 * SQUARE, 9.5 * SQUARE]
+  return [0, 11, 12.4]
+}
+
+/**
+ * The camera stands still (no turning): the picture is always composed the same way, the
+ * backdrop never shows a seam, and nothing behind the camera has to exist.
+ * Upright phones get a higher, further camera so the whole board fits the narrow screen.
+ */
+function FixedCamera() {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const size = useThree((s) => s.size)
+  useLayoutEffect(() => {
+    const aspect = size.width / size.height
+    const portrait = aspect < 1
+    const elevation = ((portrait ? 64 : 42) * Math.PI) / 180
+    // Far enough for the board with its frame (about 12.5 wide) to fit the screen's width.
+    const halfFov = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * aspect)
+    const distance = Math.max(16.6, 6.6 / Math.tan(halfFov) + 2)
+    camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance)
+    camera.lookAt(0, portrait ? 0 : -0.4, 0)
+    camera.updateProjectionMatrix()
+  }, [camera, size])
+  return null
 }
 
 export function Scene({ game, races, sound, quality }: { game: Game; races: Record<Color, RaceId>; sound: boolean; quality: Quality }) {
@@ -54,16 +84,14 @@ export function Scene({ game, races, sound, quality }: { game: Game; races: Reco
       ))}
 
       <Effects events={game.effects} sound={sound} />
+      <DevStats />
       <PostEffects quality={quality} />
 
-      <OrbitControls
-        enablePan={false}
-        maxDistance={arena.maxCameraDistance}
-        minPolarAngle={0.2}
-        maxPolarAngle={1.3}
-        target={debugCam?.target ?? [0, 0, 0]}
-        minDistance={debugCam ? 0.5 : 6}
-      />
+      {debugCam ? (
+        <OrbitControls enablePan={false} target={debugCam.target} minDistance={0.5} />
+      ) : (
+        <FixedCamera />
+      )}
     </Canvas>
   )
 }

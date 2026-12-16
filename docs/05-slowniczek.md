@@ -62,6 +62,8 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **API** | „Wejście dla programów”: sposób, w jaki program rozmawia z usługą (np. Meshy) bez klikania na stronie. |
 | **Klucz API** | Tajny kod, który pozwala programowi korzystać z usługi na twoim koncie. Działa jak hasło. |
 | **Kredyty** | Wirtualna waluta w Meshy: każda operacja (model, szkielet, animacja) zużywa ich trochę. |
+| **Draw call (element na klatkę)** | Jedno polecenie „narysuj to” wysłane do karty graficznej. Każde kosztuje czas, więc łączymy małe rzeczy w większe. |
+| **Instancing (rysowanie hurtem)** | Narysowanie wielu kopii tego samego kształtu (np. nitów) jednym poleceniem. |
 | **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

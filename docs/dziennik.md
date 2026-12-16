@@ -74,6 +74,15 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - **Nowe zasady ras wprowadzone:** w menu nie da się wybrać tej samej rasy po obu stronach (druga jest „zajęta”),
   czarne nie są już przyciemniane (pełne kolory), menu pokazuje arenę białych.
 
+- **Optymalizacja** (gra zaczęła się cinąć). Pomiar: gra rysowała **454 osobne elementy na klatkę**
+  (telefony lubią ok. 100–150). Zmiany:
+  - **stała kamera** (pomysł autora): bez obracania, ustawia się sama do ekranu poziomego i pionowego,
+  - tło kopalni to teraz **jeden płaski obraz za planszą** (bez walca 360°, bez szwów),
+  - plansza sklejona w 2 kształty zamiast 128 (kolory podświetleń w rogach kształtu), kropki ruchów i nity
+    rysowane hurtem, klikanie pól przez niewidzialną powierzchnię,
+  - usunięte niewidoczne rzeczy (dno szybu, mgiełki w głębi).
+  Wynik: **454 → ok. 150 elementów na klatkę**, na niskiej grafice stałe 60 klatek nawet na bardzo ostrym ekranie.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
