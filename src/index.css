@@ -439,3 +439,130 @@ body,
     bottom: 14px;
   }
 }
+
+/* ---------- Ornate buttons (menu, race choice, in-game): gold frame, swirls, gems ---------- */
+/* The swirls and gems are small drawings (SVG) written straight into the style sheet. */
+:root {
+  --ornate-swirl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cg fill='none' stroke='%23e3b860' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M26 15 C20 15 17 9 11 9 C5 9 4 16 8 17.5 C11 18.5 13 14.5 10 13.5'/%3E%3Cpath d='M26 15 C20 15 17 21 12 22.5 C8.5 23.5 7 21 9 19.8'/%3E%3Cpath d='M22 15 C19 12.5 18 6 22 3'/%3E%3Cpath d='M22 15 C19 17.5 18 24 22 27'/%3E%3C/g%3E%3Ccircle cx='3.5' cy='14.5' r='1.7' fill='%23e3b860'/%3E%3Ccircle cx='21.8' cy='2.6' r='1.2' fill='%23e3b860'/%3E%3Ccircle cx='21.8' cy='27.4' r='1.2' fill='%23e3b860'/%3E%3C/svg%3E");
+  --ornate-gem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f0d6ff'/%3E%3Cstop offset='1' stop-color='%237a2fc0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 0.8 L15 6 L8 11.2 L1 6 Z' fill='url(%23g)' stroke='%23e3b860' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+
+.btn,
+.status,
+.menu-btn {
+  position: relative;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #fbe7b0;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 8px rgba(255, 196, 90, 0.35);
+  letter-spacing: 0.03em;
+  border: 2px solid #c99a45;
+  border-radius: 5px;
+  background:
+    var(--ornate-gem) center top -2px / 0.8em 0.6em no-repeat,
+    var(--ornate-gem) center bottom -2px / 0.8em 0.6em no-repeat,
+    radial-gradient(ellipse at 50% 0%, rgba(255, 200, 110, 0.18), transparent 65%),
+    linear-gradient(180deg, #3f2813 0%, #1c1009 55%, #2b190c 100%);
+  box-shadow:
+    inset 0 0 0 1px #0b0603,
+    inset 0 0 0 3px rgba(227, 184, 96, 0.38),
+    0 3px 12px rgba(0, 0, 0, 0.75);
+}
+
+.btn::before,
+.btn::after,
+.status::before,
+.status::after,
+.menu-btn::before,
+.menu-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 1.45em;
+  height: 1.7em;
+  background: var(--ornate-swirl) center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #000);
+}
+
+.btn::before,
+.status::before,
+.menu-btn::before {
+  left: -1.3em;
+  transform: translateY(-50%);
+}
+
+.btn::after,
+.status::after,
+.menu-btn::after {
+  right: -1.3em;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.btn,
+.menu-btn {
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    filter 0.15s,
+    transform 0.1s;
+}
+
+.btn:hover:not(:disabled),
+.menu-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+  box-shadow:
+    inset 0 0 0 1px #0b0603,
+    inset 0 0 0 3px rgba(255, 214, 128, 0.6),
+    0 3px 12px rgba(0, 0, 0, 0.75),
+    0 0 16px rgba(255, 196, 90, 0.45);
+}
+
+.btn:active:not(:disabled),
+.menu-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.menu-btn:disabled {
+  filter: grayscale(0.8) brightness(0.65);
+}
+
+/* Room above and below the text for the gems */
+.btn,
+.status {
+  padding: 0.62em 1.15em;
+  line-height: 1.15;
+}
+
+/* The turn label is a plate, not a button */
+.status {
+  border-color: #e3b860;
+  color: #ffe9b8;
+}
+
+/* Room for the swirls between buttons and at screen edges */
+.hud {
+  gap: 50px;
+}
+.corner {
+  right: 34px;
+  gap: 10px;
+}
+.race-actions {
+  gap: 54px;
+}
+.menu-buttons {
+  gap: 2.2vh;
+}
+
+/* Narrow phone screens: slightly smaller buttons so the top row fits */
+@media (max-width: 520px) {
+  .hud {
+    gap: 34px;
+  }
+  .btn,
+  .status {
+    font-size: 13px;
+  }
+}

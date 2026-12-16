@@ -103,6 +103,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   - pod planszą poświata i warstwy mgły w głębi otchłani (`Abyss`), przy obracaniu widać głębię.
   Arena dzieli się teraz na otoczenie (`MineArena`) i część wiszącą (`MinePlatform`).
 
+- Autor: „jest lepiej”, panorama kiedyś później. **Ozdobne przyciski** w menu, wyborze rasy i w grze:
+  podwójna złota ramka, złote zawijasy po bokach, fioletowe kamienie u góry i na dole (rysunki SVG wpisane w CSS,
+  `index.css`, sekcja „Ornate buttons”). Na wąskich ekranach przyciski trochę mniejsze.
+- Poprawki pionu: szerszy obiektyw na telefonie trzymanym pionowo (plansza się mieści), miękka poświata otchłani.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

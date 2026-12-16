@@ -285,10 +285,10 @@ function Backdrop() {
 function Abyss() {
   return (
     <>
-      <mesh position={[0, -60, 0]} rotation-x={-Math.PI / 2} raycast={() => null}>
-        <circleGeometry args={[SHAFT, 32]} />
-        <meshBasicMaterial color={[0.15, 0.9, 1.0]} toneMapped={false} fog={false} />
-      </mesh>
+      {/* Soft glow far below (a blurred dot, so it has no hard edge) */}
+      <sprite position={[0, -60, 0]} scale={[SHAFT * 3, SHAFT * 3, 1]} raycast={() => null}>
+        <spriteMaterial map={dot()} color={[0.06, 0.4, 0.46]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
+      </sprite>
       {[
         { y: -8, size: 22, color: [0.02, 0.09, 0.1] },
         { y: -20, size: 30, color: [0.03, 0.13, 0.15] },

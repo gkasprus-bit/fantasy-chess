@@ -64,6 +64,7 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Kredyty** | Wirtualna waluta w Meshy: każda operacja (model, szkielet, animacja) zużywa ich trochę. |
 | **Draw call (element na klatkę)** | Jedno polecenie „narysuj to” wysłane do karty graficznej. Każde kosztuje czas, więc łączymy małe rzeczy w większe. |
 | **Instancing (rysowanie hurtem)** | Narysowanie wielu kopii tego samego kształtu (np. nitów) jednym poleceniem. |
+| **SVG** | Obrazek zapisany jako opis kształtów (linie, łuki), a nie punkty. Ostry w każdym rozmiarze; tak są zrobione zawijasy przycisków. |
 | **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

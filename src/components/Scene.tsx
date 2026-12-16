@@ -54,13 +54,17 @@ function InitialCamera() {
     const aspect = size.width / size.height
     const portrait = aspect < 1
     const elevation = ((portrait ? 60 : 42) * Math.PI) / 180
-    const vHalf = (FOV * Math.PI) / 360
+    // Upright phones: a wider lens, otherwise the camera would have to stand very far away.
+    const fov = portrait ? 46 : FOV
+    camera.fov = fov
+    const vHalf = (fov * Math.PI) / 360
     const hHalf = Math.atan(Math.tan(vHalf) * aspect)
     const fitWidth = 6.6 / Math.tan(hHalf) + 2
     const fitHeight = ((6.3 * Math.sin(elevation) + 0.8) / Math.tan(vHalf)) * 1.12 + 2
     const distance = Math.max(fitWidth, fitHeight)
     camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance)
     camera.lookAt(0, 0, 0)
+    camera.updateProjectionMatrix()
     // Only once, at the start: later the player decides where the camera is.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -120,7 +124,7 @@ export function Scene({ game, races, sound, quality }: { game: Game; races: Reco
         enablePan={false}
         target={debugCam?.target ?? [0, 0, 0]}
         minDistance={debugCam ? 0.5 : 12}
-        maxDistance={debugCam ? 100 : 34}
+        maxDistance={debugCam ? 100 : 40}
         minPolarAngle={debugCam ? 0 : 0.3}
         maxPolarAngle={debugCam ? Math.PI : 1.25}
       />
