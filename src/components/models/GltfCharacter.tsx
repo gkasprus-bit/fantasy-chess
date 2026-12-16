@@ -18,7 +18,7 @@ import { TIME_SCALE } from '../../game/time'
 const CLIP_PATTERNS: [Phase, RegExp[]][] = [
   ['death', [/death|die|dying|dead|fall|knock_?down/i]],
   ['hit', [/hit|react|impact|damage/i]],
-  ['attack', [/attack|slash|swing|strike|punch|combo|shoot|shot|archery|cast|spell|thrust|chop|slam|kick|pounce|jab|hook|uppercut|judgment/i]],
+  ['attack', [/attack|slash|swing|strike|punch|combo|shoot|shot|archery|cast|spell|thrust|chop|slam|kick|pounce|jab|hook|uppercut|judgment|spin/i]],
   ['walk', [/walk/i, /run|move|canter|sprint/i]],
   ['idle', [/idle/i, /stand|breath/i]],
 ]

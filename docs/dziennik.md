@@ -61,8 +61,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   i zrobił 6 obrazków orków (hetman poprawiony, bo wyszedł zbyt męski). Opis: `16-postacie-orkowie.md`.
   Zostało 353 kredyty.
 
+- Autor: zrobić wszystkich orków, ale z mniejszą liczbą animacji (7 na postać).
+  Wszystkie **6 modeli 3D orków powstało**, ale szkielety się nie udały: **klucz API osiągnął swój limit kredytów**
+  (na koncie zostało 168). U dzika Meshy nie rozpoznał szkieletu czworonoga (trzeba powtórzyć, 5 kredytów).
+  Nowe polecenie `dokoncz` w programie: szkielet + animacje dla modelu, który już jest (bez płacenia za model).
+
 **Następny krok:**
-- Modele 3D orków (decyzja autora co do kredytów).
+- Autor podnosi limit kredytów klucza w Meshy, Claude kończy orków poleceniem `dokoncz` (ok. 150 kredytów).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
 - Animacje dla starszych postaci (krasnoludy, nieumarli).
 

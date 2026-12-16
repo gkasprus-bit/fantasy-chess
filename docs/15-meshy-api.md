@@ -60,6 +60,12 @@ sam to przelicza, a pozycję broni nadal podajemy w centymetrach.
 Animacje strzelania z łuku (224, 225, 226 Archery_Shot) celują w lewo od postaci, więc łucznik
 obraca się bokiem do celu (`aimTurn: -90` w `models.ts`).
 
+## Gdy coś się nie uda w połowie
+
+`node narzedzia/meshy.mjs dokoncz <nazwa> <biped|quadruped> "<numery animacji>"` robi szkielet i animacje
+dla modelu, który już powstał (bierze jego numer z dziennika zadań). Błąd `credit_limit_reached` oznacza
+limit ustawiony na kluczu (do zmiany na stronie kluczy Meshy), a nie brak kredytów na koncie.
+
 ## Uwagi
 
 - Model `meshy-7` do **tworzenia kształtu** znika 31.12.2026. Używamy `meshy-7.5` (do tekstur `meshy-7` zostaje).

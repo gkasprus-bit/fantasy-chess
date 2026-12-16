@@ -14,6 +14,8 @@
  *       picture -> 3D model -> skeleton -> animations -> public/models/<name>.glb (textures shrunk)
  *   node narzedzia/meshy.mjs przedmiot <name> "<prompt>" [polycount]
  *       item (weapon, shield) from a description, no skeleton -> public/models/<name>.glb
+ *   node narzedzia/meshy.mjs dokoncz <name> <biped|quadruped> <animation ids>
+ *       finish a character whose 3D model is already made (e.g. after an error): skeleton + animations
  *   node narzedzia/meshy.mjs animacje <name> <animation ids>
  *       new set of animations for a character made earlier (uses its saved skeleton)
  *
@@ -185,6 +187,17 @@ if (cmd === 'kredyty') {
   const file = `public/models/${name}.glb`
   await download(findUrl(task.output ?? task, ['model_urls.glb']), file)
   execFileSync('python3', ['-I', 'narzedzia/zmniejsz-modele.py', file], { stdio: 'inherit' })
+} else if (cmd === 'dokoncz') {
+  const [name, rigType = 'biped', actions = '0'] = args
+  const model = lastTask(name, 'image-to-3d')
+  if (!model) throw new Error(`brak zapisanego modelu dla "${name}" w ${LOG}`)
+  const biped = rigType === 'biped'
+  const rig = await runTask(
+    'rigging',
+    { input_task_id: model.id, animation_type: biped ? 'biped' : 'quadruped', ...(biped ? { skeleton_template: 'mixamo' } : {}) },
+    name,
+  )
+  await animate(name, rig.id, ids(actions))
 } else if (cmd === 'animacje') {
   const [name, actions] = args
   const rig = lastTask(name, 'rigging')
