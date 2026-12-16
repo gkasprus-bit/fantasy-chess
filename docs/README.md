@@ -22,6 +22,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [13-postacie-nieumarli.md](13-postacie-nieumarli.md) | Opisy do Meshy dla nieumarłych: wszystkie figury i broń |
 | [14-postacie-mroczne-elfy.md](14-postacie-mroczne-elfy.md) | Opisy do Meshy dla mrocznych elfów: wszystkie figury i broń |
 | [15-meshy-api.md](15-meshy-api.md) | Meshy przez API: jak Claude sam robi modele, koszty, numery animacji |
+| [16-postacie-orkowie.md](16-postacie-orkowie.md) | Orkowie: projekty postaci, plan ataków, **zasady stylu dla wszystkich ras** |
 | [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 

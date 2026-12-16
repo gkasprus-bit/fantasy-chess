@@ -54,7 +54,7 @@ Rasy na start (w kodzie: `src/game/races.ts`):
 | Rasa | Klimat |
 |---|---|
 | **Krasnoludy** | brody, hełmy z rogami, topory, złoto i stal |
-| **Orkowie** | zielona skóra, kolce, czerwień i ciemne żelazo |
+| **Orkowie** (postacie: [16-postacie-orkowie.md](16-postacie-orkowie.md)) | zielona skóra, kolce, czerwień i ciemne żelazo |
 | **Nieumarli** | kości, upiorna zielona poświata (postacie: [13-postacie-nieumarli.md](13-postacie-nieumarli.md)) |
 | **Mroczne elfy** | smukłe, fiolet i srebro (postacie: [14-postacie-mroczne-elfy.md](14-postacie-mroczne-elfy.md)) |
 

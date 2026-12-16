@@ -7,8 +7,9 @@
  *       how many credits are left
  *   node narzedzia/meshy.mjs biblioteka [search]
  *       list animations (free)
- *   node narzedzia/meshy.mjs obrazek <name> "<prompt>"
- *       picture from a description (Nano Banana 2), saved to meshy-robocze/<name>-N.png
+ *   node narzedzia/meshy.mjs obrazek <name> "<prompt>" [style1.png,style2.png]
+ *       picture from a description (Nano Banana 2), saved to meshy-robocze/<name>-N.png;
+ *       with style pictures (up to 5) the new picture copies their art style (Image to Image)
  *   node narzedzia/meshy.mjs postac <name> <picture.png> <biped|quadruped> <animation ids, comma-separated> [polycount]
  *       picture -> 3D model -> skeleton -> animations -> public/models/<name>.glb (textures shrunk)
  *   node narzedzia/meshy.mjs przedmiot <name> "<prompt>" [polycount]
@@ -131,13 +132,12 @@ if (cmd === 'kredyty') {
   const list = Array.isArray(json) ? json : (json.result ?? json.data ?? [])
   for (const a of list) console.log(`${a.action_id}\t${a.rig_type}\t${a.key}\t(${a.category}/${a.sub_category})`)
 } else if (cmd === 'obrazek') {
-  const [name, prompt] = args
+  const [name, prompt, styles] = args
   mkdirSync(WORK, { recursive: true })
-  const task = await runTask(
-    'text-to-image',
-    { prompt, ai_model: 'nano-banana-2', aspect_ratio: '1:1', background: 'opaque' },
-    name,
-  )
+  const refs = styles ? styles.split(',').map((f) => dataUri(f.trim())) : []
+  const task = refs.length
+    ? await runTask('image-to-image', { prompt, reference_image_urls: refs, ai_model: 'nano-banana-2', aspect_ratio: '1:1', background: 'opaque' }, name)
+    : await runTask('text-to-image', { prompt, ai_model: 'nano-banana-2', aspect_ratio: '1:1', background: 'opaque' }, name)
   const urls = task.output?.image_urls ?? task.image_urls ?? []
   for (const [i, url] of urls.entries()) await download(url, `${WORK}/${name}-${i + 1}.png`)
 } else if (cmd === 'postac') {

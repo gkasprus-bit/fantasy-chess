@@ -56,7 +56,13 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Każdy ma też 2–3 reakcje na trafienie i upadki. **Mroczne elfy mają wszystkie 6 figur.** Zostało 395 kredytów.
 - Dziennik zadań Meshy to teraz `narzedzia/meshy-zadania.jsonl` (dopisywanie linii, bezpieczne przy wielu zadaniach naraz).
 
+- Autor: broń później, teraz **orkowie**. Ważne: **wszystko w stylu WoW / Hearthstone** (elfy trochę odbiegają,
+  na razie zostają). Claude dodał do programu obrazki ze **wzorem stylu** (krasnoludy z gry, `narzedzia/styl/`)
+  i zrobił 6 obrazków orków (hetman poprawiony, bo wyszedł zbyt męski). Opis: `16-postacie-orkowie.md`.
+  Zostało 353 kredyty.
+
 **Następny krok:**
+- Modele 3D orków (decyzja autora co do kredytów).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
 - Animacje dla starszych postaci (krasnoludy, nieumarli).
 
