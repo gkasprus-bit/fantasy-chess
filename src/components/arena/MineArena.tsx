@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrl'
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox, useTexture } from '@react-three/drei'
@@ -225,7 +226,7 @@ function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
 }
 
 /** The painted picture of the cavern seen from the side (made with ChatGPT), in public/arenas/. */
-const BACKDROP_URL = '/arenas/kopalnia-panorama.jpg'
+const BACKDROP_URL = asset('/arenas/kopalnia-panorama.jpg')
 const BACKDROP_RADIUS = 34
 
 /**

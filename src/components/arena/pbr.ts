@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrl'
 import { useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { RepeatWrapping, SRGBColorSpace, type Texture } from 'three'
@@ -10,7 +11,7 @@ export type PbrName = 'Travertine009' | 'Marble006' | 'PavingStones142' | 'Rock0
 
 export type PbrMaps = { map: Texture; normalMap: Texture; roughnessMap: Texture }
 
-const urls = (name: PbrName) => [`/textures/${name}/color.jpg`, `/textures/${name}/normal.jpg`, `/textures/${name}/roughness.jpg`]
+const urls = (name: PbrName) => [asset(`/textures/${name}/color.jpg`), asset(`/textures/${name}/normal.jpg`), asset(`/textures/${name}/roughness.jpg`)]
 
 /**
  * Loads a texture set and prepares a copy that repeats `repeat` times

@@ -1,3 +1,4 @@
+import { asset } from '../assetUrl'
 import type { PieceSymbol } from 'chess.js'
 import type { RaceId } from './races'
 
@@ -28,10 +29,10 @@ export type CharacterModel = {
   aimTurn?: number
 }
 
-const DWARF_AXE = '/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb'
-const DWARF_SHIELD = '/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb'
-const ELF_BOW = '/models/elfy-luk.glb'
-const DWARF_KING_SWORD = '/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_texture_remesh_tri.glb'
+const DWARF_AXE = asset('/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb')
+const DWARF_SHIELD = asset('/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb')
+const ELF_BOW = asset('/models/elfy-luk.glb')
+const DWARF_KING_SWORD = asset('/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_texture_remesh_tri.glb')
 
 /**
  * Real 3D character models (GLB files in public/models/).
@@ -40,7 +41,7 @@ const DWARF_KING_SWORD = '/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_te
 export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol, CharacterModel>>>> = {
   dwarves: {
     p: {
-      url: '/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb',
+      url: asset('/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb'),
       height: 0.85,
       attachments: [
         { url: DWARF_AXE, bone: 'mixamorigRightHand', size: 0.5, grip: [0, -0.45, 0], position: [0, 9, 2], rotation: [90, 90, 0], turn: -45 },
@@ -48,85 +49,85 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       ],
     },
     k: {
-      url: '/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb',
+      url: asset('/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb'),
       height: 1.25,
       attachments: [
         { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.95, grip: [0, 0.72, 0], position: [0, 12.5, 2], rotation: [-90, 90, 0], turn: -45 },
       ],
     },
     q: {
-      url: '/models/Meshy_AI_Dwarf_Chess_Queen_Rigged_20261215_animate.glb',
+      url: asset('/models/Meshy_AI_Dwarf_Chess_Queen_Rigged_20261215_animate.glb'),
       height: 1.15,
     },
     b: {
-      url: '/models/Meshy_AI_dwarf_bishop_rigged_20261215_animate.glb',
+      url: asset('/models/Meshy_AI_dwarf_bishop_rigged_20261215_animate.glb'),
       height: 1.05,
     },
     // Knight: a dwarf riding a mountain ram (four-legged skeleton)
     n: {
-      url: '/models/Meshy_AI_Dwarf_Ram_Knight_Rig_20261215_animate.glb',
+      url: asset('/models/Meshy_AI_Dwarf_Ram_Knight_Rig_20261215_animate.glb'),
       height: 1.0,
     },
     // Rook: a stone golem (fights with its fists, no weapon)
     r: {
-      url: '/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb',
+      url: asset('/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb'),
       height: 1.05,
     },
   },
   undead: {
     // Pawn: a corpse crawling on all fours like a spider (generic skeleton, no animations yet)
     p: {
-      url: '/models/Meshy_AI_Undead_Pawn_Rigged_v2_20261216_animate.glb',
+      url: asset('/models/Meshy_AI_Undead_Pawn_Rigged_v2_20261216_animate.glb'),
       height: 0.55,
     },
     // Rook: a golem of gravestones and bones with a crypt tower on its back
     r: {
-      url: '/models/Meshy_AI_undead_rook_golem_rig_20261216_animate.glb',
+      url: asset('/models/Meshy_AI_undead_rook_golem_rig_20261216_animate.glb'),
       height: 1.0,
     },
     // Knight: skeletal horse with a hooded rider (no skeleton yet: moves as a statue)
     n: {
-      url: '/models/Meshy_AI_undead_chess_knight_remesh_1500_20261216_texture_remesh_tri.glb',
+      url: asset('/models/Meshy_AI_undead_chess_knight_remesh_1500_20261216_texture_remesh_tri.glb'),
       height: 1.05,
     },
     b: {
-      url: '/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb',
+      url: asset('/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb'),
       height: 1.05,
     },
     q: {
-      url: '/models/Meshy_AI_undead_queen_rigged_20261216_animate.glb',
+      url: asset('/models/Meshy_AI_undead_queen_rigged_20261216_animate.glb'),
       height: 1.15,
     },
     k: {
-      url: '/models/Meshy_AI_undead_skeleton_king_rigged_20261216_animate.glb',
+      url: asset('/models/Meshy_AI_undead_skeleton_king_rigged_20261216_animate.glb'),
       height: 1.3,
     },
   },
   orcs: {
     // All made by Claude through the Meshy API, in the dwarves' style (7 animations each)
-    p: { url: '/models/orki-pionek.glb', height: 0.85 },
-    r: { url: '/models/orki-wieza.glb', height: 1.05 },
+    p: { url: asset('/models/orki-pionek.glb'), height: 0.85 },
+    r: { url: asset('/models/orki-wieza.glb'), height: 1.05 },
     // Knight: boar rider. Meshy could not rig the boar, so it moves as a statue for now.
-    n: { url: '/models/orki-skoczek.glb', height: 1.05 },
-    b: { url: '/models/orki-goniec.glb', height: 1.05 },
-    q: { url: '/models/orki-hetman.glb', height: 1.15 },
-    k: { url: '/models/orki-krol.glb', height: 1.3 },
+    n: { url: asset('/models/orki-skoczek.glb'), height: 1.05 },
+    b: { url: asset('/models/orki-goniec.glb'), height: 1.05 },
+    q: { url: asset('/models/orki-hetman.glb'), height: 1.15 },
+    k: { url: asset('/models/orki-krol.glb'), height: 1.3 },
   },
   elves: {
     // Pawn: shadow guard (made by Claude through the Meshy API; idle, walk, slash, hit, death)
     p: {
-      url: '/models/elfy-pionek.glb',
+      url: asset('/models/elfy-pionek.glb'),
       height: 0.85,
       ranged: true,
       aimTurn: -90,
       attachments: [{ url: ELF_BOW, bone: 'mixamorigLeftHand', size: 0.75, grip: [0, 0, 0], position: [0, 8, 3], rotation: [90, 90, 0] }],
     },
     // Made by Claude through the Meshy API, each with its own kind of attack (several variants)
-    r: { url: '/models/elfy-wieza.glb', height: 1.0 },
-    n: { url: '/models/elfy-skoczek.glb', height: 1.05 },
-    b: { url: '/models/elfy-goniec.glb', height: 1.05 },
-    q: { url: '/models/elfy-hetman.glb', height: 1.15 },
-    k: { url: '/models/elfy-krol.glb', height: 1.3 },
+    r: { url: asset('/models/elfy-wieza.glb'), height: 1.0 },
+    n: { url: asset('/models/elfy-skoczek.glb'), height: 1.05 },
+    b: { url: asset('/models/elfy-goniec.glb'), height: 1.05 },
+    q: { url: asset('/models/elfy-hetman.glb'), height: 1.15 },
+    k: { url: asset('/models/elfy-krol.glb'), height: 1.3 },
   },
 }
 
