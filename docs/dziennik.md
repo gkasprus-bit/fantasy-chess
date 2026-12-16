@@ -131,6 +131,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   kamienne obramowanie z przerwami na mosty. Łańcuchy zostały (żelazne kotwy w rogach skały).
   Obok unoszą się małe odłamki skał. Poprawki: skała matowa i rysowana z obu stron (wcześniej prześwitywała).
 
+- Autor: skała „idealnie”. **Mosty w tym samym stylu:** zamiast desek i lin ścieżka z lewitujących kamiennych płyt
+  (każda to mały kawałek skały, wszystkie płyty mostu sklejone w jeden kształt), przy planszy kamienne słupki z latarenkami.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

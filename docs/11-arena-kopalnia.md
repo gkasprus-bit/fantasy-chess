@@ -114,4 +114,5 @@ Plansza to kawał skały unoszący się nad otchłanią, na 4 łańcuchach (`Min
 - pola wyrzeźbione w kamieniu (`StoneBoard` w `Board.tsx`): jasne = jasny kamień (faktura Rock030 bez koloru zdjęcia),
   ciemne = łupek Rock030, między polami żłobienia,
 - kamienne obramowanie (`CarvedRim`) z przerwami tam, gdzie wchodzą mosty,
-- małe odłamki skał obok (`FloatingRocks`).
+- małe odłamki skał obok (`FloatingRocks`),
+- mosty z lewitujących kamiennych płyt (`Bridge`), kamienne słupki z latarenkami przy planszy.

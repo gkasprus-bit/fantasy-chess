@@ -4,11 +4,9 @@ import { Environment, Lightformer, RoundedBox, useTexture } from '@react-three/d
 import {
   AdditiveBlending,
   BufferAttribute,
-  CatmullRomCurve3,
   DoubleSide,
   Group,
   InstancedMesh,
-  TubeGeometry,
   Object3D,
   BackSide,
   CanvasTexture,
@@ -25,6 +23,7 @@ import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE } from '../../game/choreography'
 import { usePbr } from './pbr'
 import { makeRock } from './rock'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { dot } from '../Effects'
 
 /**
@@ -313,65 +312,46 @@ const BRIDGE_LENGTH = 24
 const BRIDGE_WIDTH = 1.7
 
 /**
- * A wooden rope bridge from the board's edge out into the cavern (the armies march in over it).
+ * A bridge of floating stone slabs from the rock's edge out into the cavern (the armies march in
+ * over it). Each slab is a small chunk of rock with a flat top, like the board's rock; all slabs of
+ * a bridge are glued into one shape so they cost a single draw.
  * `side` is -1 for the left (White) bridge, 1 for the right (Black) one; `z` is where along the edge it starts.
  */
 function Bridge({ side, z }: { side: number; z: number }) {
-  const wood = usePbr('Wood098', [0.3, 1])
-  const plankStep = 0.36
-  const planks = useMemo(() => {
-    const out: [number, number, number][] = []
-    for (let d = plankStep / 2; d < BRIDGE_LENGTH; d += plankStep) out.push([side * (SLAB + d), 0.06, z])
-    return out
+  const maps = usePbr('Rock030', [1, 1])
+  const slabs = useMemo(() => {
+    const step = 1.85
+    const parts = []
+    const m = new Matrix4()
+    const r = new Matrix4()
+    for (let i = 0, d = 0.9; d < BRIDGE_LENGTH; i++, d += step) {
+      const seed = 101 + i * 7 + (side > 0 ? 50 : 0)
+      const wobble = Math.sin(seed * 12.9898) * 0.08
+      const rock = makeRock(seed, BRIDGE_WIDTH / 2, 1.1 + Math.abs(Math.sin(seed * 3.1)) * 0.9, 16)
+      m.makeTranslation(side * (SLAB + d), 0.08, z).multiply(r.makeRotationY(wobble))
+      rock.applyMatrix4(m)
+      parts.push(rock)
+    }
+    const merged = mergeGeometries(parts)!
+    parts.forEach((g) => g.dispose())
+    return merged
   }, [side, z])
-  const postStep = 2
-  const posts = useMemo(() => {
-    const out: [number, number, number][] = []
-    for (let d = 0.2; d <= BRIDGE_LENGTH; d += postStep) for (const e of [-1, 1]) out.push([side * (SLAB + d), 0.42, z + e * (BRIDGE_WIDTH / 2 + 0.05)])
-    return out
-  }, [side, z])
-  // Rope handrails: hanging a little between the posts.
-  const ropes = useMemo(
-    () =>
-      [-1, 1].map((e) => {
-        const points: Vector3[] = []
-        for (let d = 0.2; d <= BRIDGE_LENGTH; d += 0.25) {
-          const between = ((d - 0.2) % postStep) / postStep
-          points.push(new Vector3(side * (SLAB + d), 0.78 - Math.sin(Math.PI * between) * 0.12, z + e * (BRIDGE_WIDTH / 2 + 0.05)))
-        }
-        return new TubeGeometry(new CatmullRomCurve3(points), points.length * 2, 0.025, 5)
-      }),
-    [side, z],
-  )
-  const middle = side * (SLAB + BRIDGE_LENGTH / 2)
   return (
     <group>
-      <Copies spots={planks}>
-        <boxGeometry args={[plankStep - 0.05, 0.08, BRIDGE_WIDTH]} />
-        <meshStandardMaterial {...wood} color="#9a6a45" />
-      </Copies>
-      {/* Two long beams carrying the planks */}
+      <mesh geometry={slabs} receiveShadow>
+        <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#9a8877" flatShading roughness={1} envMapIntensity={0.5} side={DoubleSide} />
+      </mesh>
+      {/* Two small stone pillars with glowing lanterns where the bridge meets the board */}
       {[-1, 1].map((e) => (
-        <mesh key={e} position={[middle, -0.06, z + e * (BRIDGE_WIDTH / 2 - 0.15)]}>
-          <boxGeometry args={[BRIDGE_LENGTH, 0.16, 0.18]} />
-          <meshStandardMaterial {...wood} color="#5e3f28" />
-        </mesh>
-      ))}
-      <Copies spots={posts}>
-        <boxGeometry args={[0.1, 0.8, 0.1]} />
-        <meshStandardMaterial {...wood} color="#6e4a30" />
-      </Copies>
-      {ropes.map((geometry, i) => (
-        <mesh key={i} geometry={geometry}>
-          <meshStandardMaterial color="#8a6a44" roughness={1} />
-        </mesh>
-      ))}
-      {/* A small glowing lantern on each post next to the board */}
-      {[-1, 1].map((e) => (
-        <mesh key={e} position={[side * (SLAB + 0.2), 0.95, z + e * (BRIDGE_WIDTH / 2 + 0.05)]}>
-          <boxGeometry args={[0.16, 0.2, 0.16]} />
-          <meshStandardMaterial color="#ffb45a" emissive="#ff9a35" emissiveIntensity={3} toneMapped={false} />
-        </mesh>
+        <group key={e} position={[side * (SLAB + 0.35), 0, z + e * (BRIDGE_WIDTH / 2 + 0.05)]}>
+          <RoundedBox args={[0.26, 0.85, 0.26]} radius={0.05} smoothness={2} position={[0, 0.42, 0]} castShadow>
+            <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#8c7d70" roughness={1} />
+          </RoundedBox>
+          <mesh position={[0, 0.95, 0]}>
+            <boxGeometry args={[0.18, 0.22, 0.18]} />
+            <meshStandardMaterial color="#ffb45a" emissive="#ff9a35" emissiveIntensity={3} toneMapped={false} />
+          </mesh>
+        </group>
       ))}
     </group>
   )
