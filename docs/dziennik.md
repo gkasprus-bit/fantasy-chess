@@ -71,8 +71,10 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   **Dzik (skoczek)** drugi raz bez rozpoznanego szkieletu, więc na razie jest posągiem. Zostały 33 kredyty.
 - **Wszystkie 4 rasy mają komplet 6 figur.**
 
+- **Nowe zasady ras wprowadzone:** w menu nie da się wybrać tej samej rasy po obu stronach (druga jest „zajęta”),
+  czarne nie są już przyciemniane (pełne kolory), menu pokazuje arenę białych.
+
 **Następny krok:**
-- Zasada „bez tej samej rasy po obu stronach” i usunięcie przyciemnienia czarnych (teraz czarne armie są bardzo ciemne).
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
 - Animacje dla starszych postaci (krasnoludy, nieumarli).

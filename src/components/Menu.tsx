@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Color } from 'chess.js'
 import { MODES, RACE_LIST, TEAM, type GameMode, type RaceId } from '../game/races'
+import { arenaFor } from '../game/arenas'
 
 export type GameSettings = {
   mode: GameMode
@@ -39,17 +40,24 @@ export function Menu({ initial, onStart }: { initial: GameSettings; onStart: (s:
             {TEAM[color].name}: wybierz rasę
           </h2>
           <div className="options">
-            {RACE_LIST.map((r) => (
-              <button
-                key={r.id}
-                className={`option race ${races[color] === r.id ? 'active' : ''}`}
-                onClick={() => setRaces((prev) => ({ ...prev, [color]: r.id }))}
-              >
-                <span className="swatch" style={{ background: r.skin, borderColor: r.accent }} />
-                <strong>{r.name}</strong>
-              </button>
-            ))}
+            {RACE_LIST.map((r) => {
+              // A race can't fight itself: the race the other side plays is not available here.
+              const taken = races[color === 'w' ? 'b' : 'w'] === r.id
+              return (
+                <button
+                  key={r.id}
+                  className={`option race ${races[color] === r.id ? 'active' : ''}`}
+                  disabled={taken}
+                  onClick={() => setRaces((prev) => ({ ...prev, [color]: r.id }))}
+                >
+                  <span className="swatch" style={{ background: r.skin, borderColor: r.accent }} />
+                  <strong>{r.name}</strong>
+                  {taken && <span>zajęta</span>}
+                </button>
+              )
+            })}
           </div>
+          {color === 'w' && <p className="hint">Walka toczy się na arenie białych: {arenaFor(races.w).name}</p>}
         </section>
       ))}
 

@@ -148,6 +148,12 @@ body,
   box-shadow: 0 0 10px rgba(240, 199, 106, 0.4);
 }
 
+.hint {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
 .option:disabled {
   opacity: 0.4;
   cursor: not-allowed;

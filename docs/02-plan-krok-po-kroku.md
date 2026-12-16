@@ -51,9 +51,9 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] 4 areny (po jednej na rasę)
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
   - [ ] Kopalnia: panorama 360° i przedmioty z Meshy
-- [ ] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
+- [x] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
-- [ ] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
+- [x] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)
   - Nieumarli (opisy w 13-postacie-nieumarli.md): [x] pionek (bez animacji), [x] wieża, [x] skoczek (bez szkieletu), [x] goniec, [x] hetman, [x] król
   - Orkowie (16-postacie-orkowie.md, przez API): [x] pionek, [x] wieża, [x] skoczek (posąg, dzik bez szkieletu), [x] goniec, [x] hetman, [x] król
   - Mroczne elfy (opisy w 14-postacie-mroczne-elfy.md, wszystko przez API z pełnymi animacjami): [x] pionek (łucznik), [x] wieża, [x] skoczek, [x] goniec, [x] hetman, [x] król

@@ -25,7 +25,7 @@ Na start zwykłe, pełne zasady szachowe, bez zmian. Postacie zmieniają tylko
 **wygląd**, nie sposób ruchu. Dodatkowe zasady (np. specjalne umiejętności)
 można rozważyć później, jako osobny tryb.
 
-## ⚠️ Zmiana zasad ras (decyzja 2026-12-15, do zrobienia PÓŹNIEJ)
+## ✅ Zasady ras (decyzja 2026-12-15, wprowadzone 2026-12-16)
 
 Zastępuje wcześniejsze ustalenie „rasy mogą się powtarzać”:
 
@@ -34,7 +34,8 @@ Zastępuje wcześniejsze ustalenie „rasy mogą się powtarzać”:
    (`tint` w `TEAM`, plik `src/game/races.ts`). Armie odróżnia sama rasa.
 3. **Walka toczy się na arenie rasy, która zaczyna** (białe).
 
-Do zrobienia razem z arenami. Do tego czasu zostaje przyciemnianie (żeby testować krasnoludy kontra krasnoludy).
+Wprowadzone: w menu rasa wybrana przez drugą stronę jest zablokowana („zajęta”), przyciemnianie usunięte,
+pod wyborem białych widać, na jakiej arenie toczy się walka.
 
 ## Rasy ✅ (ustalone 2026-12-12)
 
