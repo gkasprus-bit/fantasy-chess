@@ -34,7 +34,7 @@ To jest **wzór**, do którego dążymy. Najważniejsze cechy:
 ## Tło jaskini: obraz z ChatGPT (2026-12-15)
 
 - Skybox AI okazał się za drogi. Autor zrobił **szeroki obraz (2:1) w ChatGPT** na podstawie konceptu:
-  `public/arenas/kopalnia-tlo.jpg` (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
+  `public/arenas/kopalnia-tlo.jpg` (od 2026-12-16 nowe tło namalowane z góry, pod kątem kamery) (nazwa bez polskich znaków, bo z nimi przeglądarka nie wczytywała pliku na Macu).
 - Zamysł autora: **plansza, figury i łańcuchy w 3D, a tło to obraz z ChatGPT rozciągnięty dookoła.**
 - Gra **rozciąga jeden obraz na całe 360°** (walec, zachowane proporcje 2:1).
   Środek obrazu (otchłań z łukiem) jest **przed graczem**; krawędzie stykają się **za graczem**
@@ -92,3 +92,17 @@ Najbardziej przydadzą się teraz: **latarnia**, **kryształy**, **wagonik** (na
 | Beczki i skrzynie | `Stylized fantasy stack of wooden barrels and crates with iron bands, hand-painted texture style, game asset, isolated single object` |
 
 Pliki wrzuć do `public/models/`. Claude rozstawi je wokół planszy (np. zamiast zastępczych kryształów).
+
+## Tło pod stałą kamerę (2026-12-16)
+
+Kamera jest nieruchoma i patrzy z góry pod kątem ok. 45°, więc tło musi być namalowane **z tej samej perspektywy**,
+z **pustym, ciemnym środkiem** (tam stoi plansza 3D). Opis, który dał dobry wynik w ChatGPT (dołączony obrazek menu jako wzór stylu):
+
+```
+Create a background painting for a 3D fantasy chess game. Use the art style of the attached image: hand-painted, stylized fantasy game art, rich saturated colors, strong warm and cool lighting, painterly details.
+Scene: the inside of a huge dwarven mine shaft, seen FROM ABOVE, looking DOWN at about a 45-degree angle into the depth (a high, downward-looking camera, not an eye-level view).
+Composition: the CENTER (about 60% of the width, 15–85% of the height) stays EMPTY: only the dark abyss with a soft turquoise glow far below (a 3D chessboard goes there). Around the edges: rock walls going down, wooden scaffolding, platforms and ladders, mine rails with a cart, warm lanterns, purple crystals. Top: the far wall with walkways and small lights. Bottom: near rock edges falling into the abyss, turquoise glow, embers.
+Do NOT include: chessboard, chess pieces, characters, chains, text, logos, symbols, UI, vignette frame.
+Format: wide landscape, 16:9, high resolution.
+```
+Ten sam schemat posłuży dla aren pozostałych ras (zmienić tylko opis miejsca).

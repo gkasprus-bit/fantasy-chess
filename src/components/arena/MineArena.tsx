@@ -314,9 +314,12 @@ export function MineArena() {
       ))}
       <IronFrame />
       <CornerBlocks corners={chains} />
-      {chains.map((c, i) => (
-        <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
-      ))}
+      {/* Only the far chains: the near ones would run straight at the (fixed) camera and cut across the view. */}
+      {chains
+        .filter((c) => c.z < 0)
+        .map((c, i) => (
+          <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
+        ))}
 
       {/* The far cavern (painted picture) all around */}
       <Backdrop />

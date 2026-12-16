@@ -90,6 +90,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   nazwy ras na tabliczkach, znaczki „Białe/Czarne”, rasa białych zablokowana dla czarnych, na górze arena.
   Na telefonie pionowo portale układają się w siatkę 2×2.
 
+- Autor: dalej źle wyglądało. Powód: stare tło było namalowane z boku (na wysokości oczu), a kamera patrzy
+  z góry. Claude napisał opis dla ChatGPT (widok z góry pod kątem 45°, pusty ciemny środek na planszę).
+  **Nowe tło** od autora: `public/arenas/kopalnia-tlo.jpg` (oryginał w `modele-zrodlowe/kopalnia-tlo-z-gory.png`).
+  Usunięte przednie łańcuchy (szły prosto w kamerę i przecinały boki ekranu).
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
