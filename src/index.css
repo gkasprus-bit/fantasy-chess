@@ -723,3 +723,33 @@ body,
 .menu-btn span {
   font-weight: 600;
 }
+
+/* Buttons and labels in the same ornate letters as the titles (capitals, no joined letters) */
+.btn,
+.status,
+.menu-btn strong,
+.plate strong,
+.race-heading,
+.side-badge {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'dlig' 0,
+    'clig' 0;
+}
+
+/* The ornate letters are wider: on narrow phones the top row needs a bit less */
+@media (max-width: 520px) {
+  .hud {
+    gap: 30px;
+  }
+  .btn,
+  .status {
+    font-size: 11.5px;
+    padding: 0.62em 0.9em;
+  }
+}

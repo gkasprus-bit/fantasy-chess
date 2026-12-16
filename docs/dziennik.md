@@ -121,8 +121,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   z paskiem postępu, gdy wszystko wczytane: duży złoty napis **„WELCOME LOSERS”** (ok. 2,6 s),
   a dopiero potem armie ruszają z mostów (do tego czasu stoją w kolumnach). Tak przy każdym nowym meczu.
   Kod: `Welcome.tsx`, `beginEntrance` w `useChessGame.ts`.
-- **Czcionki fantasy:** tytuły i napisy w **Cinzel Decorative** (wielkie, zdobione litery), przyciski i etykiety
-  w **Cinzel**. Darmowe (licencja SIL OFL), dołączone do gry (pakiety `@fontsource`), działają bez internetu.
+- **Czcionki fantasy:** tytuły, przyciski, tabliczki ras i napisy w **Cinzel Decorative** (wielkie, zdobione litery);
+  drobne podpisy (np. „Wkrótce”) w spokojniejszym **Cinzel**. Darmowe (licencja SIL OFL), dołączone do gry (pakiety `@fontsource`), działają bez internetu.
 - Gdy armie staną na polach: napis **„Let the war begin!”** (w tym samym stylu). Na arenie bez mostów od razu po powitaniu.
 
 **Następny krok:**
