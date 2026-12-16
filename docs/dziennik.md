@@ -47,7 +47,20 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   - Szkielety z API liczą w metrach, a te ze strony w centymetrach; przypinanie broni działa teraz z oboma.
 - Gotowe obrazki pozostałych elfów w `meshy-robocze/` (wieża i król poprawione: bez złączonych pięści, bez postumentu).
 
+- Autor: pionek „elegancko wyszedł”. Claude zrobił przez API **pozostałe 5 elfów naraz** (ok. 313 kredytów):
+  - wieża (Obsydianowy strażnik): uderzenie w ziemię, cios pięściami, seria ciosów,
+  - skoczek (kryształoróg): chód konia, skok drapieżnika na wroga, 3 upadki zwierząt,
+  - goniec (Wyrocznia): 4 zaklęcia, porażenie prądem,
+  - hetman (Pani Cieni): pchnięcie, cięcie z dołu, podwójny atak,
+  - król (Król Cieni): mocne cięcie, cios z wyskoku, seria, zwykły atak.
+  Każdy ma też 2–3 reakcje na trafienie i upadki. **Mroczne elfy mają wszystkie 6 figur.** Zostało 395 kredytów.
+- Dziennik zadań Meshy to teraz `narzedzia/meshy-zadania.jsonl` (dopisywanie linii, bezpieczne przy wielu zadaniach naraz).
+
 **Następny krok:**
+- Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.
+- Animacje dla starszych postaci (krasnoludy, nieumarli).
+
+_(wcześniej tego dnia:)_
 - Reszta mrocznych elfów przez API (ok. 56 kredytów za postać, za zgodą autora).
 - Można też dorobić animacje starym postaciom (nowy szkielet przez API, ok. 20 kredytów za postać).
 

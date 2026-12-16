@@ -16,15 +16,15 @@
  *   node narzedzia/meshy.mjs animacje <name> <animation ids>
  *       new set of animations for a character made earlier (uses its saved skeleton)
  *
- * Every finished task is written to narzedzia/meshy-zadania.json (ids, credits used), so a later
+ * Every finished task is written to narzedzia/meshy-zadania.jsonl (ids, credits used), so a later
  * session can reuse a skeleton for new animations without paying for the model again.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { extname } from 'node:path'
 
 const BASE = 'https://api.meshy.ai'
-const LOG = 'narzedzia/meshy-zadania.json'
+const LOG = 'narzedzia/meshy-zadania.jsonl'
 const WORK = 'meshy-robocze'
 
 function apiKey() {
@@ -75,15 +75,17 @@ async function runTask(kind, body, label) {
   }
 }
 
+/** One line per finished task. Appending (not rewriting) is safe when several tasks run at once. */
 function log(entry) {
-  const all = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
-  all.push(entry)
-  writeFileSync(LOG, JSON.stringify(all, null, 2) + '\n')
+  appendFileSync(LOG, JSON.stringify(entry) + '\n')
+}
+
+function readLog() {
+  return existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []
 }
 
 function lastTask(label, kind) {
-  const all = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
-  return all.filter((e) => e.label === label && e.kind === kind).at(-1)
+  return readLog().filter((e) => e.label === label && e.kind === kind).at(-1)
 }
 
 async function download(url, file) {

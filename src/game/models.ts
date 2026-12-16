@@ -111,6 +111,12 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       aimTurn: -90,
       attachments: [{ url: ELF_BOW, bone: 'mixamorigLeftHand', size: 0.75, grip: [0, 0, 0], position: [0, 8, 3], rotation: [90, 90, 0] }],
     },
+    // Made by Claude through the Meshy API, each with its own kind of attack (several variants)
+    r: { url: '/models/elfy-wieza.glb', height: 1.0 },
+    n: { url: '/models/elfy-skoczek.glb', height: 1.05 },
+    b: { url: '/models/elfy-goniec.glb', height: 1.05 },
+    q: { url: '/models/elfy-hetman.glb', height: 1.15 },
+    k: { url: '/models/elfy-krol.glb', height: 1.3 },
   },
 }
 
