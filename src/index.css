@@ -692,3 +692,34 @@ body,
     transform: scale(1.12);
   }
 }
+
+/* ---------- Fonts: ornate Cinzel Decorative for titles, Cinzel for buttons and labels ---------- */
+.game-title {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-weight: 900;
+  /* Capitals: this font's most ornate (and most readable) letters */
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  /* The font would join some letters (e.g. "HE") into one fancy sign; keep them readable */
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'dlig' 0,
+    'clig' 0;
+}
+
+.btn,
+.status,
+.menu-btn,
+.plate strong,
+.race-heading,
+.side-badge,
+.loading-text,
+.matchup {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+}
+
+.menu-btn span {
+  font-weight: 600;
+}
