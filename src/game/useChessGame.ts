@@ -182,12 +182,15 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     setVersion((v) => v + 1)
   }, [])
 
-  /** Sends the waiting armies marching onto the board (after the welcome message). */
-  const beginEntrance = useCallback(() => {
+  /**
+   * Sends the waiting armies marching onto the board (after the welcome message).
+   * Returns in how many milliseconds (real time) everyone will be standing on their squares.
+   */
+  const beginEntrance = useCallback((): number => {
     const waiting = piecesRef.current.filter((p) => p.motion?.kind === 'enter' && !Number.isFinite(p.motion.start))
     if (!waiting.length) {
       if (!Number.isFinite(busyUntil.current)) busyUntil.current = 0
-      return
+      return 0
     }
     const factor = SPEED_FACTOR[speedRef.current] || 1
     const motions = planEntrance(piecesRef.current, gameNow(), factor)
@@ -195,6 +198,7 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     busyUntil.current = Math.max(...[...motions.values()].map((m) => m.end))
     piecesRef.current = next
     setPieces(next)
+    return (busyUntil.current - gameNow()) / TIME_SCALE
   }, [])
 
   const status: GameStatus = {

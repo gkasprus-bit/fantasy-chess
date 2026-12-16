@@ -665,7 +665,7 @@ body,
 
 /* The big message: grows in with a golden glow, holds, then fades away */
 .welcome-title {
-  font-size: clamp(2.2rem, 7vw, 5.2rem);
+  font-size: clamp(1.9rem, 6vw, 4.5rem);
   animation: welcome 2.6s ease-in-out forwards;
 }
 

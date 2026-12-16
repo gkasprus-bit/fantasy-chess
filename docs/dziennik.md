@@ -121,6 +121,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   z paskiem postępu, gdy wszystko wczytane: duży złoty napis **„WELCOME LOSERS”** (ok. 2,6 s),
   a dopiero potem armie ruszają z mostów (do tego czasu stoją w kolumnach). Tak przy każdym nowym meczu.
   Kod: `Welcome.tsx`, `beginEntrance` w `useChessGame.ts`.
+- Gdy armie staną na polach: napis **„Let the war begin!”** (w tym samym stylu). Na arenie bez mostów od razu po powitaniu.
 
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
