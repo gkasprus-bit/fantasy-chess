@@ -1,5 +1,5 @@
-import type { Square } from 'chess.js'
-import { squareToPosition } from './coords'
+import type { Color, Square } from 'chess.js'
+import { SQUARE, squareToPosition } from './coords'
 
 /**
  * "Choreography": where a piece stands, which way it looks and what it is doing
@@ -72,6 +72,16 @@ export type Motion =
       /** Shoots from its own square instead of walking up to the victim */
       ranged: boolean
     }
+  | {
+      /** Walking onto the board along a path (the entrance over the bridges before a match) */
+      kind: 'enter'
+      from: Square
+      to: Square
+      path: [number, number][]
+      start: number
+      end: number
+      speed: number
+    }
 
 /** A captured piece playing its death before it disappears. */
 export type Dying = { attackerFrom: Square; hit: number; vanishStart: number; vanishEnd: number }
@@ -129,6 +139,54 @@ export function planCapture(
     motion: { kind: 'capture', from, to, victim, start, end: Math.max(stepEnd, vanishEnd), times, strike: [px, pz], ranged },
     dying: { attackerFrom: from, hit, vanishStart, vanishEnd },
   }
+}
+
+/** Where the bridges meet the board (see the mine arena) and how the armies march in. */
+export const ENTRANCE = {
+  /** Half the width of the board with its iron frame: the bridges start there */
+  edge: 4 * SQUARE + 0.6,
+  /** The bridges are on the left (White) and right (Black), between the first two ranks of each side */
+  laneZ: { w: 3 * SQUARE, b: -3 * SQUARE } as Record<Color, number>,
+  side: { w: -1, b: 1 } as Record<Color, number>,
+  /** Gap between pieces in the marching column */
+  spacing: 1.0,
+  /** Marching pace (faster than a normal step, it's a parade, not a duel) */
+  speed: 2.3,
+}
+
+const pathLength = (path: [number, number][]) => path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0)
+
+/**
+ * The entrance before a match: each army stands in a column on its bridge, then marches onto
+ * the board along the lane between its first two ranks; every piece turns off at its own file.
+ * The pieces with the farthest squares lead, so nobody walks through anyone already standing.
+ */
+export function planEntrance(pieces: { id: string; color: Color; square: Square }[], start: number, factor: number): Map<string, Motion> {
+  const out = new Map<string, Motion>()
+  for (const color of ['w', 'b'] as Color[]) {
+    const side = ENTRANCE.side[color]
+    const lane = ENTRANCE.laneZ[color]
+    // Farthest from this army's bridge first; on the same file, the back rank first.
+    const army = pieces
+      .filter((p) => p.color === color)
+      .sort((a, b) => {
+        const [ax, az] = squareToPosition(a.square)
+        const [bx, bz] = squareToPosition(b.square)
+        return side * ax - side * bx || Math.abs(bz) - Math.abs(az)
+      })
+    army.forEach((p, i) => {
+      const [x, z] = squareToPosition(p.square)
+      const path: [number, number][] = [
+        [side * (ENTRANCE.edge + (i + 1) * ENTRANCE.spacing), lane],
+        [side * ENTRANCE.edge, lane],
+        [x, lane],
+        [x, z],
+      ]
+      const speed = ENTRANCE.speed / factor
+      out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start, end: start + (pathLength(path) / speed) * 1000, speed })
+    })
+  }
+  return out
 }
 
 export type Pose = {
@@ -208,6 +266,31 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
   }
 
   if (!motion || now >= motion.end) return rest
+
+  if (motion.kind === 'enter') {
+    // Steady march along the path: find the segment we are on.
+    const path = motion.path
+    let d = Math.max(0, ((now - motion.start) / 1000) * motion.speed)
+    for (let i = 1; i < path.length; i++) {
+      const [ax, az] = path[i - 1]
+      const [bx, bz] = path[i]
+      const len = Math.hypot(bx - ax, bz - az)
+      if (d <= len || i === path.length - 1) {
+        const t = len > 0 ? Math.min(d / len, 1) : 1
+        return {
+          ...rest,
+          x: ax + (bx - ax) * t,
+          z: az + (bz - az) * t,
+          yaw: len > 0.01 ? yawTo(bx - ax, bz - az) : rest.yaw,
+          phase: 'walk',
+          phaseSeconds: (motion.end - motion.start) / 1000,
+          speed: motion.speed,
+        }
+      }
+      d -= len
+    }
+    return rest
+  }
   const [fx, fz] = squareToPosition(motion.from)
   const [tx, tz] = squareToPosition(motion.to)
 

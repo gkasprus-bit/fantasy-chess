@@ -4,7 +4,9 @@ import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
+  CatmullRomCurve3,
   InstancedMesh,
+  TubeGeometry,
   Object3D,
   BackSide,
   CanvasTexture,
@@ -18,6 +20,7 @@ import {
 } from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
+import { ENTRANCE } from '../../game/choreography'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
@@ -302,6 +305,75 @@ function Abyss() {
   )
 }
 
+/** Length of each bridge, from the board's edge out into the cavern */
+const BRIDGE_LENGTH = 24
+const BRIDGE_WIDTH = 1.7
+
+/**
+ * A wooden rope bridge from the board's edge out into the cavern (the armies march in over it).
+ * `side` is -1 for the left (White) bridge, 1 for the right (Black) one; `z` is where along the edge it starts.
+ */
+function Bridge({ side, z }: { side: number; z: number }) {
+  const wood = usePbr('Wood098', [0.3, 1])
+  const plankStep = 0.36
+  const planks = useMemo(() => {
+    const out: [number, number, number][] = []
+    for (let d = plankStep / 2; d < BRIDGE_LENGTH; d += plankStep) out.push([side * (SLAB + d), 0.06, z])
+    return out
+  }, [side, z])
+  const postStep = 2
+  const posts = useMemo(() => {
+    const out: [number, number, number][] = []
+    for (let d = 0.2; d <= BRIDGE_LENGTH; d += postStep) for (const e of [-1, 1]) out.push([side * (SLAB + d), 0.42, z + e * (BRIDGE_WIDTH / 2 + 0.05)])
+    return out
+  }, [side, z])
+  // Rope handrails: hanging a little between the posts.
+  const ropes = useMemo(
+    () =>
+      [-1, 1].map((e) => {
+        const points: Vector3[] = []
+        for (let d = 0.2; d <= BRIDGE_LENGTH; d += 0.25) {
+          const between = ((d - 0.2) % postStep) / postStep
+          points.push(new Vector3(side * (SLAB + d), 0.78 - Math.sin(Math.PI * between) * 0.12, z + e * (BRIDGE_WIDTH / 2 + 0.05)))
+        }
+        return new TubeGeometry(new CatmullRomCurve3(points), points.length * 2, 0.025, 5)
+      }),
+    [side, z],
+  )
+  const middle = side * (SLAB + BRIDGE_LENGTH / 2)
+  return (
+    <group>
+      <Copies spots={planks}>
+        <boxGeometry args={[plankStep - 0.05, 0.08, BRIDGE_WIDTH]} />
+        <meshStandardMaterial {...wood} color="#9a6a45" />
+      </Copies>
+      {/* Two long beams carrying the planks */}
+      {[-1, 1].map((e) => (
+        <mesh key={e} position={[middle, -0.06, z + e * (BRIDGE_WIDTH / 2 - 0.15)]}>
+          <boxGeometry args={[BRIDGE_LENGTH, 0.16, 0.18]} />
+          <meshStandardMaterial {...wood} color="#5e3f28" />
+        </mesh>
+      ))}
+      <Copies spots={posts}>
+        <boxGeometry args={[0.1, 0.8, 0.1]} />
+        <meshStandardMaterial {...wood} color="#6e4a30" />
+      </Copies>
+      {ropes.map((geometry, i) => (
+        <mesh key={i} geometry={geometry}>
+          <meshStandardMaterial color="#8a6a44" roughness={1} />
+        </mesh>
+      ))}
+      {/* A small glowing lantern on each post next to the board */}
+      {[-1, 1].map((e) => (
+        <mesh key={e} position={[side * (SLAB + 0.2), 0.95, z + e * (BRIDGE_WIDTH / 2 + 0.05)]}>
+          <boxGeometry args={[0.16, 0.2, 0.16]} />
+          <meshStandardMaterial color="#ffb45a" emissive="#ff9a35" emissiveIntensity={3} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 /**
  * The hanging part of the arena: the thick platform under the board, its iron frame,
  * corner blocks and the four chains. Scene.tsx puts it (with the board and pieces) into a
@@ -345,6 +417,9 @@ export function MinePlatform() {
       {chains.map((c, i) => (
         <Chain key={i} from={[c.x, 0.75, c.z]} to={c.to} />
       ))}
+      {/* The bridges the armies march in over: White's on the left, Black's on the right */}
+      <Bridge side={ENTRANCE.side.w} z={ENTRANCE.laneZ.w} />
+      <Bridge side={ENTRANCE.side.b} z={ENTRANCE.laneZ.b} />
     </>
   )
 }

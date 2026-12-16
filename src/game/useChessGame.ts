@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
-import { planCapture, planMove, type Dying, type Motion } from './choreography'
+import { planCapture, planEntrance, planMove, type Dying, type Motion } from './choreography'
 import { now as gameNow, TIME_SCALE } from './time'
 import { effectsForMotion, instantCaptureEffects, type EffectEvent } from './effects'
 import { characterModel } from './models'
@@ -160,12 +160,23 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
 
   const clearSelection = useCallback(() => setSelected(null), [])
 
-  const newGame = useCallback(() => {
+  /** Starts a new game. With `entrance`, the armies first march onto the board over the bridges. */
+  const newGame = useCallback((entrance = false) => {
     timers.current.forEach(clearTimeout)
     timers.current = []
     busyUntil.current = 0
     chessRef.current = new Chess()
-    setPieces(initialPieces(chessRef.current))
+    let fresh = initialPieces(chessRef.current)
+    const factor = SPEED_FACTOR[speedRef.current]
+    if (entrance && factor > 0) {
+      const now = gameNow()
+      const motions = planEntrance(fresh, now, factor)
+      fresh = fresh.map((p) => ({ ...p, motion: motions.get(p.id) }))
+      // No moves until everyone has arrived.
+      busyUntil.current = Math.max(...[...motions.values()].map((m) => m.end))
+    }
+    piecesRef.current = fresh
+    setPieces(fresh)
     setEffects([])
     setSelected(null)
     setLastMove(null)

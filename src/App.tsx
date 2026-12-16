@@ -4,6 +4,7 @@ import { Scene } from './components/Scene'
 import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
+import { arenaFor } from './game/arenas'
 import { defaultQuality, type Quality } from './game/quality'
 
 function statusText(s: GameStatus): string {
@@ -54,7 +55,7 @@ export default function App() {
         onBack={() => setScreen('menu')}
         onStart={(races) => {
           setSettings((prev) => ({ ...prev, races }))
-          game.newGame()
+          game.newGame(arenaFor(races.w).entrance)
           setScreen('game')
         }}
       />
@@ -69,7 +70,7 @@ export default function App() {
           Menu
         </button>
         <div className="status">{statusText(game.status)}</div>
-        <button className="btn" onClick={game.newGame}>
+        <button className="btn" onClick={() => game.newGame(arenaFor(settings.races.w).entrance)}>
           Nowa gra
         </button>
       </div>

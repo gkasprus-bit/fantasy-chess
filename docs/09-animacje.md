@@ -109,3 +109,10 @@ Pliki: `src/game/effects.ts` (kiedy i gdzie), `src/components/Effects.tsx` (czą
 4. Gdy test się spodoba, robimy tak samo z kolejnymi postaciami.
 
 W kodzie: React Three Fiber + `useAnimations` z biblioteki Drei odtwarza animacje z plików GLB.
+
+## Wejście armii przed meczem (2026-12-16)
+
+Na arenach z mostami (`entrance: true` w `src/game/arenas.ts`, na razie kopalnia) każda nowa gra zaczyna się
+od wejścia: armia stoi w kolumnie na swoim moście (białe z lewej, czarne z prawej), maszeruje (2,3 jednostki/s)
+pasem między dwoma pierwszymi rzędami i każda figura skręca na swoje pole. Pierwsze idą figury z najdalszych pól,
+żeby nikt nie przechodził przez już stojących. Ruch typu `enter` w `choreography.ts`.

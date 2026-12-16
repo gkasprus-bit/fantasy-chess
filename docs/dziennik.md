@@ -111,6 +111,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Autor: **nowa nazwa gry: „Fantasy Chess”**. Tytuł w menu w tym samym stylu co przyciski: złote litery,
   zawijasy po bokach, ozdobna linia z fioletowym kamieniem pod spodem. Tytuł karty przeglądarki też zmieniony.
 
+- **Wejście armii po mostach:** w kopalni do planszy prowadzą dwa drewniane mosty linowe (lewy dla białych,
+  prawy dla czarnych, między dwoma pierwszymi rzędami każdej strony). Przed meczem armie stoją w kolumnie
+  na moście, wmaszerowują na planszę i każda figura skręca na swoje pole (najdalsze idą pierwsze).
+  Ok. 9 s; przy „Animacje: szybkie” krócej, przy „wyłączone” bez wejścia. Ruchy są zablokowane do końca wejścia.
+  Kod: `planEntrance` i `ENTRANCE` w `choreography.ts`, `Bridge` w `MineArena.tsx`, `entrance` w `arenas.ts`.
+
 **Następny krok:**
 - Animacje dla starszych postaci, broń dla elfów, poprawa stylu elfów, szkielet dzika (gdy będą kredyty).
 - Broń dla elfów (kostur gońca, włócznia hetmana, miecz króla), ok. 30 kredytów za sztukę.

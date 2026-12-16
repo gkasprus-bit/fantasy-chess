@@ -11,12 +11,13 @@ export type ArenaInfo = {
   name: string
   /** Look of the board squares */
   board: 'wood' | 'stone'
-  /** How far the player may zoom the camera out (keeps the camera inside a cave) */
+  /** Has bridges: the armies march in over them before the match */
+  entrance: boolean
 }
 
 export const ARENAS: Record<ArenaId, ArenaInfo> = {
-  default: { id: 'default', name: 'Sala treningowa', board: 'wood' },
-  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone' },
+  default: { id: 'default', name: 'Sala treningowa', board: 'wood', entrance: false },
+  mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone', entrance: true },
 }
 
 const ARENA_FOR_RACE: Partial<Record<RaceId, ArenaId>> = {

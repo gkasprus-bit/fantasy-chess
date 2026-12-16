@@ -31,6 +31,7 @@ export function effectsForMotion(m: Motion): EffectEvent[] {
   if (m.kind === 'move') {
     return m.hop ? [event('landing', m.end, tx, GROUND, tz)] : [event('step', m.end, tx, GROUND, tz)]
   }
+  if (m.kind === 'enter') return []
 
   const { times } = m
   const [vx, vz] = squareToPosition(m.victim)
