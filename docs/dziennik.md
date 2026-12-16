@@ -16,6 +16,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Arena mówi, jakie ma wejście (`entrance` w `arenas.ts`). W kopalni wszystko po staremu (sprawdzone).
 - Autor: plansza na cmentarzu za ciemna → mocniejszy księżyc i światło otoczenia, cieplejsza lampa nad ołtarzem
   i nowy **snop księżycowego światła** (reflektor) z góry prosto na planszę.
+- Projekt wysłany na **GitHub**: prywatne repozytorium https://github.com/gkasprus-bit/fantasy-chess (gałąź `main`).
+  Program `gh` był pobrany tylko do folderu tymczasowego; jeśli zniknie, do kolejnych wysyłek trzeba go pobrać
+  i zalogować ponownie (`gh auth login --web`, kod wpisuje autor na github.com/login/device).
 
 ### Stan na koniec sesji (czytaj najpierw)
 
