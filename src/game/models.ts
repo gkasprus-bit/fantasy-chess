@@ -45,6 +45,14 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
         { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.95, grip: [0, 0.72, 0], position: [0, 12.5, 2], rotation: [-90, 90, 0], turn: -45 },
       ],
     },
+    q: {
+      url: '/models/Meshy_AI_Dwarf_Chess_Queen_Rigged_20261215_animate.glb',
+      height: 1.15,
+    },
+    b: {
+      url: '/models/Meshy_AI_dwarf_bishop_rigged_20261215_animate.glb',
+      height: 1.05,
+    },
     // Knight: a dwarf riding a mountain ram (four-legged skeleton)
     n: {
       url: '/models/Meshy_AI_Dwarf_Ram_Knight_Rig_20261215_animate.glb',
@@ -54,6 +62,18 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     r: {
       url: '/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb',
       height: 1.05,
+    },
+  },
+  undead: {
+    // Pawn: a corpse crawling on all fours like a spider (generic skeleton, no animations yet)
+    p: {
+      url: '/models/Meshy_AI_Undead_Pawn_Rigged_v2_20261216_animate.glb',
+      height: 0.55,
+    },
+    // Rook: a golem of gravestones and bones with a crypt tower on its back
+    r: {
+      url: '/models/Meshy_AI_undead_rook_golem_rig_20261216_animate.glb',
+      height: 1.0,
     },
   },
 }

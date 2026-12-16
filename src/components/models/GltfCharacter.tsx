@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { Phase } from '../../game/choreography'
 import type { Attachment as AttachmentSpec } from '../../game/models'
 import { Attachment } from './Attachment'
+import { limitBrightness } from './limitBrightness'
 import { TIME_SCALE } from '../../game/time'
 
 /**
@@ -82,9 +83,11 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
       if (!mesh.isMesh) return
       mesh.castShadow = true
       mesh.receiveShadow = true
-      if (tintColor && mesh.material instanceof MeshStandardMaterial) {
+      // Every copy gets its own material, so tinting and the brightness cap never touch the shared one.
+      if (mesh.material instanceof MeshStandardMaterial) {
         const material = mesh.material.clone()
-        material.color.multiply(tintColor)
+        if (tintColor) material.color.multiply(tintColor)
+        limitBrightness(material)
         mesh.material = material
       }
     })

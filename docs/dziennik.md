@@ -14,6 +14,17 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   hetman **Królowa Całunu**, król **Król Kurhanu**. Poświata zielona, nie lodowa (żeby nie przypominać Blizzarda).
 - Opisy do Meshy: `13-postacie-nieumarli.md`.
 
+- Autor wrzucił 4 modele, wszystkie w grze (tekstury zmniejszone skryptem):
+  - **hetman krasnoludów** (ruda, z koroną): chód, bieg, atak (cięcie), spoczynek,
+  - **goniec krasnoludów** (kapłan run): tylko chód i bieg,
+  - **wieża nieumarłych** (Grobowiec): chód, bieg, cios pięściami,
+  - **pionek nieumarłych** (Pełzacz, jak pająk): wygląda świetnie, ale **nie ma żadnych animacji**
+    i ma nietypowy szkielet (nie Mixamo, nie czworonóg), więc na razie sunie i pada zastępczo.
+- Naprawiony błąd: przy niektórych postaciach (goniec, król) pojawiała się **wielka biała kula**.
+  To kilka pikseli w brodzie odbijało światło z prawie nieskończoną jasnością, a efekt poświaty
+  robił z nich kulę. Jasność postaci jest teraz ograniczona (`limitBrightness.ts`).
+- Krasnoludy mają już wszystkie 6 figur.
+
 **Następny krok:**
 - Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.
 

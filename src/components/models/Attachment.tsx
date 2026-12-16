@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { createPortal } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Box3, Color, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three'
+import { limitBrightness } from './limitBrightness'
 import type { Attachment as AttachmentSpec } from '../../game/models'
 
 type Props = {
@@ -26,9 +27,11 @@ export function Attachment({ spec, bone, boneScale, characterHeight, tint }: Pro
       const mesh = child as Mesh
       if (!mesh.isMesh) return
       mesh.castShadow = true
-      if (tintColor && mesh.material instanceof MeshStandardMaterial) {
+      // Every copy gets its own material, so tinting and the brightness cap never touch the shared one.
+      if (mesh.material instanceof MeshStandardMaterial) {
         const material = mesh.material.clone()
-        material.color.multiply(tintColor)
+        if (tintColor) material.color.multiply(tintColor)
+        limitBrightness(material)
         mesh.material = material
       }
     })
