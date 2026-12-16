@@ -19,6 +19,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Projekt wysłany na **GitHub**: prywatne repozytorium https://github.com/gkasprus-bit/fantasy-chess (gałąź `main`).
   Program `gh` był pobrany tylko do folderu tymczasowego; jeśli zniknie, do kolejnych wysyłek trzeba go pobrać
   i zalogować ponownie (`gh auth login --web`, kod wpisuje autor na github.com/login/device).
+- Gra działa w przeglądarce: **https://gkasprus-bit.github.io/fantasy-chess/** (GitHub Pages, repozytorium publiczne).
+  Po każdym wysłaniu na `main` GitHub sam buduje i publikuje grę (`.github/workflows/pages.yml`, ok. 1 min).
+  Ścieżki plików z `public/` idą przez `asset()` (`src/assetUrl.ts`), bo strona jest pod `/fantasy-chess/`.
+- Na GitHubie pojawił się zapis od **Rafała** (testowa linijka w `docs/01-wizja-gry.md`, sprawdzał dostęp do edycji).
+  Zostawiona; autor zdecyduje, czy ją usunąć.
 
 ### Stan na koniec sesji (czytaj najpierw)
 

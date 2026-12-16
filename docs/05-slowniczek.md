@@ -68,3 +68,4 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |
+- **GitHub Pages** – darmowy hosting stron od GitHuba; nasza gra jest pod https://gkasprus-bit.github.io/fantasy-chess/. **GitHub Actions** – automat na GitHubie, który po każdym wysłaniu sam buduje grę i ją publikuje.
