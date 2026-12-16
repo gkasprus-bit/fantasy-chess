@@ -29,6 +29,10 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Opisy do Meshy dla **mrocznych elfów**: `14-postacie-mroczne-elfy.md` (popielata skóra, białe włosy,
   czarny obsydian, fiolet i srebro; celowo inaczej niż nocne elfy z WoW).
 
+- Autor zapytał, czy Claude może sam robić modele w Meshy. Tak, przez **API** (wymaga planu Pro).
+  Opis, koszty (ok. 50 kredytów za postać) i numery animacji: `15-meshy-api.md`.
+  Przygotowany plik `.env.local` na klucz (poza gitem). Autor wkleja tam klucz sam, nie na czacie.
+
 **Następny krok:**
 - Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.
 

@@ -59,6 +59,9 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Ambient occlusion (AO)** | Przyciemnienie zakamarków i miejsc styku, które dodaje obrazowi głębi. Najdroższy efekt w grze, na niskiej grafice wyłączony. |
 | **Klatki na sekundę (FPS)** | Ile razy na sekundę gra rysuje nowy obraz. 60 to płynnie, poniżej 30 widać szarpanie. |
 | **Ostrość obrazu (pixel ratio)** | Ile punktów gra rysuje na jeden punkt ekranu. Telefony mają 3; rysowanie 1,5 to 4 razy mniej pracy, a na oko prawie bez różnicy. |
+| **API** | „Wejście dla programów”: sposób, w jaki program rozmawia z usługą (np. Meshy) bez klikania na stronie. |
+| **Klucz API** | Tajny kod, który pozwala programowi korzystać z usługi na twoim koncie. Działa jak hasło. |
+| **Kredyty** | Wirtualna waluta w Meshy: każda operacja (model, szkielet, animacja) zużywa ich trochę. |
 | **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |

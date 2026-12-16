@@ -1,0 +1,46 @@
+# Meshy przez API: Claude robi modele sam
+
+API to „wejście dla programów”: program Claude'a wysyła polecenia prosto do Meshy, zamiast klikać na stronie.
+Dokumentacja Meshy: https://docs.meshy.ai/en (stan z 2026-12-16).
+
+## Dostęp
+
+- API wymaga planu **Pro lub wyższego** (plany Free i Starter nie mogą tworzyć kluczy).
+- Klucz tworzy się na stronie https://www.meshy.ai/developers/keys (pokazuje się tylko raz, skopiuj go od razu).
+- Klucz jest jak hasło. **Nie wklejamy go na czacie ani do dokumentów.** Leży w pliku `.env.local`
+  w folderze projektu (`MESHY_API_KEY=...`). Ten plik jest w `.gitignore`, więc nigdy nie trafi do gita.
+- W ustawieniach klucza można ustawić **miesięczny limit kredytów**. Warto, dla bezpieczeństwa.
+
+## Jak Claude robi jedną postać
+
+1. **Obrazek** z opisu (Nano Banana, 3 kredyty). Claude pokazuje go autorowi, a autor akceptuje albo prosi o poprawki.
+2. **Model 3D z obrazka** (meshy-7.5, tekstura 2K, od razu odchudzony do ok. 8 000 ścian, poza A, 30 kredytów).
+3. **Szkielet**: człowiek (Mixamo) albo **czworonóg**, oba są możliwe (5 kredytów). Dostajemy też chód i bieg.
+4. **Animacje** z biblioteki, kilka naraz w jednym pliku (3 kredyty za każdą). Na przykład: Idle, atak,
+   reakcja na trafienie, śmierć.
+5. Pobranie pliku, zmniejszenie tekstur skryptem, dodanie do gry i zrzut ekranu do oceny.
+
+**Koszt jednej postaci: ok. 50 kredytów** (obrazek 3 + model 30 + szkielet 5 + 4 animacje 12).
+Cała rasa (6 postaci) to ok. 300 kredytów, a broń ok. 35 kredytów za sztukę.
+Przed każdą partią Claude podaje koszt i czeka na zgodę.
+
+## Przydatne numery animacji (z biblioteki Meshy)
+
+| Numer | Nazwa | Do czego |
+|---|---|---|
+| 0 | Idle | spoczynek |
+| 4 | Attack | atak bronią |
+| 97 | Left_Slash | cięcie |
+| 242 | Charged_Slash | mocne cięcie |
+| 214 | Punch_Forward_with_Both_Fists | cios pięściami (golemy) |
+| 178 | Hit_Reaction | reakcja na trafienie |
+| 8 | Dead | śmierć |
+| 187 | Knock_Down | upadek |
+
+Dla czworonogów są osobne animacje (np. koń, pies, kot). Claude sprawdzi ich numery w bibliotece przed użyciem.
+
+## Uwagi
+
+- Model `meshy-7` do **tworzenia kształtu** znika 31.12.2026. Używamy `meshy-7.5` (do tekstur `meshy-7` zostaje).
+- Pliki z wynikami są dostępne do pobrania tylko przez kilka dni, więc Claude pobiera je od razu.
+- Limity planu Pro: 10 zadań naraz.
