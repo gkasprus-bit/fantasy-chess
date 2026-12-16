@@ -1,7 +1,7 @@
 import { asset } from '../../assetUrl'
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, Lightformer, RoundedBox, useTexture } from '@react-three/drei'
+import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -9,11 +9,7 @@ import {
   Group,
   InstancedMesh,
   Object3D,
-  BackSide,
-  CanvasTexture,
-  RepeatWrapping,
   Matrix4,
-  SRGBColorSpace,
   PointLight,
   Points,
   Quaternion,
@@ -22,6 +18,7 @@ import {
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE } from '../../game/choreography'
+import { Backdrop } from './Backdrop'
 import { usePbr } from './pbr'
 import { makeRock } from './rock'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -225,67 +222,6 @@ function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
   )
 }
 
-/** The painted picture of the cavern seen from the side (made with ChatGPT), in public/arenas/. */
-const BACKDROP_URL = asset('/arenas/kopalnia-panorama.jpg')
-const BACKDROP_RADIUS = 34
-
-/**
- * The picture's left and right edges show different things, so where they meet there would be
- * a hard line. This blends the right edge into a mirrored copy of the left edge, so the two
- * edges continue smoothly into each other.
- */
-function blendSeam(image: HTMLImageElement): HTMLCanvasElement {
-  const w = image.width
-  const h = image.height
-  const band = Math.round(w * 0.1)
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const g = canvas.getContext('2d')!
-  g.drawImage(image, 0, 0)
-  const strip = document.createElement('canvas')
-  strip.width = band
-  strip.height = h
-  const sg = strip.getContext('2d')!
-  sg.translate(band, 0)
-  sg.scale(-1, 1)
-  sg.drawImage(image, 0, 0, band, h, 0, 0, band, h)
-  sg.setTransform(1, 0, 0, 1, 0, 0)
-  const fade = sg.createLinearGradient(0, 0, band, 0)
-  fade.addColorStop(0, 'rgba(0,0,0,0)')
-  fade.addColorStop(1, 'rgba(0,0,0,1)')
-  sg.globalCompositeOperation = 'destination-in'
-  sg.fillStyle = fade
-  sg.fillRect(0, 0, band, h)
-  g.drawImage(strip, w - band, 0)
-  return canvas
-}
-
-/**
- * The far cavern: the painted picture wrapped all the way around the scene, like wallpaper
- * on a huge cylinder, so there is something to see whichever way the camera turns.
- * The middle of the picture is in front of the player; its edges meet behind.
- */
-function Backdrop() {
-  const picture = useTexture(BACKDROP_URL)
-  const texture = useMemo(() => {
-    const t = new CanvasTexture(blendSeam(picture.image as HTMLImageElement))
-    t.colorSpace = SRGBColorSpace
-    t.wrapS = RepeatWrapping
-    // Seen from inside the cylinder the picture would be flipped; -1 turns it the right way round.
-    t.repeat.set(-1, 1)
-    t.needsUpdate = true
-    return t
-  }, [picture])
-  // Keep the picture's 2:1 shape: circumference = 2 x height.
-  const height = Math.PI * BACKDROP_RADIUS
-  return (
-    <mesh position={[0, -12, 0]} raycast={() => null}>
-      <cylinderGeometry args={[BACKDROP_RADIUS, BACKDROP_RADIUS, height, 96, 1, true]} />
-      <meshBasicMaterial map={texture} side={BackSide} fog={false} toneMapped={false} color={[0.85, 0.85, 0.85]} />
-    </mesh>
-  )
-}
 
 /** The depth under the board: a glow far below and layers of glowing mist, so the abyss looks deep. */
 function Abyss() {
@@ -467,7 +403,7 @@ export function MineArena() {
       </Environment>
 
       {/* The far cavern (painted picture) all around */}
-      <Backdrop />
+      <Backdrop url={asset('/arenas/kopalnia-panorama.jpg')} radius={34} y={-12} brightness={0.85} />
       <Abyss />
       <FloatingRocks />
 

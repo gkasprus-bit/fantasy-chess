@@ -6,6 +6,7 @@ import {
   BackSide,
   BoxGeometry,
   BufferAttribute,
+  CanvasTexture,
   Color,
   CylinderGeometry,
   ExtrudeGeometry,
@@ -14,6 +15,8 @@ import {
   Object3D,
   PointLight,
   Points,
+  RingGeometry,
+  SRGBColorSpace,
   Shape,
   SphereGeometry,
   type BufferGeometry,
@@ -23,6 +26,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { CRYPTS, ENTRANCE } from '../../game/choreography'
+import { Backdrop } from './Backdrop'
+import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 import { CarvedRim } from './MineArena'
@@ -65,38 +70,12 @@ function Sky() {
     g.setAttribute('color', new BufferAttribute(colors, 3))
     return g
   }, [])
-  const stars = useMemo(() => {
-    const arr = new Float32Array(600 * 3)
-    for (let i = 0; i < 600; i++) {
-      const a = rand(i) * Math.PI * 2
-      const h = 0.15 + rand(i + 1000) * 0.85
-      const r = Math.sqrt(1 - h * h)
-      arr.set([Math.cos(a) * r * 85, h * 85, Math.sin(a) * r * 85], i * 3)
-    }
-    return arr
-  }, [])
+  // The painted panorama (moon, clouds, far ruins) covers the view all around; this dark dome
+  // only fills the opening above it, if the camera ever looks that high.
   return (
-    <>
-      <mesh geometry={geometry} raycast={() => null}>
-        <meshBasicMaterial vertexColors side={BackSide} fog={false} toneMapped={false} />
-      </mesh>
-      <points raycast={() => null}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[stars, 3]} />
-        </bufferGeometry>
-        <pointsMaterial map={dot()} size={0.9} color="#dfe8ff" transparent depthWrite={false} fog={false} toneMapped={false} />
-      </points>
-      {/* The moon: a pale disc with a wide soft glow */}
-      <group position={[-26, 34, -58]}>
-        <sprite scale={[34, 34, 1]} raycast={() => null}>
-          <spriteMaterial map={dot()} color={[0.35, 0.45, 0.4]} blending={AdditiveBlending} depthWrite={false} fog={false} toneMapped={false} />
-        </sprite>
-        <mesh raycast={() => null}>
-          <circleGeometry args={[4.2, 40]} />
-          <meshBasicMaterial color={[1.6, 1.65, 1.5]} fog={false} toneMapped={false} />
-        </mesh>
-      </group>
-    </>
+    <mesh geometry={geometry} raycast={() => null}>
+      <meshBasicMaterial vertexColors side={BackSide} fog={false} toneMapped={false} />
+    </mesh>
   )
 }
 
@@ -286,6 +265,52 @@ function Crypt({ x }: { x: number }) {
   )
 }
 
+/** A see-through strip that fades from `color` at one end to nothing at the other (for mist). */
+function fadeTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 4
+  canvas.height = 128
+  const g = canvas.getContext('2d')!
+  const fade = g.createLinearGradient(0, 0, 0, 128)
+  fade.addColorStop(0, 'rgba(255,255,255,0)')
+  fade.addColorStop(1, 'rgba(255,255,255,1)')
+  g.fillStyle = fade
+  g.fillRect(0, 0, 4, 128)
+  const t = new CanvasTexture(canvas)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
+/**
+ * Mist where the 3D ground meets the painted panorama, so there is no hard line between them:
+ * a ring on the ground getting thicker towards the picture, and a low wall of mist in front of it.
+ */
+function HorizonMist({ radius, color }: { radius: number; color: string }) {
+  const texture = useMemo(fadeTexture, [])
+  const ring = useMemo(() => {
+    const g = new RingGeometry(radius - 22, radius - 0.5, 96, 1)
+    // Ring UVs go across the ring's square, not along its width: set them by distance from the middle.
+    const pos = g.getAttribute('position') as BufferAttribute
+    const uv = g.getAttribute('uv') as BufferAttribute
+    for (let i = 0; i < pos.count; i++) {
+      const d = Math.hypot(pos.getX(i), pos.getY(i))
+      uv.setXY(i, 0.5, 1 - (d - (radius - 22)) / 21.5)
+    }
+    return g
+  }, [radius])
+  return (
+    <group raycast={() => null}>
+      <mesh geometry={ring} rotation-x={-Math.PI / 2} position={[0, GROUND + 0.05, 0]} raycast={() => null}>
+        <meshBasicMaterial color={color} alphaMap={texture} transparent opacity={0.9} depthWrite={false} fog={false} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, GROUND + 2.5, 0]} raycast={() => null}>
+        <cylinderGeometry args={[radius - 0.5, radius - 0.5, 6, 96, 1, true]} />
+        <meshBasicMaterial color={color} alphaMap={texture} transparent opacity={0.9} side={BackSide} depthWrite={false} fog={false} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
 /** Iron fence around the whole graveyard: bars and two rails. */
 function Fence() {
   const radius = 31
@@ -375,7 +400,7 @@ export function GraveyardArena() {
   return (
     <>
       <color attach="background" args={['#060a14']} />
-      <fog attach="fog" args={['#0b1a1c', 16, 62]} />
+      <fog attach="fog" args={['#0f2a2c', 16, 62]} />
 
       <ambientLight intensity={0.55} color="#9fb4d8" />
       <hemisphereLight args={['#4a5f8a', '#0d1a12', 1.0]} />
@@ -401,6 +426,8 @@ export function GraveyardArena() {
       </Environment>
 
       <Sky />
+      <Backdrop url={asset('/arenas/cmentarz-panorama.jpg')} radius={55} y={3.8} brightness={0.9} copies={2} />
+      <HorizonMist radius={55} color="#1d5352" />
       <mesh position={[0, GROUND, 0]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
         <circleGeometry args={[70, 48]} />
         <meshStandardMaterial map={ground.map} normalMap={ground.normalMap} color="#3a4632" roughness={1} envMapIntensity={0.25} />

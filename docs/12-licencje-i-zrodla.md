@@ -9,6 +9,7 @@ Spis wszystkiego, czego nie zrobiliśmy sami od zera. Ważne przed wydaniem gry.
 | Obrazy menu (`public/menu/menu-tlo.jpg`, `wybor-rasy.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | jak tło kopalni: **sprawdzić warunki przed wydaniem** | |
 | Czcionki Cinzel i Cinzel Decorative (pakiety `@fontsource/cinzel`, `@fontsource/cinzel-decorative`) | The Cinzel Project Authors | SIL Open Font License 1.1: wolno używać w grze, także płatnej | https://github.com/NDISCOVER/Cinzel |
 | Tło kopalni (`public/arenas/kopalnia-panorama.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | wg regulaminu OpenAI prawa do wyników ma użytkownik; **sprawdzić aktualne warunki przed wydaniem** | |
+| Tło cmentarza (`public/arenas/cmentarz-panorama.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | jak wyżej: **sprawdzić warunki przed wydaniem** | |
 | Dźwięki | zrobione w kodzie (`src/game/sound.ts`) | nasze | |
 | Efekty cząsteczkowe, tekstury runiczne | zrobione w kodzie | nasze | |
 | Biblioteki programistyczne (React, Three.js, chess.js itd.) | npm | MIT i podobne, wolne | |
