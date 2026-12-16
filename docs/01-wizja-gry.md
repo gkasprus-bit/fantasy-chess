@@ -1,5 +1,7 @@
 # Wizja gry
 
+(tu rafał, robię test czy mam dostęp do edytowania w repozytorium na GH. Przy mergu jak będzie konflikt można usunąć tę linijkę. Pozdrów Grześka.)
+
 ## W jednym zdaniu
 
 Klasyczne szachy na telefon, w których każda figura to bajkowa postać
