@@ -93,6 +93,10 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       height: 1.3,
     },
   },
+  elves: {
+    // Pawn: shadow guard (made by Claude through the Meshy API; idle, walk, slash, hit, death)
+    p: { url: '/models/elfy-pionek.glb', height: 0.85 },
+  },
 }
 
 export function characterModel(race: RaceId, type: PieceSymbol): CharacterModel | undefined {

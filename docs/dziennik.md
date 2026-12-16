@@ -33,6 +33,18 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   Opis, koszty (ok. 50 kredytów za postać) i numery animacji: `15-meshy-api.md`.
   Przygotowany plik `.env.local` na klucz (poza gitem). Autor wkleja tam klucz sam, nie na czacie.
 
+- Autor utworzył klucz API (pierwszy był widoczny na zrzucie ekranu, więc go usunął i zrobił nowy).
+  Claude napisał program `narzedzia/meshy.mjs` (polecenia: kredyty, biblioteka, obrazek, postac, animacje).
+- **Pierwsza postać zrobiona w całości przez Claude'a:** pionek mrocznych elfów (Strażniczka cienia).
+  Obrazek 6 kredytów + model, szkielet i 5 animacji 50 kredytów. Ma **wszystkie animacje**:
+  spoczynek, chód, cięcie, reakcję na trafienie i śmierć. Bicie w grze sprawdzone. Kredytów zostało 810.
+
+**Następny krok:**
+- Reszta mrocznych elfów przez API (ok. 56 kredytów za postać, za zgodą autora).
+- Można też dorobić animacje starym postaciom (nowy szkielet przez API, ok. 20 kredytów za postać).
+
+## (starsze z tego dnia)
+
 **Następny krok:**
 - Autor robi postacie nieumarłych w Meshy i wrzuca je do `public/models/`.
 

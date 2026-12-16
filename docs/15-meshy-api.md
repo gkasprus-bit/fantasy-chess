@@ -39,6 +39,19 @@ Przed każdą partią Claude podaje koszt i czeka na zgodę.
 
 Dla czworonogów są osobne animacje (np. koń, pies, kot). Claude sprawdzi ich numery w bibliotece przed użyciem.
 
+## Program
+
+`narzedzia/meshy.mjs` (opis poleceń na górze pliku). Przykład:
+```
+node narzedzia/meshy.mjs obrazek elfy-pionek "<opis>"
+node narzedzia/meshy.mjs postac elfy-pionek meshy-robocze/elfy-pionek-1.png biped "0,21,219,178,8"
+```
+Obrazki i surowe modele lądują w `meshy-robocze/` (poza gitem). Numery zadań i zużyte kredyty
+w `narzedzia/meshy-zadania.json`, dzięki czemu można później dodać animacje bez robienia modelu od nowa.
+
+Sprawdzone na pionku elfów: plik z animacjami zawiera model, szkielet Mixamo i wszystkie wybrane animacje
+(nazwy jak w bibliotece, np. Idle, Walk_Fight_Forward, Right_Hand_Sword_Slash, Hit_Reaction, Dead). Gra rozpoznaje je sama.
+
 ## Uwagi
 
 - Model `meshy-7` do **tworzenia kształtu** znika 31.12.2026. Używamy `meshy-7.5` (do tekstur `meshy-7` zostaje).

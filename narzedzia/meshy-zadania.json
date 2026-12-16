@@ -5,5 +5,26 @@
     "id": "01a27f3f-02d9-77a0-87ca-2befbba011cc",
     "credits": 6,
     "at": "2026-12-16T14:26:22.296Z"
+  },
+  {
+    "kind": "image-to-3d",
+    "label": "elfy-pionek",
+    "id": "01a27f41-2a88-7313-8b2b-41d307531ae7",
+    "credits": 30,
+    "at": "2026-12-16T14:29:17.309Z"
+  },
+  {
+    "kind": "rigging",
+    "label": "elfy-pionek",
+    "id": "01a27f41-fd82-71de-a0f1-aab71951bfea",
+    "credits": 5,
+    "at": "2026-12-16T14:29:37.641Z"
+  },
+  {
+    "kind": "animations",
+    "label": "elfy-pionek",
+    "id": "01a27f42-3fca-771f-875d-fe582ff72a9c",
+    "credits": 15,
+    "at": "2026-12-16T14:30:42.220Z"
   }
 ]
