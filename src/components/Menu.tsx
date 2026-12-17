@@ -2,11 +2,16 @@ import { useState, type CSSProperties } from 'react'
 import type { Color } from 'chess.js'
 import { MODES, RACES, type GameMode, type RaceId } from '../game/races'
 import { arenaFor } from '../game/arenas'
+import { LEVELS, type Level } from '../game/ai/engine'
 
 export type GameSettings = {
   mode: GameMode
   races: Record<Color, RaceId>
+  /** Strength of the computer opponent */
+  level: Level
 }
+
+const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'easy' }
 
 /** Main menu: the painted picture of the four rulers around the board, with the game modes. */
 export function MainMenu({ onPlay }: { onPlay: (mode: GameMode) => void }) {
@@ -61,8 +66,24 @@ function portalStyle(left: number): CSSProperties {
 
 type Step = 'w' | 'b' | 'done'
 
-/** Picking the races: first White taps a portal, then Black taps another one. */
-export function RaceSelect({ initial, onBack, onStart }: { initial: Record<Color, RaceId>; onBack: () => void; onStart: (races: Record<Color, RaceId>) => void }) {
+/**
+ * Picking the races: first White taps a portal, then Black taps another one.
+ * Against the computer the player is White (moves first) and also picks the computer's race and strength.
+ */
+export function RaceSelect({
+  initial,
+  vsComputer,
+  initialLevel,
+  onBack,
+  onStart,
+}: {
+  initial: Record<Color, RaceId>
+  vsComputer: boolean
+  initialLevel: Level
+  onBack: () => void
+  onStart: (races: Record<Color, RaceId>, level: Level) => void
+}) {
+  const [level, setLevel] = useState<Level>(initialLevel)
   const [white, setWhite] = useState<RaceId | null>(initial.w)
   const [black, setBlack] = useState<RaceId | null>(initial.b)
   const [step, setStep] = useState<Step>('done')
@@ -82,10 +103,15 @@ export function RaceSelect({ initial, onBack, onStart }: { initial: Record<Color
 
   const heading =
     step === 'b'
-      ? 'Czarne: wybierz rasę'
+      ? vsComputer
+        ? 'Wybierz rasę komputera'
+        : 'Czarne: wybierz rasę'
       : step === 'w'
-        ? 'Białe: wybierz rasę'
+        ? vsComputer
+          ? 'Wybierz swoją rasę'
+          : 'Białe: wybierz rasę'
         : `Walka na arenie: ${arenaFor(white!).name}`
+  const badge = (side: Color) => (vsComputer ? (side === 'w' ? 'Ty' : 'Komputer') : side === 'w' ? 'Białe' : 'Czarne')
 
   return (
     <div className="race-select">
@@ -102,7 +128,7 @@ export function RaceSelect({ initial, onBack, onStart }: { initial: Record<Color
               onClick={() => pick(race)}
               aria-label={RACES[race].name}
             >
-              {side && <span className={`side-badge ${side}`}>{side === 'w' ? 'Białe' : 'Czarne'}</span>}
+              {side && <span className={`side-badge ${side}`}>{badge(side)}</span>}
               <span className="plate" style={{ top: `${PLATE.top}%`, height: `${PLATE.height}%` }}>
                 <strong>{RACES[race].name}</strong>
               </span>
@@ -118,7 +144,12 @@ export function RaceSelect({ initial, onBack, onStart }: { initial: Record<Color
               Od nowa
             </button>
           )}
-          <button className="menu-btn small primary" disabled={step !== 'done' || !white || !black} onClick={() => onStart({ w: white!, b: black! })}>
+          {vsComputer && (
+            <button className="menu-btn small" onClick={() => setLevel(NEXT_LEVEL[level])} title="Siła komputera">
+              Poziom: {LEVELS[level].name}
+            </button>
+          )}
+          <button className="menu-btn small primary" disabled={step !== 'done' || !white || !black} onClick={() => onStart({ w: white!, b: black! }, level)}>
             Graj
           </button>
         </div>

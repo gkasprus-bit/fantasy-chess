@@ -4,6 +4,22 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-17: gra z komputerem
+
+- Autor wybrał **własny silnik** zamiast Stockfisha: Stockfish ma licencję GPL (cały kod gry musiałby być otwarty,
+  Apple zwykle odrzuca takie aplikacje). Nasz silnik gra na poziomie amatora, wystarczy dla zwykłych graczy.
+- Jak działa (`src/game/ai/engine.ts`): przeszukiwanie alfa-beta z pogłębianiem, ocena = materiał + tabele
+  „gdzie figura lubi stać” (osobne dla króla w końcówce), po ostatnim ruchu dolicza wymiany do końca.
+  Liczy w tle (`worker.ts`, Web Worker), więc animacje się nie tną.
+- Poziomy: **Łatwy** (1 ruch do przodu, sporo losowości, potrafi podstawić figurę), **Średni** (2 ruchy + wymiany),
+  **Trudny** (tyle, ile zdąży w ok. 2 s, zwykle 4 ruchy). Trochę losowości, żeby partie się nie powtarzały.
+- Test silnika: znajduje mata w 1 i w 2, bierze wiszącą królową, gra sensowny debiut.
+- W menu: „Z komputerem” → wybierasz swoją rasę, potem rasę komputera i poziom (przycisk „Poziom: …”).
+  Gracz ma białe (arena = jego rasa). Komputer myśli min. 0,7 s i czeka, aż skończy się animacja.
+  W czasie ruchu komputera nie da się ruszać figurami. Napis na górze: „Twój ruch” / „Komputer myśli…”.
+- Telefon: przyciski pod portalami w dwóch rzędach, karty ras trochę mniejsze.
+- `chess.js` przypięty na sztywno do 1.4.0 (silnik korzysta z jego wewnętrznych funkcji, które mogą się zmienić).
+
 ## 2026-12-16 (później): wyjście z krypt na cmentarzu
 
 - Autor: na cmentarzu postacie mają **wychodzić z krypt**, a nie wchodzić z boków.
@@ -56,7 +72,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 3. Panorama kopalni lepsza (autor: „za jakiś czas”).
 4. Wymaga kredytów Meshy: broń dla elfów (kostur, włócznia, miecz ~90), animacje dla starszych postaci
    (krasnoludy, nieumarli, ~20 za postać przez `dokoncz`/`animacje`), szkielet dzika orków, poprawa stylu elfów (bliżej WoW).
-5. Promocja pionka z wyborem figury, gra z komputerem (Stockfish), wersja na telefon (Capacitor), online.
+5. Promocja pionka z wyborem figury, gra czarnymi z komputerem, wersja na telefon (Capacitor), online.
+   (Gra z komputerem jest od 2026-12-17: własny silnik, 3 poziomy.)
 
 **Jak Claude sprawdza:** skrypty Playwright w `narzedzia/zrzuty/` (opis w ich README).
 

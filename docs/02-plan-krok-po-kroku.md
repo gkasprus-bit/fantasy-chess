@@ -73,8 +73,10 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 ## Etap 4: Gra z komputerem
 
-- [ ] Przeciwnik komputerowy (gotowy „mózg szachowy”, nie piszemy go sami)
-- [ ] Poziomy trudności
+- [x] Przeciwnik komputerowy (2026-12-17): **własny silnik** zamiast Stockfisha (licencja GPL blokowałaby App Store)
+- [x] Poziomy trudności: łatwy, średni, trudny
+- [ ] Gra czarnymi przeciwko komputerowi (teraz gracz zawsze ma białe)
+- [ ] Ocena siły poziomów przez autora (czy „trudny” nie jest za łatwy / za trudny)
 
 ## Etap 5: Dźwięk i szlif
 

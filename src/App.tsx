@@ -5,11 +5,21 @@ import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
 import { RACES } from './game/races'
 import { arenaFor } from './game/arenas'
+import { useComputerOpponent } from './game/ai/useComputerOpponent'
+import { LEVELS } from './game/ai/engine'
 import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
 import { defaultQuality, type Quality } from './game/quality'
 
-function statusText(s: GameStatus): string {
+function statusText(s: GameStatus, vsComputer: boolean): string {
+  if (vsComputer) {
+    // The player is always White against the computer
+    if (s.checkmate) return s.turn === 'w' ? 'Szach-mat! Wygrywa komputer' : 'Szach-mat! Wygrywasz!'
+    if (s.stalemate) return 'Pat, czyli remis'
+    if (s.draw) return 'Remis'
+    const whose = s.turn === 'w' ? 'Twój ruch' : 'Komputer myśli…'
+    return s.inCheck ? `Szach! ${whose}` : whose
+  }
   const side = s.turn === 'w' ? 'Białe' : 'Czarne'
   if (s.checkmate) return `Szach-mat! Wygrywają ${s.turn === 'w' ? 'Czarne' : 'Białe'}`
   if (s.stalemate) return 'Pat, czyli remis'
@@ -33,11 +43,15 @@ export default function App() {
   const [settings, setSettings] = useState<GameSettings>({
     mode: 'local',
     races: { w: 'dwarves', b: 'orcs' },
+    level: 'medium',
   })
-  const game = useChessGame(animSpeed, settings.races)
+  const [screen, setScreen] = useState<'menu' | 'races' | 'game'>('menu')
+  const vsComputer = settings.mode === 'computer'
+  // Against the computer the player is White and the computer plays Black
+  const game = useChessGame(animSpeed, settings.races, vsComputer ? 'w' : null)
+  useComputerOpponent(game, vsComputer && screen === 'game' ? 'b' : null, settings.level)
   // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
-  const [screen, setScreen] = useState<'menu' | 'races' | 'game'>('menu')
   // Every new match gets a fresh welcome message (the key restarts it)
   const [match, setMatch] = useState(0)
 
@@ -56,9 +70,11 @@ export default function App() {
     return (
       <RaceSelect
         initial={settings.races}
+        vsComputer={vsComputer}
+        initialLevel={settings.level}
         onBack={() => setScreen('menu')}
-        onStart={(races) => {
-          setSettings((prev) => ({ ...prev, races }))
+        onStart={(races, level) => {
+          setSettings((prev) => ({ ...prev, races, level }))
           game.newGame(arenaFor(races.w).entrance)
           setMatch((m) => m + 1)
           setScreen('game')
@@ -76,7 +92,7 @@ export default function App() {
         <button className="btn" onClick={() => setScreen('menu')}>
           Menu
         </button>
-        <div className="status">{statusText(game.status)}</div>
+        <div className="status">{statusText(game.status, vsComputer)}</div>
         <button
           className="btn"
           onClick={() => {
@@ -99,7 +115,9 @@ export default function App() {
         </button>
       </div>
       <div className="matchup">
-        {RACES[settings.races.w].name} (białe) vs {RACES[settings.races.b].name} (czarne)
+        {vsComputer
+          ? `${RACES[settings.races.w].name} (Ty) vs ${RACES[settings.races.b].name} (komputer, ${LEVELS[settings.level].name.toLowerCase()})`
+          : `${RACES[settings.races.w].name} (białe) vs ${RACES[settings.races.b].name} (czarne)`}
       </div>
     </div>
   )

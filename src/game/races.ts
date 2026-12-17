@@ -37,6 +37,6 @@ export type GameMode = 'local' | 'computer' | 'online'
 
 export const MODES: { id: GameMode; name: string; description: string; available: boolean }[] = [
   { id: 'local', name: 'Na jednym telefonie', description: 'Dwie osoby, jeden ekran', available: true },
-  { id: 'computer', name: 'Z komputerem', description: 'Graj przeciwko telefonowi', available: false },
+  { id: 'computer', name: 'Z komputerem', description: 'Graj przeciwko telefonowi', available: true },
   { id: 'online', name: 'Online', description: 'Graj z kimś przez internet', available: false },
 ]

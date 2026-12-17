@@ -68,4 +68,8 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **JPEG / PNG** | Formaty obrazków. JPEG jest dużo mniejszy (lekko traci jakość), PNG jest bezstratny, ale ciężki. |
 | **CC0** | Licencja „bez ograniczeń”: wolno używać wszędzie, nawet bez podawania autora. |
 | **Dokumentacja (docs)** | Opis projektu, czyli ten folder. |
-- **GitHub Pages** – darmowy hosting stron od GitHuba; nasza gra jest pod https://gkasprus-bit.github.io/fantasy-chess/. **GitHub Actions** – automat na GitHubie, który po każdym wysłaniu sam buduje grę i ją publikuje.
+| **GitHub Pages** | darmowy hosting stron od GitHuba; nasza gra jest pod https://gkasprus-bit.github.io/fantasy-chess/. **GitHub Actions** – automat na GitHubie, który po każdym wysłaniu sam buduje grę i ją publikuje. |
+| **Własny silnik szachowy** | Nasz „mózg” komputera (`src/game/ai/engine.ts`). Przegląda ruchy kilka posunięć do przodu i ocenia pozycję (materiał i ustawienie figur). |
+| **Alfa-beta** | Sposób przeszukiwania ruchów, który pomija warianty na pewno gorsze od już znalezionych, dzięki czemu komputer myśli głębiej w tym samym czasie. |
+| **Web Worker** | Osobny „wątek” w przeglądarce: komputer liczy ruch w tle, a gra w tym czasie dalej płynnie się animuje. |
+| **FEN** | Zapis całej pozycji szachowej jedną linijką tekstu (np. tak gra przekazuje pozycję do silnika). |

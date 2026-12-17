@@ -561,6 +561,22 @@ body,
   .hud {
     gap: 34px;
   }
+  /* Race choice: up to four buttons, so they go into two rows; the cards get a bit smaller to make room */
+  .race-stage {
+    grid-template-columns: repeat(2, calc((100vh - 230px) / 2 * 344 / 775));
+    grid-auto-rows: calc((100vh - 230px) / 2);
+    box-sizing: border-box;
+    padding-bottom: 70px;
+  }
+  .race-actions {
+    flex-wrap: wrap;
+    gap: 10px 40px;
+    padding: 0 28px;
+  }
+  .race-actions .menu-btn.small {
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .btn,
   .status {
     font-size: 13px;

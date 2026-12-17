@@ -79,9 +79,15 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
 }
 
 /** The races playing, so archers (models marked `ranged`) can shoot instead of walking up. */
-export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Color, RaceId>) {
+/**
+ * @param humanColor In a game against the computer: the only side the player may move by tapping.
+ *                   null = both sides (two people on one phone).
+ */
+export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Color, RaceId>, humanColor: Color | null = null) {
   const racesRef = useRef(races)
   racesRef.current = races
+  const humanRef = useRef(humanColor)
+  humanRef.current = humanColor
   const chessRef = useRef(new Chess())
   const speedRef = useRef(animSpeed)
   speedRef.current = animSpeed
@@ -143,6 +149,8 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
   const onSquareClick = useCallback(
     (square: Square) => {
       if (gameNow() < busyUntil.current) return
+      // Against the computer the player can't touch the board while the computer is to move.
+      if (humanRef.current && chess.turn() !== humanRef.current) return
       if (selected && legalTargets.includes(square)) {
         makeMove(selected, square)
         setSelected(null)
@@ -217,5 +225,27 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     ? (pieces.find((p) => p.type === 'k' && p.color === status.turn && !p.dying)?.square ?? null)
     : null
 
-  return { pieces, effects, selected, legalTargets, lastMove, status, checkedKingSquare, onSquareClick, clearSelection, makeMove, newGame, beginEntrance }
+  /** The position as text (FEN), for the computer opponent */
+  const fen = useCallback(() => chessRef.current.fen(), [])
+  /** How many real milliseconds until the current animation ends (Infinity while the armies wait to enter) */
+  const busyMs = useCallback(() => Math.max(0, (busyUntil.current - gameNow()) / TIME_SCALE), [])
+
+  return {
+    pieces,
+    effects,
+    selected,
+    legalTargets,
+    lastMove,
+    status,
+    checkedKingSquare,
+    onSquareClick,
+    clearSelection,
+    makeMove,
+    newGame,
+    beginEntrance,
+    /** Goes up by one after every move and every new game */
+    version,
+    fen,
+    busyMs,
+  }
 }

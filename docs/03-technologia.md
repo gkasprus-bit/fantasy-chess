@@ -11,8 +11,8 @@ a na końcu zapakowana w aplikację na telefon.
 | **React + TypeScript** | Cała aplikacja: menu, przyciski, ekrany | od razu |
 | **Vite** | Uruchamia grę na komputerze i „składa” ją do wydania | od razu |
 | **React Three Fiber + Drei** | Scena 3D: plansza, postacie, światło, kamera | od razu |
-| **chess.js** | Pilnuje zasad szachów | Etap 1 |
-| **Stockfish** | Przeciwnik komputerowy | Etap 4 |
+| **chess.js** | Pilnuje zasad szachów. Wersja przypięta na sztywno (1.4.0), bo silnik używa jego funkcji wewnętrznych | Etap 1 |
+| **Własny silnik** (`src/game/ai/`) | Przeciwnik komputerowy. Nie Stockfish: jego licencja GPL wymusza otwarty kod i koliduje z App Store | Etap 4 (zrobione) |
 | **Capacitor** | Zamienia grę w aplikację na Androida i iPhone'a | Etap 6 |
 | **@react-three/postprocessing** | Efekty obrazu: poświata, cienie w zakamarkach, winieta | od teraz |
 | **Supabase** | Konta graczy i gra online (gotowy serwer do wynajęcia) | Etap 7 |
