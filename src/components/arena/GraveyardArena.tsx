@@ -3,11 +3,9 @@ import { useFrame } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
   AdditiveBlending,
-  BackSide,
   BoxGeometry,
   BufferAttribute,
   CanvasTexture,
-  Color,
   CylinderGeometry,
   ExtrudeGeometry,
   InstancedMesh,
@@ -15,10 +13,7 @@ import {
   Object3D,
   PointLight,
   Points,
-  RingGeometry,
-  SRGBColorSpace,
   Shape,
-  SphereGeometry,
   type BufferGeometry,
   type Texture,
 } from 'three'
@@ -26,7 +21,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { CRYPTS, ENTRANCE } from '../../game/choreography'
-import { Backdrop } from './Backdrop'
+import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
@@ -35,7 +30,7 @@ import { CarvedRim } from './MineArena'
 /**
  * Arena of the undead: an old graveyard at night. The carved board stands on a stone altar
  * in the middle; around it crooked gravestones, dead trees, a crypt, an iron fence, fog,
- * green ghost lights and a big moon. Everything here is built in code (no pictures needed).
+ * green ghost lights. Everything here is built in code; only the sky is a painted panorama (ChatGPT).
  */
 
 const HALF = 4 * SQUARE
@@ -51,32 +46,6 @@ const matte = (m: { map: Texture; normalMap: Texture }) => ({ map: m.map, normal
 const rand = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
   return x - Math.floor(x)
-}
-
-/** Night sky: a big dome going from deep blue overhead to a sickly green glow at the horizon, with stars. */
-function Sky() {
-  const geometry = useMemo(() => {
-    const g = new SphereGeometry(90, 32, 16)
-    const pos = g.getAttribute('position') as BufferAttribute
-    const colors = new Float32Array(pos.count * 3)
-    const top = new Color('#060a1c')
-    const horizon = new Color('#16362e')
-    const c = new Color()
-    for (let i = 0; i < pos.count; i++) {
-      const t = Math.min(Math.max(pos.getY(i) / 90, 0), 1)
-      c.copy(horizon).lerp(top, Math.pow(t, 0.6))
-      colors.set([c.r, c.g, c.b], i * 3)
-    }
-    g.setAttribute('color', new BufferAttribute(colors, 3))
-    return g
-  }, [])
-  // The painted panorama (moon, clouds, far ruins) covers the view all around; this dark dome
-  // only fills the opening above it, if the camera ever looks that high.
-  return (
-    <mesh geometry={geometry} raycast={() => null}>
-      <meshBasicMaterial vertexColors side={BackSide} fog={false} toneMapped={false} />
-    </mesh>
-  )
 }
 
 /** The shape of a gravestone: a slab with a rounded top. */
@@ -265,52 +234,6 @@ function Crypt({ x }: { x: number }) {
   )
 }
 
-/** A see-through strip that fades from `color` at one end to nothing at the other (for mist). */
-function fadeTexture(): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 4
-  canvas.height = 128
-  const g = canvas.getContext('2d')!
-  const fade = g.createLinearGradient(0, 0, 0, 128)
-  fade.addColorStop(0, 'rgba(255,255,255,0)')
-  fade.addColorStop(1, 'rgba(255,255,255,1)')
-  g.fillStyle = fade
-  g.fillRect(0, 0, 4, 128)
-  const t = new CanvasTexture(canvas)
-  t.colorSpace = SRGBColorSpace
-  return t
-}
-
-/**
- * Mist where the 3D ground meets the painted panorama, so there is no hard line between them:
- * a ring on the ground getting thicker towards the picture, and a low wall of mist in front of it.
- */
-function HorizonMist({ radius, color }: { radius: number; color: string }) {
-  const texture = useMemo(fadeTexture, [])
-  const ring = useMemo(() => {
-    const g = new RingGeometry(radius - 22, radius - 0.5, 96, 1)
-    // Ring UVs go across the ring's square, not along its width: set them by distance from the middle.
-    const pos = g.getAttribute('position') as BufferAttribute
-    const uv = g.getAttribute('uv') as BufferAttribute
-    for (let i = 0; i < pos.count; i++) {
-      const d = Math.hypot(pos.getX(i), pos.getY(i))
-      uv.setXY(i, 0.5, 1 - (d - (radius - 22)) / 21.5)
-    }
-    return g
-  }, [radius])
-  return (
-    <group raycast={() => null}>
-      <mesh geometry={ring} rotation-x={-Math.PI / 2} position={[0, GROUND + 0.05, 0]} raycast={() => null}>
-        <meshBasicMaterial color={color} alphaMap={texture} transparent opacity={0.9} depthWrite={false} fog={false} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, GROUND + 2.5, 0]} raycast={() => null}>
-        <cylinderGeometry args={[radius - 0.5, radius - 0.5, 6, 96, 1, true]} />
-        <meshBasicMaterial color={color} alphaMap={texture} transparent opacity={0.9} side={BackSide} depthWrite={false} fog={false} toneMapped={false} />
-      </mesh>
-    </group>
-  )
-}
-
 /** Iron fence around the whole graveyard: bars and two rails. */
 function Fence() {
   const radius = 31
@@ -395,8 +318,32 @@ function Wisps() {
 }
 
 /** Everything around the board: sky, ground, graves, trees, crypt, fence, lights and fog. */
+/** Radius of the 3D ground; past the fence it slowly turns see-through */
+const GROUND_RADIUS = 60
+
+/**
+ * See-through edge of the ground: solid up to just past the fence, then fading out, so the far
+ * ground becomes the painted misty land of the sky picture behind it (no hard edge, no arc).
+ */
+function groundFadeTexture(): CanvasTexture {
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const g = canvas.getContext('2d')!
+  const fade = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+  fade.addColorStop(0, '#fff')
+  fade.addColorStop(33 / GROUND_RADIUS, '#fff')
+  fade.addColorStop(52 / GROUND_RADIUS, '#000')
+  fade.addColorStop(1, '#000')
+  g.fillStyle = fade
+  g.fillRect(0, 0, size, size)
+  return new CanvasTexture(canvas)
+}
+
 export function GraveyardArena() {
   const ground = usePbr('Ground068', [18, 18])
+  const groundFade = useMemo(groundFadeTexture, [])
   return (
     <>
       <color attach="background" args={['#060a14']} />
@@ -425,12 +372,18 @@ export function GraveyardArena() {
         <Lightformer form="rect" intensity={1.2} color="#4dff9a" position={[0, -2, 8]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
       </Environment>
 
-      <Sky />
-      <Backdrop url={asset('/arenas/cmentarz-panorama.jpg')} radius={55} y={3.8} brightness={0.9} copies={2} />
-      <HorizonMist radius={55} color="#1d5352" />
+      <SkyPanorama url={asset('/arenas/cmentarz-panorama.jpg')} brightness={0.9} />
       <mesh position={[0, GROUND, 0]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
-        <circleGeometry args={[70, 48]} />
-        <meshStandardMaterial map={ground.map} normalMap={ground.normalMap} color="#3a4632" roughness={1} envMapIntensity={0.25} />
+        <circleGeometry args={[GROUND_RADIUS, 64]} />
+        <meshStandardMaterial
+          map={ground.map}
+          normalMap={ground.normalMap}
+          alphaMap={groundFade}
+          transparent
+          color="#3a4632"
+          roughness={1}
+          envMapIntensity={0.25}
+        />
       </mesh>
       <Graves />
       <DeadTrees />

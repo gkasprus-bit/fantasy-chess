@@ -27,10 +27,14 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - **Licznik FPS** w lewym górnym rogu gry (na telefonie pod przyciskami): zielony od 50, żółty 30–49, czerwony poniżej 30
   (`src/components/FpsCounter.tsx`).
 - **Namalowane tło cmentarza** (autor z ChatGPT): `public/arenas/cmentarz-panorama.jpg`, oryginał PNG w `modele-zrodlowe/arenas/`.
-  Panorama obiega arenę **2 razy** (`copies={2}`), więc ruiny i drzewa wyglądają na dalekie, a nie olbrzymie.
-  Obie kopie nigdy nie są widoczne naraz. Horyzont jest nisko, więc obraz widać przy zwykłej kamerze w grze.
-  Ziemia przechodzi w obraz przez **pas mgły** (`HorizonMist`), mgła sceny jest lekko turkusowa jak na obrazie.
-  Księżyc i gwiazdy z kodu usunięte, bo są namalowane. Kod panoramy jest wspólny dla aren: `arena/Backdrop.tsx`.
+  Pierwsza wersja (obraz na walcu jak w kopalni) wyglądała dziwnie: z góry dolna krawędź obrazu i brzeg ziemi
+  układały się w łuk, a ścianka mgły dawała płaski pas. Poprawka:
+  - obraz jest **niebem „w nieskończoności”** (`arena/SkyPanorama.tsx`): rysowany pierwszy, za wszystkim, porusza się
+    razem z kamerą, więc horyzont jest prosty z każdej strony i wysokości;
+  - namalowany horyzont jest **6° poniżej linii oczu**, bo kamera patrzy w dół na planszę: inaczej ruin nie byłoby widać;
+  - obraz obiega niebo **2 razy** (ruiny wyglądają na dalekie, nie olbrzymie; obu kopii nie widać naraz);
+  - **ziemia 3D za płotem robi się przezroczysta** (od 33 do 52 m) i przechodzi w namalowaną mglistą ziemię z obrazu.
+  Księżyc i gwiazdy z kodu usunięte, bo są namalowane. Kopalnia dalej ma obraz na walcu (`arena/Backdrop.tsx`).
 
 ### Stan na koniec sesji (czytaj najpierw)
 
