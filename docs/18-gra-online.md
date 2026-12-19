@@ -3,7 +3,10 @@
 ## Jak się gra
 1. Menu → **Online** (trzeba być zalogowanym: inaczej przycisk „Zaloguj się” prowadzi do profilu).
 2. Wybierz swoją rasę.
-3. **Szybka gra**: serwer łączy z kimś, kto czeka i gra **inną rasą**. Jeśli nikt nie czeka, czekasz Ty.
+3. **Szybka gra**: serwer łączy z kimś, kto czeka (najpierw z kimś o innej rasie). Jeśli obaj wybraliście tę samą
+   rasę, dołączający dostaje losowo inną i widzi komunikat „Przeciwnik też wybrał rasę…”. Jeśli nikt nie czeka,
+   czekasz Ty; gra co 2,5 s sprawdza, czy ktoś inny też nie czeka (dwie osoby klikające jednocześnie się znajdą).
+   Rasa na start w poczekalni jest losowa.
    **Gra ze znajomym**: dostajesz 6-znakowy kod; znajomy wybiera inną rasę → wpisuje kod → **Dołącz**.
 4. Kolory losuje serwer. Arena = rasa białych (jak zawsze). Przed partią jest zwykłe wejście armii.
 5. W grze: „Twój ruch” / „Ruch przeciwnika”, na dole Twoja rasa i pseudonim przeciwnika.
@@ -36,6 +39,9 @@
 - Szybka gra krasnoludy kontra orkowie: mat w 4 ruchach, obaj gracze dostali właściwy wynik.
 - Gra na kod nieumarli kontra mroczne elfy: poddanie, właściwy wynik.
 - Profil i ranking od razu pokazały wyniki (1 wygrana, 1 przegrana, wykres).
+- Poprawka po teście autora z kolegą (obaj mieli domyślnych Krasnoludów i szybka gra ich nie łączyła):
+  ta sama rasa już nie blokuje, akcja `poll` (późniejszy dołącza do wcześniejszego), losowa rasa na start.
+  Test: dwóch graczy z Krasnoludami klika jednocześnie → oboje w grze po 2–6 s, jeden dostaje inną rasę z komunikatem.
 - **Nie testowane jeszcze na żywo:** odbieranie zwycięstwa po rozłączeniu i opuszczenie gry przez Menu
   (ta sama ścieżka zapisu wyniku co poddanie).
 

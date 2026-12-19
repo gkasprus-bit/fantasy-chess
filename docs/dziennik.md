@@ -4,6 +4,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): poprawka szybkiej gry
+
+- Autor testował szybką grę z kolegą: nie mogli się znaleźć. Przyczyna: obaj mieli domyślnie wybranych Krasnoludów,
+  a szybka gra łączyła tylko różne rasy. Poprawki: ta sama rasa nie blokuje (dołączający dostaje losowo inną
+  i komunikat), czekający sami się odnajdują (`poll` co 2,5 s), rasa na start losowa. Sprawdzone dwoma kontami testowymi.
+
 ## 2026-12-19 (wieczór): znaczek logowania w menu
 
 - W prawym górnym rogu menu głównego: ikona gracza z **zieloną kropką i pseudonimem** (zalogowany) albo szary

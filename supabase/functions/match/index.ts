@@ -67,8 +67,13 @@ async function finish(m: Match, winner: 'white' | 'black' | 'draw', reason: stri
   }
 }
 
-/** Starts a waiting match: the joining player gets the other colour (decided at random) */
-async function start(m: Match, joiner: string, race: string) {
+/**
+ * Starts a waiting match: the joining player gets the other colour (decided at random).
+ * Both sides must play different races: if the joiner chose the host's race, he gets another one at random.
+ */
+async function start(m: Match, joiner: string, chosen: string) {
+  const others = RACES.filter((r) => r !== m.host_race)
+  const race = chosen === m.host_race ? others[Math.floor(Math.random() * others.length)] : chosen
   const hostWhite = Math.random() < 0.5
   const now = new Date().toISOString()
   const { data } = await admin
@@ -114,17 +119,17 @@ Deno.serve(async (req) => {
     // Close my own matches that are still waiting (only one search at a time)
     await admin.from('matches').update({ status: 'cancelled' }).eq('host', me).eq('status', 'waiting')
     if (action === 'quick') {
-      // Someone already waiting with a different race? Join him.
+      // Someone already waiting? Join him: preferably someone with a different race, then whoever waits longest.
       const { data: waiting } = await admin
         .from('matches')
         .select('*')
         .eq('status', 'waiting')
         .eq('quick', true)
         .neq('host', me)
-        .neq('host_race', race)
         .order('created_at')
-        .limit(5)
-      for (const m of (waiting as Match[]) ?? []) {
+        .limit(10)
+      const candidates = ((waiting as Match[]) ?? []).sort((a, b) => Number(a.host_race === race) - Number(b.host_race === race))
+      for (const m of candidates) {
         const started = await start(m, me, race)
         if (started) return reply({ match: started })
       }
@@ -157,6 +162,29 @@ Deno.serve(async (req) => {
   const color = m.white === me ? 'w' : m.black === me ? 'b' : null
   const isHost = m.host === me
   if (!color && !isHost) return fail('To nie Twoja gra.', 403)
+
+  // Waiting for a quick game: two players who started searching at the same moment may both be waiting.
+  // The one who started later joins the one who waits longer (never both at once).
+  if (action === 'poll') {
+    if (m.status !== 'waiting' || !m.quick || !isHost) return reply({ match: m })
+    const { data: older } = await admin
+      .from('matches')
+      .select('*')
+      .eq('status', 'waiting')
+      .eq('quick', true)
+      .neq('host', me)
+      .lt('created_at', (m as Match & { created_at: string }).created_at)
+      .order('created_at')
+      .limit(5)
+    for (const o of (older as Match[]) ?? []) {
+      const started = await start(o, me, m.host_race)
+      if (started) {
+        await admin.from('matches').update({ status: 'cancelled' }).eq('id', m.id).eq('status', 'waiting')
+        return reply({ match: started })
+      }
+    }
+    return reply({ match: await load(m.id) })
+  }
 
   if (action === 'cancel') {
     if (m.status !== 'waiting' || !isHost) return fail('Tej gry nie można już anulować.')

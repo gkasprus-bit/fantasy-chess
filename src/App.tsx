@@ -4,7 +4,7 @@ import { unlockAudio } from './game/sound'
 import { Scene } from './components/Scene'
 import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
-import { RACES } from './game/races'
+import { RACES, type RaceId } from './game/races'
 import { arenaFor } from './game/arenas'
 import { useComputerOpponent } from './game/ai/useComputerOpponent'
 import { LEVELS } from './game/ai/engine'
@@ -61,7 +61,7 @@ export default function App() {
   const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby'>('menu')
   const vsComputer = settings.mode === 'computer'
   // Online: which match, who I am and which colour I play (known when the match starts)
-  const [online, setOnline] = useState<{ id: string; me: string; color: Color } | null>(null)
+  const [online, setOnline] = useState<{ id: string; me: string; color: Color; chosenRace: RaceId } | null>(null)
   const isOnline = settings.mode === 'online' && !!online
   // The player's taps are sent to the server through this (set below, once the online hook exists)
   const sendMove = useRef<(from: Square, to: Square) => void>(undefined)
@@ -79,11 +79,11 @@ export default function App() {
   const [match, setMatch] = useState(0)
 
   /** An online match begins (or I come back to one): set up the board and the armies */
-  const startOnline = (m: Match, me: string) => {
+  const startOnline = (m: Match, me: string, chosenRace: RaceId) => {
     const color: Color = m.white === me ? 'w' : 'b'
     const races = { w: m.white_race!, b: m.black_race! }
     setSettings((prev) => ({ ...prev, mode: 'online', races }))
-    setOnline({ id: m.id, me, color })
+    setOnline({ id: m.id, me, color, chosenRace })
     if (m.moves.length) game.loadMoves(m.moves)
     else game.newGame(arenaFor(races.w).entrance)
     setMatch((n) => n + 1)
@@ -184,6 +184,11 @@ export default function App() {
           myColor={online.color}
           error={onlineMatch.error}
           opponentSilentMs={onlineMatch.opponentSilentMs}
+          raceNote={
+            settings.races[online.color] !== online.chosenRace
+              ? `Przeciwnik też wybrał rasę ${RACES[online.chosenRace].name}, więc grasz rasą ${RACES[settings.races[online.color]].name}.`
+              : null
+          }
           onClaim={onlineMatch.claim}
           onMenu={() => setScreen('menu')}
           onAgain={() => setScreen('lobby')}

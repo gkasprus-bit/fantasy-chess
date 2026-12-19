@@ -37,6 +37,7 @@ export function OnlineHud({
   myColor,
   error,
   opponentSilentMs,
+  raceNote,
   onClaim,
   onMenu,
   onAgain,
@@ -45,10 +46,17 @@ export function OnlineHud({
   myColor: Color | null
   error: string | null
   opponentSilentMs: number
+  /** Shown for a while at the start when the server had to give the player another race */
+  raceNote: string | null
   onClaim: () => void
   onMenu: () => void
   onAgain: () => void
 }) {
+  const [showNote, setShowNote] = useState(true)
+  useEffect(() => {
+    const t = window.setTimeout(() => setShowNote(false), 9000)
+    return () => clearTimeout(t)
+  }, [])
   if (!match || !myColor) return null
 
   if (match.status === 'finished') {
@@ -76,6 +84,7 @@ export function OnlineHud({
   const canClaim = opponentSilentMs >= DISCONNECT_MS
   return (
     <div className="online-bar">
+      {raceNote && showNote && <div className="warn">{raceNote}</div>}
       {error && <div className="warn">{error}</div>}
       {silent && (
         <div className="warn">

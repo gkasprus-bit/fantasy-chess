@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../../online/supabase'
 import { findActiveMatch, matchAction, useMatchUpdates, type Match } from '../../online/match'
@@ -11,9 +11,18 @@ const RACE_ORDER: RaceId[] = ['dwarves', 'undead', 'elves', 'orcs']
  * a game with a friend (you get a code to send) or join a friend's code.
  * Simple look for now: the visual polish comes at the end of the project.
  */
-export function OnlineLobby({ onBack, onLogin, onStart }: { onBack: () => void; onLogin: () => void; onStart: (m: Match, me: string) => void }) {
+export function OnlineLobby({
+  onBack,
+  onLogin,
+  onStart,
+}: {
+  onBack: () => void
+  onLogin: () => void
+  onStart: (m: Match, me: string, chosenRace: RaceId) => void
+}) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
-  const [race, setRace] = useState<RaceId>('dwarves')
+  // A random race to start with, so two friends don't both keep the same default one
+  const [race, setRace] = useState<RaceId>(() => RACE_ORDER[Math.floor(Math.random() * RACE_ORDER.length)])
   const [code, setCode] = useState('')
   const [waiting, setWaiting] = useState<Match | null>(null)
   const [running, setRunning] = useState<Match | null>(null)
@@ -32,9 +41,30 @@ export function OnlineLobby({ onBack, onLogin, onStart }: { onBack: () => void; 
 
   // While waiting: the match starts when an opponent joins
   useMatchUpdates(waiting?.id ?? null, (m) => {
-    if (m.status === 'active' && me) onStart(m, me)
+    if (m.status === 'active' && me) onStart(m, me, race)
     else if (m.status === 'cancelled') setWaiting(null)
   })
+
+  // Quick game: every few seconds ask whether someone else is waiting too (two players who
+  // clicked at the same moment would otherwise both wait for each other)
+  const startRef = useRef(onStart)
+  startRef.current = onStart
+  useEffect(() => {
+    if (!waiting?.quick || !me) return
+    // Also a backup for the live update: if my own match has already started, go straight in
+    let stopped = false
+    const check = async () => {
+      const res = await matchAction({ action: 'poll', match: waiting.id })
+      if (!stopped && res.match?.status === 'active') startRef.current(res.match, me, race)
+    }
+    const first = window.setTimeout(check, 1200)
+    const id = window.setInterval(check, 2500)
+    return () => {
+      stopped = true
+      clearTimeout(first)
+      clearInterval(id)
+    }
+  }, [waiting, me, race])
 
   const run = async (body: Record<string, unknown>) => {
     setBusy(true)
@@ -43,7 +73,7 @@ export function OnlineLobby({ onBack, onLogin, onStart }: { onBack: () => void; 
     setBusy(false)
     if (res.error) return setMessage(res.error)
     if (!res.match || !me) return
-    if (res.match.status === 'active') onStart(res.match, me)
+    if (res.match.status === 'active') onStart(res.match, me, race)
     else setWaiting(res.match)
   }
 
@@ -88,7 +118,7 @@ export function OnlineLobby({ onBack, onLogin, onStart }: { onBack: () => void; 
         {running && (
           <div className="resume">
             <p className="panel-note">Masz rozpoczętą partię.</p>
-            <button className="menu-btn small primary" onClick={() => me && onStart(running, me)}>
+            <button className="menu-btn small primary" onClick={() => me && onStart(running, me, (running.white === me ? running.white_race : running.black_race) ?? race)}>
               Wróć do gry
             </button>
           </div>
