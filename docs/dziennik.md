@@ -4,6 +4,17 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): areny orków i mrocznych elfów
+
+- Autor wybrał: orkowie, **obóz wojenny** (palisada, bramy, namioty, totemy, sztandary, ogniska, zmierzch); elfy,
+  **fioletowy zamek nocą** (marmurowy taras, kolumny z kryształami, wieże, portale, księżyc). Szczegóły: `20-areny-orkow-i-elfow.md`.
+- Nowe plansze: deski (orkowie) i biało-fioletowy kamień (elfy). Armie wychodzą z bram / wyłaniają się z portali
+  (wspólny mechanizm „drzwi” z kryptami). Nowe motywy muzyki: obóz (bębny wojenne) i zamek (chór, harfa).
+- Problemy po drodze: obóz był cały czerwony i ciemny (za czerwone światło i mgła) → jaśniejsze, cieplejsze światło;
+  ogień wyglądał jak białe plamy → ciemniejsze kolory płomieni; marmur z tekstury to czarny marmur, więc jasne
+  pola wyszły szare → jasne pola z trawertynu.
+- Tło w oddali na razie namalowane w kodzie; autor ma wygenerować dwa obrazy w ChatGPT (opisy w `20-...md`).
+
 ## 2026-12-19 (noc): poziom Ekstremalny (Stockfish na serwerze)
 
 - Autor chciał poziom, „którego ogra tylko kilka osób na świecie”, i wybrał Stockfisha na serwerze (żeby licencja
@@ -181,7 +192,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ~~ocena siły poziomów komputera~~ (zrobione, `19-poziomy-komputera.md`),
   ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), ~~dźwięk szacha~~, ~~muzyka~~ (zrobione), ~~ustawienia w menu~~ (zrobione),
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
-- Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
+- Grafika (na koniec): ~~areny orków i mrocznych elfów~~ (zrobione, czekają na obrazy tła), lepsza panorama kopalni, wygląd poczekalni online i okien,
   animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW
   (Meshy: zostały 33 kredyty).
 - Przed wydaniem: domena, własna skrzynka do e-maili (SMTP) + potwierdzanie e-maila + „Nie pamiętam hasła”,

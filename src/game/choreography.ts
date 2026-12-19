@@ -82,6 +82,8 @@ export type Motion =
       start: number
       end: number
       speed: number
+      /** Out of a magic portal: invisible while waiting, then grows out of the light */
+      appear?: boolean
     }
 
 /** A captured piece playing its death before it disappears. */
@@ -155,35 +157,78 @@ export const ENTRANCE = {
   speed: 2.3,
 }
 
-/** How an army comes onto the board: over a bridge (mine) or out of a crypt (graveyard). */
-export type EntranceStyle = 'bridges' | 'crypts'
+/**
+ * How an army comes onto the board: over a bridge (mine), out of a crypt (graveyard), through a gate
+ * in the palisade (orc war camp) or out of a magic portal (dark elves' castle).
+ */
+export type EntranceStyle = 'bridges' | 'crypts' | 'gates' | 'portals'
+
+/** Where an army's "door" (crypt, gate, portal) stands and how it marches from there to the board */
+export type DoorEntrance = {
+  /** Height of the ground around the board (the board is at 0) */
+  ground: number
+  /** Height of the door's step above the ground */
+  plinth: number
+  /** Centre of each door; it faces the board (+z) */
+  x: Record<Color, number>
+  z: number
+  /** From the door's centre to the front edge of its step */
+  plinthFront: number
+  /** Where the ramp onto the board's platform starts (distance from the board's centre) */
+  rampFoot: number
+  /** Seconds between one piece and the next coming out */
+  gap: number
+  /** Marching pace */
+  speed: number
+}
 
 /**
  * The graveyard: each army has its own crypt far behind the board, White's on the left and
  * Black's on the right. The pieces come out of the door one by one, walk along a stone path
  * beside the altar, climb a ramp onto it and turn into their lane (the same lane as on the bridges).
  */
-export const CRYPTS = {
-  /** Height of the ground around the altar (the board is at 0) */
+export const CRYPTS: DoorEntrance = {
   ground: -0.62,
-  /** Height of the crypt's stone plinth above the ground */
   plinth: 0.5,
-  /** Centre of each crypt; its door faces the board (+z) */
-  x: { w: -8.8, b: 8.8 } as Record<Color, number>,
+  x: { w: -8.8, b: 8.8 },
   z: -16,
-  /** From the crypt's centre to the front edge of its plinth */
   plinthFront: 3,
-  /** Where the ramp onto the altar starts (distance from the board's centre) */
   rampFoot: 8.8,
-  /** Seconds between one piece and the next leaving the crypt */
   gap: 0.4,
-  /** Marching pace: the way from the crypts is long, so a bit quicker than over the bridges */
+  // The way from the crypts is long, so a bit quicker than over the bridges
   speed: 3,
 }
 
-/** The way from a crypt door to the start of the lane on the board, for one army. */
-export function cryptPath(color: Color): [number, number, number][] {
-  const { ground, plinth, x, z, plinthFront, rampFoot } = CRYPTS
+/** The orc war camp: two gates in the palisade far behind the board; the armies stride out of them */
+export const GATES: DoorEntrance = {
+  ground: -0.62,
+  plinth: 0,
+  x: { w: -9, b: 9 },
+  z: -19,
+  plinthFront: 1.2,
+  rampFoot: 8.8,
+  gap: 0.4,
+  speed: 3.2,
+}
+
+/** The dark elves' castle terrace: two magic portals on low steps behind the board */
+export const PORTALS: DoorEntrance = {
+  ground: -0.42,
+  plinth: 0.36,
+  x: { w: -8.4, b: 8.4 },
+  z: -14,
+  plinthFront: 1.8,
+  rampFoot: 8,
+  gap: 0.45,
+  speed: 2.8,
+}
+
+/** The door settings of each style that uses doors */
+export const DOORS: Record<'crypts' | 'gates' | 'portals', DoorEntrance> = { crypts: CRYPTS, gates: GATES, portals: PORTALS }
+
+/** The way from a door (crypt, gate, portal) to the start of the lane on the board, for one army. */
+export function doorPath(color: Color, door: DoorEntrance = CRYPTS): [number, number, number][] {
+  const { ground, plinth, x, z, plinthFront, rampFoot } = door
   const cx = x[color]
   const side = ENTRANCE.side[color]
   const lane = ENTRANCE.laneZ[color]
@@ -213,7 +258,8 @@ export function planEntrance(
 ): Map<string, Motion> {
   // `start` may be Infinity: the armies then wait until the entrance is started.
   const out = new Map<string, Motion>()
-  const speed = (style === 'crypts' ? CRYPTS.speed : ENTRANCE.speed) / factor
+  const door = style === 'bridges' ? null : DOORS[style]
+  const speed = (door ? door.speed : ENTRANCE.speed) / factor
   for (const color of ['w', 'b'] as Color[]) {
     const side = ENTRANCE.side[color]
     const lane = ENTRANCE.laneZ[color]
@@ -233,13 +279,13 @@ export function planEntrance(
       ]
       let path: [number, number, number][]
       let begin = start
-      if (style === 'crypts') {
-        path = [...cryptPath(color), ...onBoard]
-        begin = start + i * CRYPTS.gap * 1000 * factor
+      if (door) {
+        path = [...doorPath(color, door), ...onBoard]
+        begin = start + i * door.gap * 1000 * factor
       } else {
         path = [[side * (ENTRANCE.edge + (i + 1) * ENTRANCE.spacing), lane, 0], [side * ENTRANCE.edge, lane, 0], ...onBoard]
       }
-      out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start: begin, end: begin + (pathLength(path) / speed) * 1000, speed })
+      out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start: begin, end: begin + (pathLength(path) / speed) * 1000, speed, appear: style === 'portals' })
     })
   }
   return out
@@ -264,6 +310,9 @@ export type Pose = {
   /** Walking speed in board units per second, so steps can match the ground covered */
   speed: number
 }
+
+/** How long a piece takes to grow out of a portal (game ms) */
+const APPEAR_MS = 700
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
@@ -329,8 +378,10 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
     if (now < motion.start) {
       const [ax, az, ay] = path[0]
       const [bx, bz] = path[1]
-      return { ...rest, x: ax, z: az, y: ay, yaw: yawTo(bx - ax, bz - az) }
+      return { ...rest, x: ax, z: az, y: ay, yaw: yawTo(bx - ax, bz - az), vanish: motion.appear ? 1 : 0 }
     }
+    // Out of a portal: grows from nothing during the first steps
+    const appearing = motion.appear ? Math.max(0, 1 - (now - motion.start) / APPEAR_MS) : 0
     // Steady march along the path: find the segment we are on.
     let d = Math.max(0, ((now - motion.start) / 1000) * motion.speed)
     for (let i = 1; i < path.length; i++) {
@@ -348,6 +399,7 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
           phase: 'walk',
           phaseSeconds: (motion.end - motion.start) / 1000,
           speed: motion.speed,
+          vanish: appearing,
         }
       }
       d -= len

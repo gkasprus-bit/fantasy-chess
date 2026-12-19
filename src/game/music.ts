@@ -8,7 +8,7 @@ import { audio, hallReverb } from './sound'
  * Each place has its own mood (theme).
  */
 
-export type MusicTheme = 'menu' | 'mine' | 'graveyard' | 'default'
+export type MusicTheme = 'menu' | 'mine' | 'graveyard' | 'default' | 'camp' | 'castle'
 
 type Theme = {
   bpm: number
@@ -87,6 +87,50 @@ const THEMES: Record<MusicTheme, Theme> = {
     melody: { sound: 'harp', chance: 0.25 },
     drums: [],
     bells: 0.7,
+  },
+  // Orc war camp: heavy war drums and a rough horn (D minor, Dm – C – B♭ – A)
+  camp: {
+    bpm: 84,
+    beatsPerChord: 8,
+    chords: [
+      [38, 57, 62, 65],
+      [36, 55, 60, 64],
+      [34, 58, 62, 65],
+      [33, 57, 61, 64],
+    ],
+    scale: [57, 60, 62, 64, 65, 67, 69],
+    pad: 'strings',
+    padLevel: 0.6,
+    arp: 0,
+    melody: { sound: 'horn', chance: 0.35 },
+    drums: [
+      [0, 1],
+      [0.5, 0.45],
+      [1, 0.7],
+      [2, 1],
+      [2.5, 0.45],
+      [3, 0.6],
+      [3.5, 0.5],
+    ],
+    bells: 0,
+  },
+  // Dark elves' castle: a cold, mysterious choir and harp under the moon (C♯ minor: C♯m – A – F♯m – G♯)
+  castle: {
+    bpm: 60,
+    beatsPerChord: 8,
+    chords: [
+      [37, 56, 61, 64],
+      [33, 57, 61, 64],
+      [42, 57, 61, 66],
+      [44, 56, 60, 63],
+    ],
+    scale: [61, 63, 64, 66, 68, 69, 72, 73],
+    pad: 'choir',
+    padLevel: 0.8,
+    arp: 1,
+    melody: { sound: 'flute', chance: 0.3 },
+    drums: [],
+    bells: 0.35,
   },
   // Training hall: lighter, with a flowing harp (Am – F – C – G)
   default: {

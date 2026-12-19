@@ -13,12 +13,16 @@ type Props = {
   onSquareClick: (square: Square) => void
 }
 
-type BoardStyle = 'wood' | 'stone'
+export type BoardStyle = 'wood' | 'stone' | 'plank' | 'marble'
 
 /** Square colours per style. Stone squares are tinted on top of a painted stone texture. */
 const COLORS: Record<BoardStyle, { light: string; dark: string; lastLight: string; lastDark: string; selected: string; check: string }> = {
   wood: { light: '#d9b98a', dark: '#6b4a2f', lastLight: '#d6c86a', lastDark: '#8a7a2a', selected: '#5f9e4a', check: '#b8332a' },
   stone: { light: '#d8c7aa', dark: '#5e5964', lastLight: '#ffd98a', lastDark: '#c8a860', selected: '#a6e890', check: '#ff6a58' },
+  // Orc war camp: rough pale planks and charred dark ones
+  plank: { light: '#e0b98a', dark: '#5a3a26', lastLight: '#ffd27a', lastDark: '#a8783a', selected: '#9fd870', check: '#ff5a40' },
+  // Dark elves: white marble with silver veins and black marble with a violet sheen
+  marble: { light: '#f4f0fa', dark: '#3a3050', lastLight: '#f0d0ff', lastDark: '#8a62c0', selected: '#c4a0ff', check: '#ff5a7a' },
 }
 
 /**
@@ -104,6 +108,33 @@ function StoneBoard({ colors }: { colors: Record<string, string> }) {
   )
 }
 
+/** Orc war camp: each square three rough planks' worth of wood, with narrow gaps between squares */
+function PlankBoard({ colors }: { colors: Record<string, string> }) {
+  const slabs = useMemo(() => buildSlabs(ALL_SQUARES, true, 0.05), [])
+  useSquareColors(slabs, colors)
+  const wood = usePbr('Wood098')
+  return (
+    <mesh geometry={slabs.geometry} receiveShadow>
+      <meshStandardMaterial map={wood.map} normalMap={wood.normalMap} roughnessMap={wood.roughnessMap} vertexColors normalScale={[1.3, 1.3]} />
+    </mesh>
+  )
+}
+
+/**
+ * Dark elves: polished, slightly shiny stone squares, white and violet-black. A pale veined stone is used
+ * for both and tinted (a black marble photo would make the highlights of dark squares invisible).
+ */
+function MarbleBoard({ colors }: { colors: Record<string, string> }) {
+  const slabs = useMemo(() => buildSlabs(ALL_SQUARES, true, 0.03), [])
+  useSquareColors(slabs, colors)
+  const stone = usePbr('Travertine009')
+  return (
+    <mesh geometry={slabs.geometry} receiveShadow>
+      <meshStandardMaterial map={stone.map} normalMap={stone.normalMap} vertexColors roughness={0.3} metalness={0.05} envMapIntensity={1.1} />
+    </mesh>
+  )
+}
+
 function WoodBoard({ colors }: { colors: Record<string, string> }) {
   const slabs = useMemo(() => buildSlabs(ALL_SQUARES, false), [])
   useSquareColors(slabs, colors)
@@ -165,7 +196,15 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
 
   return (
     <group>
-      {style === 'stone' ? <StoneBoard colors={colors} /> : <WoodBoard colors={colors} />}
+      {style === 'stone' ? (
+        <StoneBoard colors={colors} />
+      ) : style === 'plank' ? (
+        <PlankBoard colors={colors} />
+      ) : style === 'marble' ? (
+        <MarbleBoard colors={colors} />
+      ) : (
+        <WoodBoard colors={colors} />
+      )}
       <MoveDots targets={legalTargets} />
       {/* Invisible surface that catches taps on the board and works out which square was hit */}
       <mesh
