@@ -1305,3 +1305,67 @@ body,
   color: var(--text-primary);
   font-family: 'Cinzel', serif;
 }
+
+/* Login badge in the main menu's corner */
+.login-badge {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 46vw;
+  padding: 6px 12px 6px 8px;
+  font: 600 13px 'Cinzel', serif;
+  color: #f3e2b8;
+  background: rgba(20, 12, 6, 0.8);
+  border: 1px solid #c99a45;
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+.login-badge.off {
+  color: #a89a84;
+  border-color: #6e5a3a;
+}
+.login-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(227, 184, 96, 0.18);
+  color: #f6d68a;
+}
+.login-badge.off .login-icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: #8d8170;
+}
+.login-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #1c130b;
+  background: #6f6658;
+}
+.login-badge.on .login-dot {
+  background: #3ddc84;
+  box-shadow: 0 0 6px #3ddc84;
+}
+.login-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  /* Room for the login badge above the title */
+  .main-menu {
+    padding-top: calc(max(12px, env(safe-area-inset-top)) + 50px);
+  }
+}

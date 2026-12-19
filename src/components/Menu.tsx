@@ -3,6 +3,7 @@ import type { Color } from 'chess.js'
 import { MODES, RACES, type GameMode, type RaceId } from '../game/races'
 import { arenaFor } from '../game/arenas'
 import { LEVELS, type Level } from '../game/ai/engine'
+import { LoginBadge } from './online/LoginBadge'
 
 export type GameSettings = {
   mode: GameMode
@@ -17,6 +18,7 @@ const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard:
 export function MainMenu({ onPlay, onProfile, onRanking }: { onPlay: (mode: GameMode) => void; onProfile: () => void; onRanking: () => void }) {
   return (
     <div className="main-menu">
+      <LoginBadge onClick={onProfile} />
       <header className="title-wrap">
         <h1 className="game-title">Fantasy Chess</h1>
         <div className="title-flourish" />

@@ -4,6 +4,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): znaczek logowania w menu
+
+- W prawym górnym rogu menu głównego: ikona gracza z **zieloną kropką i pseudonimem** (zalogowany) albo szary
+  napis **„Niezalogowany”**. Kliknięcie otwiera profil. Odświeża się sam po zalogowaniu i wylogowaniu
+  (`src/components/online/LoginBadge.tsx`). Na telefonie menu przesunięte niżej, żeby znaczek nie zasłaniał tytułu.
+
 ## 2026-12-19 (wieczór): gra online
 
 - Autor: „rób grę online, wygląd na koniec”. Zrobione: szybka gra (losowy przeciwnik z inną rasą), gra ze znajomym
