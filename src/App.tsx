@@ -3,7 +3,8 @@ import type { Color, Square } from 'chess.js'
 import { unlockAudio } from './game/sound'
 import { Scene } from './components/Scene'
 import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
-import { useChessGame, type AnimSpeed, type GameStatus } from './game/useChessGame'
+import { useChessGame, type AnimSpeed, type GameStatus, type PromotionPiece } from './game/useChessGame'
+import { PromotionPicker } from './components/PromotionPicker'
 import { RACES, type RaceId } from './game/races'
 import { arenaFor } from './game/arenas'
 import { useComputerOpponent } from './game/ai/useComputerOpponent'
@@ -17,7 +18,7 @@ import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
 import { defaultQuality, type Quality } from './game/quality'
 
-function statusText(s: GameStatus, vsComputer: boolean, online: Color | null): string {
+function statusText(s: GameStatus, computer: Color | null, online: Color | null): string {
   if (online) {
     if (s.checkmate) return s.turn === online ? 'Szach-mat! Przegrywasz' : 'Szach-mat! Wygrywasz!'
     if (s.stalemate) return 'Pat, czyli remis'
@@ -25,12 +26,12 @@ function statusText(s: GameStatus, vsComputer: boolean, online: Color | null): s
     const whose = s.turn === online ? 'Twój ruch' : 'Ruch przeciwnika'
     return s.inCheck ? `Szach! ${whose}` : whose
   }
-  if (vsComputer) {
-    // The player is always White against the computer
-    if (s.checkmate) return s.turn === 'w' ? 'Szach-mat! Wygrywa komputer' : 'Szach-mat! Wygrywasz!'
+  if (computer) {
+    // `computer` = the side the computer plays
+    if (s.checkmate) return s.turn === computer ? 'Szach-mat! Wygrywasz!' : 'Szach-mat! Wygrywa komputer'
     if (s.stalemate) return 'Pat, czyli remis'
     if (s.draw) return 'Remis'
-    const whose = s.turn === 'w' ? 'Twój ruch' : 'Komputer myśli…'
+    const whose = s.turn === computer ? 'Komputer myśli…' : 'Twój ruch'
     return s.inCheck ? `Szach! ${whose}` : whose
   }
   const side = s.turn === 'w' ? 'Białe' : 'Czarne'
@@ -57,6 +58,7 @@ export default function App() {
     mode: 'local',
     races: { w: 'dwarves', b: 'orcs' },
     level: 'medium',
+    humanColor: 'w',
   })
   const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby'>('menu')
   const vsComputer = settings.mode === 'computer'
@@ -64,10 +66,12 @@ export default function App() {
   const [online, setOnline] = useState<{ id: string; me: string; color: Color; chosenRace: RaceId } | null>(null)
   const isOnline = settings.mode === 'online' && !!online
   // The player's taps are sent to the server through this (set below, once the online hook exists)
-  const sendMove = useRef<(from: Square, to: Square) => void>(undefined)
-  // Against the computer the player is White and the computer plays Black; online, my colour
-  const game = useChessGame(animSpeed, settings.races, vsComputer ? 'w' : isOnline ? online.color : null, (from, to) => sendMove.current?.(from, to))
-  useComputerOpponent(game, vsComputer && screen === 'game' ? 'b' : null, settings.level)
+  const sendMove = useRef<(from: Square, to: Square, promotion?: PromotionPiece) => void>(undefined)
+  // The side the player plays: against the computer the chosen one, online the one the server gave
+  const humanColor: Color | null = vsComputer ? settings.humanColor : isOnline ? online.color : null
+  const computerColor: Color = settings.humanColor === 'w' ? 'b' : 'w'
+  const game = useChessGame(animSpeed, settings.races, humanColor, (from, to, promotion) => sendMove.current?.(from, to, promotion))
+  useComputerOpponent(game, vsComputer && screen === 'game' ? computerColor : null, settings.level)
   const onlineMatch = useOnlineMatch(isOnline && screen === 'game' ? online.id : null, online?.me ?? null, game)
   sendMove.current = isOnline ? onlineMatch.sendMove : undefined
   const opponentId = !onlineMatch.match || !online ? null : online.color === 'w' ? onlineMatch.match.black : onlineMatch.match.white
@@ -114,9 +118,10 @@ export default function App() {
         initial={settings.races}
         vsComputer={vsComputer}
         initialLevel={settings.level}
+        initialColor={settings.humanColor}
         onBack={() => setScreen('menu')}
-        onStart={(races, level) => {
-          setSettings((prev) => ({ ...prev, races, level }))
+        onStart={(races, level, humanColor) => {
+          setSettings((prev) => ({ ...prev, races, level, humanColor }))
           game.newGame(arenaFor(races.w).entrance)
           setMatch((m) => m + 1)
           setScreen('game')
@@ -127,7 +132,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <Scene game={game} races={settings.races} sound={sound} quality={quality} />
+      <Scene game={game} races={settings.races} sound={sound} quality={quality} viewSide={humanColor ?? 'w'} />
+      {game.promotion && <PromotionPicker race={settings.races[game.promotion.color]} onChoose={game.choosePromotion} />}
       <Welcome key={match} onDone={game.beginEntrance} />
       <FpsCounter />
       <div className="hud">
@@ -145,7 +151,7 @@ export default function App() {
           Menu
         </button>
         <div className="status">
-          {isOnline && onlineMatch.match?.status === 'finished' ? 'Koniec partii' : statusText(game.status, vsComputer, isOnline ? online.color : null)}
+          {isOnline && onlineMatch.match?.status === 'finished' ? 'Koniec partii' : statusText(game.status, vsComputer ? computerColor : null, isOnline ? online.color : null)}
         </div>
         {isOnline ? (
           <button
@@ -198,7 +204,7 @@ export default function App() {
         {isOnline
           ? `${RACES[settings.races[online.color]].name} (Ty) vs ${RACES[settings.races[online.color === 'w' ? 'b' : 'w']].name} (${opponentName ?? 'przeciwnik'})`
           : vsComputer
-          ? `${RACES[settings.races.w].name} (Ty) vs ${RACES[settings.races.b].name} (komputer, ${LEVELS[settings.level].name.toLowerCase()})`
+          ? `${RACES[settings.races[settings.humanColor]].name} (Ty, ${settings.humanColor === 'w' ? 'białe' : 'czarne'}) vs ${RACES[settings.races[computerColor]].name} (komputer, ${LEVELS[settings.level].name.toLowerCase()})`
           : `${RACES[settings.races.w].name} (białe) vs ${RACES[settings.races.b].name} (czarne)`}
       </div>
     </div>

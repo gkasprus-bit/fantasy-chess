@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import type { EngineMove, Level } from './engine'
+import type { PromotionPiece } from '../useChessGame'
 
 type Game = {
   version: number
   status: { turn: Color; checkmate: boolean; stalemate: boolean; draw: boolean }
   fen: () => string
   busyMs: () => number
-  makeMove: (from: Square, to: Square) => boolean
+  makeMove: (from: Square, to: Square, promotion?: PromotionPiece) => boolean
 }
 
 /** The computer always "thinks" at least this long, so its moves don't snap in instantly */
@@ -56,7 +57,7 @@ export function useComputerOpponent(game: Game, color: Color | null, level: Leve
         return
       }
       setThinking(false)
-      gameRef.current.makeMove(move.from as Square, move.to as Square)
+      gameRef.current.makeMove(move.from as Square, move.to as Square, move.promotion as PromotionPiece | undefined)
     }
 
     const onMessage = (e: MessageEvent<{ id: number; move: EngineMove | null }>) => {

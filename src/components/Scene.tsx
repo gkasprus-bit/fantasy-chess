@@ -44,10 +44,10 @@ function initialCamera(): [number, number, number] {
 }
 
 /**
- * Places the camera behind White when the game starts (the player can then turn it freely).
+ * Places the camera behind the given side when the game starts (the player can then turn it freely).
  * Upright phones get a higher, further camera so the whole board fits the narrow screen.
  */
-function InitialCamera() {
+function InitialCamera({ side }: { side: Color }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const size = useThree((s) => s.size)
   useLayoutEffect(() => {
@@ -63,7 +63,9 @@ function InitialCamera() {
     const fitWidth = 6.6 / Math.tan(hHalf) + 2
     const fitHeight = ((6.3 * Math.sin(elevation) + 0.8) / Math.tan(vHalf)) * 1.12 + 2
     const distance = Math.max(fitWidth, fitHeight)
-    camera.position.set(0, Math.sin(elevation) * distance, Math.cos(elevation) * distance)
+    // White sits on the +z side of the board, Black on the -z side
+    const behind = side === 'w' ? 1 : -1
+    camera.position.set(0, Math.sin(elevation) * distance, behind * Math.cos(elevation) * distance)
     camera.lookAt(0, 0, 0)
     camera.updateProjectionMatrix()
     // Only once, at the start: later the player decides where the camera is.
@@ -89,7 +91,20 @@ function Sway({ enabled, children }: { enabled: boolean; children: ReactNode }) 
   return <group ref={group}>{children}</group>
 }
 
-export function Scene({ game, races, sound, quality }: { game: Game; races: Record<Color, RaceId>; sound: boolean; quality: Quality }) {
+export function Scene({
+  game,
+  races,
+  sound,
+  quality,
+  viewSide = 'w',
+}: {
+  game: Game
+  races: Record<Color, RaceId>
+  sound: boolean
+  quality: Quality
+  /** Behind whose pieces the camera starts (the player's side against the computer and online) */
+  viewSide?: Color
+}) {
   // The battle takes place in the home arena of the race playing White.
   const arena = arenaFor(races.w)
   return (
@@ -119,7 +134,7 @@ export function Scene({ game, races, sound, quality }: { game: Game; races: Reco
 
       <DevStats />
       <PostEffects quality={quality} />
-      <InitialCamera />
+      <InitialCamera side={viewSide} />
       {/* The camera turns around the board (one finger) and zooms (two fingers), but can't move away from it */}
       <OrbitControls
         makeDefault

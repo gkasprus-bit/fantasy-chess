@@ -10,6 +10,8 @@ export type GameSettings = {
   races: Record<Color, RaceId>
   /** Strength of the computer opponent */
   level: Level
+  /** Against the computer: which side the player plays (White moves first) */
+  humanColor: Color
 }
 
 const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'easy' }
@@ -78,24 +80,32 @@ type Step = 'w' | 'b' | 'done'
 
 /**
  * Picking the races: first White taps a portal, then Black taps another one.
- * Against the computer the player is White (moves first) and also picks the computer's race and strength.
+ * Against the computer the player first picks their own race, then the computer's, and also
+ * chooses the computer's strength and whether they play White or Black.
  */
 export function RaceSelect({
   initial,
   vsComputer,
   initialLevel,
+  initialColor,
   onBack,
   onStart,
 }: {
   initial: Record<Color, RaceId>
   vsComputer: boolean
   initialLevel: Level
+  initialColor: Color
   onBack: () => void
-  onStart: (races: Record<Color, RaceId>, level: Level) => void
+  onStart: (races: Record<Color, RaceId>, level: Level, humanColor: Color) => void
 }) {
   const [level, setLevel] = useState<Level>(initialLevel)
-  const [white, setWhite] = useState<RaceId | null>(initial.w)
-  const [black, setBlack] = useState<RaceId | null>(initial.b)
+  const [humanColor, setHumanColor] = useState<Color>(initialColor)
+  // Against the computer "white" and "black" below mean the player's race and the computer's race;
+  // only when the game starts do they go to the right side of the board.
+  const flipped = vsComputer && initialColor === 'b'
+  const [white, setWhite] = useState<RaceId | null>(flipped ? initial.b : initial.w)
+  const [black, setBlack] = useState<RaceId | null>(flipped ? initial.w : initial.b)
+  const races = (): Record<Color, RaceId> => (vsComputer && humanColor === 'b' ? { w: black!, b: white! } : { w: white!, b: black! })
   const [step, setStep] = useState<Step>('done')
 
   const pick = (race: RaceId) => {
@@ -120,7 +130,7 @@ export function RaceSelect({
         ? vsComputer
           ? 'Wybierz swoją rasę'
           : 'Białe: wybierz rasę'
-        : `Walka na arenie: ${arenaFor(white!).name}`
+        : `Walka na arenie: ${arenaFor(races().w).name}`
   const badge = (side: Color) => (vsComputer ? (side === 'w' ? 'Ty' : 'Komputer') : side === 'w' ? 'Białe' : 'Czarne')
 
   return (
@@ -159,7 +169,12 @@ export function RaceSelect({
               Poziom: {LEVELS[level].name}
             </button>
           )}
-          <button className="menu-btn small primary" disabled={step !== 'done' || !white || !black} onClick={() => onStart({ w: white!, b: black! }, level)}>
+          {vsComputer && (
+            <button className="menu-btn small" onClick={() => setHumanColor(humanColor === 'w' ? 'b' : 'w')} title="Białe zaczynają">
+              Grasz: {humanColor === 'w' ? 'białymi' : 'czarnymi'}
+            </button>
+          )}
+          <button className="menu-btn small primary" disabled={step !== 'done' || !white || !black} onClick={() => onStart(races(), level, humanColor)}>
             Graj
           </button>
         </div>

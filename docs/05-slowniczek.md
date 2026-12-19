@@ -81,3 +81,4 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Edge Function (funkcja na serwerze)** | Mały program działający na serwerze Supabase. U nas to „sędzia” gry online: sprawdza ruchy i zapisuje wyniki. |
 | **Realtime (na żywo)** | Serwer od razu powiadamia grę o zmianie (np. o ruchu przeciwnika), bez ciągłego odpytywania. |
 | **Heartbeat (znak życia)** | Krótki sygnał „jestem połączony”, który gra wysyła co 15 sekund; brak sygnałów = rozłączenie. |
+| **Promocja pionka** | Pionek, który dojdzie do ostatniego rzędu planszy, zamienia się w inną figurę (hetmana, wieżę, gońca albo skoczka) — gracz wybiera w okienku. |

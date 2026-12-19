@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import type { RaceId } from '../game/races'
+import type { MoveRecord, PromotionPiece } from '../game/useChessGame'
 import { supabase } from './supabase'
 
 /** An online match as the server keeps it (table "matches") */
@@ -15,7 +16,7 @@ export type Match = {
   host: string
   host_race: RaceId
   status: 'waiting' | 'active' | 'finished' | 'cancelled'
-  moves: { from: string; to: string; san: string }[]
+  moves: (MoveRecord & { san: string })[]
   ply: number
   white_seen: string | null
   black_seen: string | null
@@ -90,9 +91,9 @@ export function useMatchUpdates(id: string | null, onChange: (m: Match) => void)
 }
 
 type Game = {
-  history: () => { from: string; to: string }[]
-  loadMoves: (moves: { from: string; to: string }[]) => void
-  makeMove: (from: Square, to: Square) => boolean
+  history: () => MoveRecord[]
+  loadMoves: (moves: MoveRecord[]) => void
+  makeMove: (from: Square, to: Square, promotion?: PromotionPiece) => boolean
   busyMs: () => number
 }
 
@@ -120,7 +121,7 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
     const g = gameRef.current
     const local = g.history()
     const server = m.moves
-    const same = local.every((mv, i) => server[i] && server[i].from === mv.from && server[i].to === mv.to)
+    const same = local.every((mv, i) => server[i] && server[i].from === mv.from && server[i].to === mv.to && (server[i].promotion ?? 'q') === (mv.promotion ?? 'q'))
     if (!same || local.length > server.length) {
       // Our board went its own way (e.g. a move the server refused): take the server's position
       if (local.length > server.length && same) return // our own move is on its way to the server
@@ -135,7 +136,7 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
       return
     }
     const next = server[local.length]
-    if (!g.makeMove(next.from as Square, next.to as Square)) g.loadMoves(server)
+    if (!g.makeMove(next.from as Square, next.to as Square, next.promotion)) g.loadMoves(server)
     timer.current = window.setTimeout(sync, 50)
   }, [])
 
@@ -161,11 +162,11 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
 
   /** Sends the player's move (already shown on the board) to the referee */
   const sendMove = useCallback(
-    async (from: Square, to: Square) => {
+    async (from: Square, to: Square, promotion?: PromotionPiece) => {
       const m = latest.current
       if (!m) return
       const ply = gameRef.current.history().length - 1
-      const res = await matchAction({ action: 'move', match: m.id, from, to, ply })
+      const res = await matchAction({ action: 'move', match: m.id, from, to, promotion, ply })
       if (res.error) {
         setError(res.error)
         const fresh = await fetchMatch(m.id)

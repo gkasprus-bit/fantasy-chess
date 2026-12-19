@@ -37,7 +37,7 @@ type Match = {
   host_race: string
   status: 'waiting' | 'active' | 'finished' | 'cancelled'
   fen: string
-  moves: { from: string; to: string; san: string }[]
+  moves: { from: string; to: string; promotion?: string; san: string }[]
   ply: number
   white_seen: string | null
   black_seen: string | null
@@ -202,7 +202,9 @@ Deno.serve(async (req) => {
     if (Number(body.ply) !== m.ply) return fail('Pozycja się zmieniła, odświeżam.', 409)
     let move
     try {
-      move = chess.move({ from: body.from, to: body.to, promotion: 'q' })
+      // The pawn becomes what the player chose (queen if nothing or something odd was sent)
+      const promotion = ['q', 'r', 'b', 'n'].includes(body.promotion) ? body.promotion : 'q'
+      move = chess.move({ from: body.from, to: body.to, promotion })
     } catch {
       return fail('Niedozwolony ruch.', 422)
     }
@@ -210,7 +212,7 @@ Deno.serve(async (req) => {
     const seen = color === 'w' ? { white_seen: now } : { black_seen: now }
     const { data } = await admin
       .from('matches')
-      .update({ fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
+      .update({ fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, ...(move.promotion && move.promotion !== 'q' ? { promotion: move.promotion } : {}), san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
       .eq('id', m.id)
       .eq('ply', m.ply)
       .eq('status', 'active')

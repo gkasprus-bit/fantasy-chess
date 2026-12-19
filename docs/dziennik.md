@@ -4,6 +4,17 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): promocja pionka i gra czarnymi z komputerem
+
+- **Promocja z wyborem:** gdy pionek dojdzie do końca planszy, na dole ekranu pojawia się okienko „W kogo ma się
+  zmienić?” (hetman, wieża, goniec, skoczek albo „Anuluj”). Działa na jednym telefonie, z komputerem i online
+  (wybór idzie do sędziego na serwerze; komputer zawsze wybiera hetmana). Plik: `src/components/PromotionPicker.tsx`.
+- **Gra czarnymi z komputerem:** na ekranie wyboru ras nowy przycisk „Grasz: białymi / czarnymi”. Najpierw wybierasz
+  swoją rasę, potem rasę komputera. Grając czarnymi, komputer zaczyna, a kamera staje za twoimi figurami
+  (online też: kto gra czarnymi, ma kamerę od strony czarnych).
+- Sprawdzone w przeglądarce: zamiana pionka w skoczka, komputer jako białe zagrał pierwszy ruch, przyciski mieszczą się na telefonie.
+- Arena to nadal dom rasy grającej białymi (np. Krasnoludy czarnymi przeciw Orkom → Sala treningowa).
+
 ## 2026-12-19 (wieczór): poprawka szybkiej gry
 
 - Autor testował szybką grę z kolegą: nie mogli się znaleźć. Przyczyna: obaj mieli domyślnie wybranych Krasnoludów,
@@ -115,7 +126,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 33 kredyty.**
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
-- Rozgrywka: promocja pionka z wyborem figury, gra czarnymi z komputerem, ocena siły poziomów komputera,
+- Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ocena siły poziomów komputera,
   zegar szachowy online, propozycja remisu, zaproszenie przez link, dźwięk szacha, muzyka, ustawienia w menu,
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
 - Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,

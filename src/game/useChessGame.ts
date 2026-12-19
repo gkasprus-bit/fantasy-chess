@@ -21,6 +21,12 @@ export type PieceState = {
 export type AnimSpeed = 'normal' | 'fast' | 'off'
 const SPEED_FACTOR: Record<AnimSpeed, number> = { normal: 1, fast: 0.45, off: 0 }
 
+/** What a pawn reaching the last rank may become */
+export type PromotionPiece = 'q' | 'r' | 'b' | 'n'
+
+/** One move as it is stored (online on the server too). No promotion = queen. */
+export type MoveRecord = { from: string; to: string; promotion?: PromotionPiece }
+
 export type GameStatus = {
   turn: Color
   inCheck: boolean
@@ -88,7 +94,7 @@ export function useChessGame(
   races?: Record<Color, RaceId>,
   humanColor: Color | null = null,
   /** Called after every move the player makes by tapping (online: sends it to the server) */
-  onPlayerMove?: (from: Square, to: Square) => void,
+  onPlayerMove?: (from: Square, to: Square, promotion?: PromotionPiece) => void,
 ) {
   const racesRef = useRef(races)
   racesRef.current = races
@@ -111,6 +117,8 @@ export function useChessGame(
   const [selected, setSelected] = useState<Square | null>(null)
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null)
   const [version, setVersion] = useState(0)
+  /** A pawn has reached the last rank and the player is choosing what it becomes */
+  const [promotion, setPromotion] = useState<{ from: Square; to: Square; color: Color } | null>(null)
 
   const chess = chessRef.current
 
@@ -124,10 +132,10 @@ export function useChessGame(
    * The ONE place where every move goes through: the player's tap, and later
    * the computer opponent and the online opponent too.
    */
-  const makeMove = useCallback((from: Square, to: Square): boolean => {
+  const makeMove = useCallback((from: Square, to: Square, promotion: PromotionPiece = 'q'): boolean => {
     try {
-      // For now a pawn reaching the last rank always becomes a queen.
-      const move = chessRef.current.move({ from, to, promotion: 'q' })
+      // A pawn reaching the last rank becomes the chosen piece (queen if nobody chose).
+      const move = chessRef.current.move({ from, to, promotion })
       const now = gameNow()
       const race = racesRef.current?.[move.color]
       const ranged = !!race && !!characterModel(race, move.piece)?.ranged
@@ -156,11 +164,15 @@ export function useChessGame(
 
   const onSquareClick = useCallback(
     (square: Square) => {
-      if (gameNow() < busyUntil.current) return
+      if (gameNow() < busyUntil.current || promotion) return
       // Against the computer the player can't touch the board while the computer is to move.
       if (humanRef.current && chess.turn() !== humanRef.current) return
       if (selected && legalTargets.includes(square)) {
-        if (makeMove(selected, square)) playerMoveRef.current?.(selected, square)
+        const promotes = chess.moves({ square: selected, verbose: true }).some((m) => m.to === square && m.promotion)
+        if (promotes) {
+          // First the player chooses the new piece (see choosePromotion)
+          setPromotion({ from: selected, to: square, color: chess.turn() })
+        } else if (makeMove(selected, square)) playerMoveRef.current?.(selected, square)
         setSelected(null)
         return
       }
@@ -171,7 +183,18 @@ export function useChessGame(
         setSelected(null)
       }
     },
-    [selected, legalTargets, makeMove, chess],
+    [selected, legalTargets, makeMove, chess, promotion],
+  )
+
+  /** The player picked what the pawn becomes (null = changed their mind, the pawn stays where it was) */
+  const choosePromotion = useCallback(
+    (piece: PromotionPiece | null) => {
+      const p = promotion
+      setPromotion(null)
+      if (!p || !piece) return
+      if (makeMove(p.from, p.to, piece)) playerMoveRef.current?.(p.from, p.to, piece)
+    },
+    [promotion, makeMove],
   )
 
   const clearSelection = useCallback(() => setSelected(null), [])
@@ -198,6 +221,7 @@ export function useChessGame(
     setPieces(fresh)
     setEffects([])
     setSelected(null)
+    setPromotion(null)
     setLastMove(null)
     setVersion((v) => v + 1)
   }, [])
@@ -234,17 +258,23 @@ export function useChessGame(
     : null
 
   /** All moves so far (online: compared with the server's list) */
-  const history = useCallback(() => chessRef.current.history({ verbose: true }).map((m) => ({ from: m.from, to: m.to })), [])
+  const history = useCallback(
+    (): MoveRecord[] =>
+      chessRef.current
+        .history({ verbose: true })
+        .map((m) => (m.promotion && m.promotion !== 'q' ? { from: m.from, to: m.to, promotion: m.promotion as PromotionPiece } : { from: m.from, to: m.to })),
+    [],
+  )
 
   /**
    * Sets up the position after the given moves at once, without animations (online: joining a
    * running game again, or when the server's position differs from ours).
    */
-  const loadMoves = useCallback((moves: { from: string; to: string }[]) => {
+  const loadMoves = useCallback((moves: MoveRecord[]) => {
     timers.current.forEach(clearTimeout)
     timers.current = []
     const chess = new Chess()
-    for (const m of moves) chess.move({ from: m.from, to: m.to, promotion: 'q' })
+    for (const m of moves) chess.move({ from: m.from, to: m.to, promotion: m.promotion ?? 'q' })
     chessRef.current = chess
     const fresh = initialPieces(chess)
     piecesRef.current = fresh
@@ -252,6 +282,7 @@ export function useChessGame(
     setPieces(fresh)
     setEffects([])
     setSelected(null)
+    setPromotion(null)
     const last = moves[moves.length - 1]
     setLastMove(last ? { from: last.from as Square, to: last.to as Square } : null)
     setVersion((v) => v + 1)
@@ -273,6 +304,9 @@ export function useChessGame(
     onSquareClick,
     clearSelection,
     makeMove,
+    /** Waiting for the player to choose what the pawn becomes */
+    promotion,
+    choosePromotion,
     newGame,
     beginEntrance,
     /** Goes up by one after every move and every new game */

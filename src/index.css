@@ -1369,3 +1369,51 @@ body,
     padding-top: calc(max(12px, env(safe-area-inset-top)) + 50px);
   }
 }
+
+/* Choosing what a pawn on the last rank becomes */
+.promotion {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  z-index: 15;
+  pointer-events: none;
+}
+.promotion .panel {
+  pointer-events: auto;
+  width: min(440px, 94vw);
+  text-align: center;
+}
+.promotion p {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  font-family: 'Cinzel', serif;
+}
+.promotion-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.promotion-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font: 600 13px 'Cinzel', serif;
+  color: #f3e2b8;
+  background: rgba(40, 24, 10, 0.9);
+  border: 1px solid #c99a45;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.promotion-btn:hover {
+  background: rgba(80, 50, 20, 0.95);
+}
+.promotion-symbol {
+  font-size: 30px;
+  line-height: 1;
+}

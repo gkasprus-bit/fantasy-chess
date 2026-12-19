@@ -26,7 +26,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Figury ruszają się tylko zgodnie z zasadami
 - [x] Podświetlanie pól, na które można się ruszyć
 - [x] Szach, mat, pat, roszada, bicie w przelocie
-- [ ] Promocja pionka z wyborem figury (na razie zawsze zamienia się w hetmana)
+- [x] Promocja pionka z wyborem figury
 - [x] Na zmianę: białe, czarne
 - [x] Przycisk „Nowa gra”
 - [x] Autor przetestował i zaakceptował pierwszą wersję 3D („na początek pasuje”)
@@ -75,7 +75,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 - [x] Przeciwnik komputerowy (2026-12-17): **własny silnik** zamiast Stockfisha (licencja GPL blokowałaby App Store)
 - [x] Poziomy trudności: łatwy, średni, trudny
-- [ ] Gra czarnymi przeciwko komputerowi (teraz gracz zawsze ma białe)
+- [x] Gra czarnymi przeciwko komputerowi (2026-12-19: przycisk „Grasz: białymi / czarnymi”)
 - [ ] Ocena siły poziomów przez autora (czy „trudny” nie jest za łatwy / za trudny)
 
 ## Konta, profile i ranking
