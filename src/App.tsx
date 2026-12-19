@@ -7,6 +7,8 @@ import { RACES } from './game/races'
 import { arenaFor } from './game/arenas'
 import { useComputerOpponent } from './game/ai/useComputerOpponent'
 import { LEVELS } from './game/ai/engine'
+import { AccountScreen } from './components/online/AccountScreen'
+import { RankingScreen } from './components/online/RankingScreen'
 import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
 import { defaultQuality, type Quality } from './game/quality'
@@ -45,7 +47,7 @@ export default function App() {
     races: { w: 'dwarves', b: 'orcs' },
     level: 'medium',
   })
-  const [screen, setScreen] = useState<'menu' | 'races' | 'game'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking'>('menu')
   const vsComputer = settings.mode === 'computer'
   // Against the computer the player is White and the computer plays Black
   const game = useChessGame(animSpeed, settings.races, vsComputer ? 'w' : null)
@@ -55,6 +57,9 @@ export default function App() {
   // Every new match gets a fresh welcome message (the key restarts it)
   const [match, setMatch] = useState(0)
 
+  if (screen === 'profile') return <AccountScreen onBack={() => setScreen('menu')} />
+  if (screen === 'ranking') return <RankingScreen onBack={() => setScreen('menu')} />
+
   if (screen === 'menu') {
     return (
       <MainMenu
@@ -62,6 +67,8 @@ export default function App() {
           setSettings((prev) => ({ ...prev, mode }))
           setScreen('races')
         }}
+        onProfile={() => setScreen('profile')}
+        onRanking={() => setScreen('ranking')}
       />
     )
   }

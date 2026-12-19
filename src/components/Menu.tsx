@@ -14,7 +14,7 @@ export type GameSettings = {
 const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'easy' }
 
 /** Main menu: the painted picture of the four rulers around the board, with the game modes. */
-export function MainMenu({ onPlay }: { onPlay: (mode: GameMode) => void }) {
+export function MainMenu({ onPlay, onProfile, onRanking }: { onPlay: (mode: GameMode) => void; onProfile: () => void; onRanking: () => void }) {
   return (
     <div className="main-menu">
       <header className="title-wrap">
@@ -28,6 +28,14 @@ export function MainMenu({ onPlay }: { onPlay: (mode: GameMode) => void }) {
             <span>{m.available ? m.description : 'Wkrótce'}</span>
           </button>
         ))}
+        <div className="menu-row">
+          <button className="menu-btn small" onClick={onProfile}>
+            Profil
+          </button>
+          <button className="menu-btn small" onClick={onRanking}>
+            Ranking
+          </button>
+        </div>
       </div>
     </div>
   )

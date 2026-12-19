@@ -78,6 +78,13 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Gra czarnymi przeciwko komputerowi (teraz gracz zawsze ma białe)
 - [ ] Ocena siły poziomów przez autora (czy „trudny” nie jest za łatwy / za trudny)
 
+## Konta, profile i ranking
+
+- [x] Ekrany Profil i Ranking, wykres wygranych i przegranych (2026-12-19)
+- [x] Schemat bazy danych (`supabase/schema.sql`)
+- [ ] Projekt w Supabase założony przez autora i podłączony do gry
+- [ ] Wyniki partii online zapisywane przez serwer (razem z trybem Online)
+
 ## Etap 5: Dźwięk i szlif
 
 - [x] Dźwięki ruchu i bicia (tworzone w kodzie)

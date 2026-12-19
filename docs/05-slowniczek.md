@@ -74,3 +74,7 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Web Worker** | Osobny „wątek” w przeglądarce: komputer liczy ruch w tle, a gra w tym czasie dalej płynnie się animuje. |
 | **FEN** | Zapis całej pozycji szachowej jedną linijką tekstu (np. tak gra przekazuje pozycję do silnika). |
 | **Retargeting (przenoszenie animacji)** | Przełożenie animacji z jednej postaci na inną o podobnym szkielecie, z poprawką na różne ułożenie kości. |
+| **Supabase** | Darmowy serwer w internecie: konta graczy (logowanie) i baza danych z profilami i wynikami. |
+| **Baza danych** | Uporządkowane tabele z danymi na serwerze (np. lista graczy, lista rozegranych partii). |
+| **Klucz publiczny (anon / publishable)** | „Adres wejściowy” gry do serwera; może być jawny, bo to zasady w bazie decydują, kto co może. Inny jest klucz tajny (secret), którego nigdy nie pokazujemy. |
+| **Row Level Security (zasady w bazie)** | Reguły w bazie danych mówiące, kto może czytać i zmieniać które wiersze (np. imię i nazwisko widzi tylko właściciel). |
