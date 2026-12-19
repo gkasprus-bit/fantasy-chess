@@ -54,13 +54,20 @@ export default function App() {
     window.addEventListener('pointerdown', unlockAudio, { once: true })
     return () => window.removeEventListener('pointerdown', unlockAudio)
   }, [])
+  // Opened from an invitation link (…/?gra=CODE): go straight to the online lobby with the code filled in
+  const [invite, setInvite] = useState<string | null>(() => new URLSearchParams(window.location.search).get('gra')?.toUpperCase() ?? null)
+  useEffect(() => {
+    // Take the code out of the address, so refreshing the page later doesn't join again
+    if (invite) window.history.replaceState(null, '', window.location.pathname)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [settings, setSettings] = useState<GameSettings>({
-    mode: 'local',
+    mode: invite ? 'online' : 'local',
     races: { w: 'dwarves', b: 'orcs' },
     level: 'medium',
     humanColor: 'w',
   })
-  const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby'>('menu')
+  const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby'>(invite ? 'lobby' : 'menu')
   const vsComputer = settings.mode === 'computer'
   // Online: which match, who I am and which colour I play (known when the match starts)
   const [online, setOnline] = useState<{ id: string; me: string; color: Color; chosenRace: RaceId } | null>(null)
@@ -94,8 +101,23 @@ export default function App() {
     setScreen('game')
   }
 
-  if (screen === 'lobby') return <OnlineLobby onBack={() => setScreen('menu')} onLogin={() => setScreen('profile')} onStart={startOnline} />
-  if (screen === 'profile') return <AccountScreen onBack={() => setScreen('menu')} />
+  if (screen === 'lobby')
+    return (
+      <OnlineLobby
+        invite={invite}
+        onBack={() => {
+          setInvite(null)
+          setScreen('menu')
+        }}
+        onLogin={() => setScreen('profile')}
+        onStart={(m, me, race) => {
+          setInvite(null)
+          startOnline(m, me, race)
+        }}
+      />
+    )
+  // With an invitation waiting, "Wstecz" after logging in goes back to the lobby
+  if (screen === 'profile') return <AccountScreen onBack={() => setScreen(invite ? 'lobby' : 'menu')} />
   if (screen === 'ranking') return <RankingScreen onBack={() => setScreen('menu')} />
 
   if (screen === 'menu') {
@@ -198,6 +220,9 @@ export default function App() {
           opponentName={opponentName ?? 'Przeciwnik'}
           onClaim={onlineMatch.claim}
           onFlag={onlineMatch.flag}
+          onOfferDraw={onlineMatch.offerDraw}
+          onAcceptDraw={onlineMatch.acceptDraw}
+          onDeclineDraw={onlineMatch.declineDraw}
           onMenu={() => setScreen('menu')}
           onAgain={() => setScreen('lobby')}
         />

@@ -4,6 +4,16 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): propozycja remisu i zaproszenie przez link
+
+- **Remis:** przycisk „Zaproponuj remis” pod zegarami; przeciwnik ma „Przyjmij / Odrzuć”. Raz na ruch na gracza,
+  ruch kasuje propozycję, wzajemna propozycja = zgoda. Na serwerze: `supabase/draw.sql` + nowe akcje sędziego.
+- **Link:** gra ze znajomym daje link `…?gra=KOD` z przyciskami Udostępnij / Kopiuj link. Kliknięty link otwiera
+  poczekalnię z zaproszeniem („Dołącz do znajomego”), także po zalogowaniu. Ta sama rasa przy dołączaniu nie blokuje.
+- Problem po drodze: po odrzuceniu remisu blokował się przycisk także odrzucającemu → limit jest teraz osobny dla
+  każdego gracza (`draw_offer_by`).
+- Sprawdzone: zasady na serwerze i cały scenariusz w przeglądarce (komputer + telefon). Konta testowe usunięte.
+
 ## 2026-12-19 (wieczór): zegar szachowy online
 
 - Sędzia z wyborem figury przy promocji wgrany na serwer (promocja działa już też online).
@@ -138,7 +148,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ocena siły poziomów komputera,
-  ~~zegar szachowy online~~ (zrobione), propozycja remisu, zaproszenie przez link, dźwięk szacha, muzyka, ustawienia w menu,
+  ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), dźwięk szacha, muzyka, ustawienia w menu,
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
 - Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
   animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW

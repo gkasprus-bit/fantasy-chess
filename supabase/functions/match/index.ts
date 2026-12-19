@@ -54,6 +54,9 @@ type Match = {
   white_ms: number | null
   black_ms: number | null
   turn_started: string | null
+  draw_offer: 'white' | 'black' | null
+  draw_offer_ply: number | null
+  draw_offer_by: 'white' | 'black' | null
 }
 
 /**
@@ -200,7 +203,7 @@ Deno.serve(async (req) => {
     const m = data as Match | null
     if (!m) return fail('Nie ma gry z takim kodem (albo już się zaczęła).', 404)
     if (m.host === me) return fail('To Twoja gra: poczekaj na przeciwnika.')
-    if (m.host_race === race) return fail('Przeciwnik gra tą samą rasą: wybierz inną.')
+    // The same race as the host is fine: start() gives the joiner another one (the game tells him)
     const started = await start(m, me, race)
     return started ? reply({ match: started }) : fail('Ktoś był szybszy: ta gra już się zaczęła.', 409)
   }
@@ -270,7 +273,7 @@ Deno.serve(async (req) => {
     const seen = color === 'w' ? { white_seen: now } : { black_seen: now }
     const { data } = await admin
       .from('matches')
-      .update({ ...clock, turn_started: now, fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, ...(move.promotion && move.promotion !== 'q' ? { promotion: move.promotion } : {}), san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
+      .update({ ...clock, turn_started: now, draw_offer: null, fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, ...(move.promotion && move.promotion !== 'q' ? { promotion: move.promotion } : {}), san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
       .eq('id', m.id)
       .eq('ply', m.ply)
       .eq('status', 'active')
@@ -294,6 +297,37 @@ Deno.serve(async (req) => {
     // Walking out of a running game counts as a loss ("abandonment")
     await finish(m, opponentWins, 'abandonment')
     return reply({ match: await load(m.id) })
+  }
+
+  // ----- Draw offers -----
+  if (action === 'offer_draw') {
+    // The opponent offered first? Then offering back means agreeing.
+    if (m.draw_offer === opponentWins) {
+      await finish(m, 'draw', 'agreement')
+      return reply({ match: await load(m.id) })
+    }
+    if (m.draw_offer === mineWins) return fail('Już proponujesz remis: czekaj na odpowiedź.', 409)
+    if (m.draw_offer_by === mineWins && m.draw_offer_ply === m.ply) return fail('Remis możesz zaproponować znowu po kolejnym ruchu.', 409)
+    const { data } = await admin
+      .from('matches')
+      .update({ draw_offer: mineWins, draw_offer_ply: m.ply, draw_offer_by: mineWins })
+      .eq('id', m.id)
+      .eq('status', 'active')
+      .eq('ply', m.ply)
+      .select('*')
+    return data?.length ? reply({ match: data[0] }) : fail('Pozycja się zmieniła, spróbuj jeszcze raz.', 409)
+  }
+
+  if (action === 'accept_draw') {
+    if (m.draw_offer !== opponentWins) return fail('Przeciwnik nie proponuje już remisu.', 409)
+    await finish(m, 'draw', 'agreement')
+    return reply({ match: await load(m.id) })
+  }
+
+  if (action === 'decline_draw') {
+    if (m.draw_offer !== opponentWins) return reply({ match: m })
+    const { data } = await admin.from('matches').update({ draw_offer: null }).eq('id', m.id).eq('status', 'active').select('*')
+    return reply({ match: data?.[0] ?? m })
   }
 
   if (action === 'heartbeat') {

@@ -29,6 +29,12 @@ export type Match = {
   black_ms: number | null
   /** When the player to move started thinking (server time) */
   turn_started: string | null
+  /** Who is offering a draw right now (a move cancels it) */
+  draw_offer: 'white' | 'black' | null
+  /** At which move the last draw offer was made (one offer per move) */
+  draw_offer_ply: number | null
+  /** Who made that last offer */
+  draw_offer_by: 'white' | 'black' | null
 }
 
 /**
@@ -218,11 +224,11 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
     [],
   )
 
-  const act = useCallback(async (action: 'resign' | 'leave' | 'claim') => {
+  const act = useCallback(async (action: 'resign' | 'leave' | 'claim' | 'offer_draw' | 'accept_draw' | 'decline_draw') => {
     const m = latest.current
     if (!m) return
     const res = await matchAction({ action, match: m.id })
-    if (res.error) setError(res.error)
+    setError(res.error ?? null)
     if (res.match) {
       latest.current = res.match
       setMatch(res.match)
@@ -243,5 +249,11 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
     }
   }, [])
 
-  return { match, myColor, error, sendMove, resign: () => act('resign'), leave: () => act('leave'), claim: () => act('claim'), flag, opponentSilentMs }
+  return { match, myColor, error, sendMove, resign: () => act('resign'), leave: () => act('leave'), claim: () => act('claim'),
+    offerDraw: () => act('offer_draw'),
+    acceptDraw: () => act('accept_draw'),
+    declineDraw: () => act('decline_draw'),
+    flag,
+    opponentSilentMs,
+  }
 }

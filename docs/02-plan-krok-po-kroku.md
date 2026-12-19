@@ -114,8 +114,8 @@ bazę danych i przesyłanie ruchów na żywo, więc nie trzeba stawiać własneg
 - [x] Wznowienie gry po zamknięciu strony („Wróć do gry”), rozłączenie = możliwość odebrania zwycięstwa
 - [x] Wyszukiwanie przypadkowego przeciwnika („Szybka gra”) (2026-12-19)
 - [x] Zegar szachowy i przegrana na czas (2026-12-19, online)
-- [ ] Propozycja remisu
-- [ ] Zaproszenie przez link (teraz kod)
+- [x] Propozycja remisu (2026-12-19)
+- [x] Zaproszenie przez link (2026-12-19, przycisk Udostępnij / Kopiuj link)
 
 **Ważne od początku:** kod gry piszemy tak, żeby ruch „przychodził” z jednego miejsca,
 niezależnie od tego, czy wykonał go gracz, komputer, czy przeciwnik z internetu.

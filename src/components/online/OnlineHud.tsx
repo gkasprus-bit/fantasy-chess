@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Color } from 'chess.js'
 import { supabase } from '../../online/supabase'
 import { DISCONNECT_MS, type Match } from '../../online/match'
@@ -42,6 +42,9 @@ export function OnlineHud({
   opponentName,
   onClaim,
   onFlag,
+  onOfferDraw,
+  onAcceptDraw,
+  onDeclineDraw,
   onMenu,
   onAgain,
 }: {
@@ -55,6 +58,9 @@ export function OnlineHud({
   onClaim: () => void
   /** A clock reached zero */
   onFlag: () => void
+  onOfferDraw: () => void
+  onAcceptDraw: () => void
+  onDeclineDraw: () => void
   onMenu: () => void
   onAgain: () => void
 }) {
@@ -63,10 +69,24 @@ export function OnlineHud({
     const t = window.setTimeout(() => setShowNote(false), 9000)
     return () => clearTimeout(t)
   }, [])
+  // My draw offer disappeared without a move being made = the opponent declined it
+  const mine = myColor === 'w' ? 'white' : 'black'
+  const offer = match?.draw_offer ?? null
+  const ply = match?.ply ?? 0
+  const before = useRef({ offer, ply })
+  const [declined, setDeclined] = useState(false)
+  useEffect(() => {
+    if (before.current.offer === mine && offer === null && before.current.ply === ply && match?.status === 'active') {
+      setDeclined(true)
+      const t = window.setTimeout(() => setDeclined(false), 5000)
+      before.current = { offer, ply }
+      return () => clearTimeout(t)
+    }
+    before.current = { offer, ply }
+  }, [offer, ply, mine, match?.status])
   if (!match || !myColor) return null
 
   if (match.status === 'finished') {
-    const mine = myColor === 'w' ? 'white' : 'black'
     const title = match.winner === 'draw' ? 'Remis' : match.winner === mine ? 'Zwycięstwo!' : 'Porażka'
     return (
       <div className="game-over">
@@ -91,6 +111,26 @@ export function OnlineHud({
   return (
     <div className="online-bar">
       <OnlineClocks match={match} myColor={myColor} opponentName={opponentName} onFlag={onFlag} />
+      {offer && offer !== mine ? (
+        <div className="warn draw-offer">
+          <span>Przeciwnik proponuje remis.</span>
+          <span className="draw-buttons">
+            <button className="btn small" onClick={onAcceptDraw}>
+              Przyjmij
+            </button>
+            <button className="btn small" onClick={onDeclineDraw}>
+              Odrzuć
+            </button>
+          </span>
+        </div>
+      ) : offer === mine ? (
+        <div className="warn">Proponujesz remis, czekam na odpowiedź…</div>
+      ) : (
+        <button className="btn small" disabled={match.draw_offer_by === mine && match.draw_offer_ply === ply} onClick={onOfferDraw} title="Jedna propozycja na ruch">
+          Zaproponuj remis
+        </button>
+      )}
+      {declined && <div className="warn">Przeciwnik odrzucił remis.</div>}
       {raceNote && showNote && <div className="warn">{raceNote}</div>}
       {error && <div className="warn">{error}</div>}
       {silent && (

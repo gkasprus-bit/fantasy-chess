@@ -84,3 +84,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Promocja pionka** | Pionek, który dojdzie do ostatniego rzędu planszy, zamienia się w inną figurę (hetmana, wieżę, gońca albo skoczka) — gracz wybiera w okienku. |
 | **Zegar szachowy** | Każdy gracz ma pulę czasu na całą partię (np. 10 minut). Leci tylko wtedy, gdy jest jego ruch. |
 | **Przegrana na czas (timeout)** | Komu skończy się czas na zegarze, ten przegrywa (remis, jeśli przeciwnik nie ma już czym dać mata). |
+| **Link z zaproszeniem** | Adres strony z dopisanym kodem gry (`?gra=KOD`). Kliknięcie otwiera grę od razu w poczekalni z tym kodem. |
+| **Udostępnij (share)** | Przycisk telefonu, który otwiera listę aplikacji (Messenger, WhatsApp, SMS…), żeby wysłać komuś link. |

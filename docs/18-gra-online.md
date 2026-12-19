@@ -29,6 +29,19 @@
 - Czas przesłania ruchu przez internet (ok. 0,3–0,4 s) liczy się do czasu ruszającego się gracza.
 - W profilu wygrane mają teraz też „na czas”.
 
+## Propozycja remisu (od 2026-12-19)
+- W trakcie partii przycisk **„Zaproponuj remis”** pod zegarami. Przeciwnik widzi „Przeciwnik proponuje remis”
+  z przyciskami **Przyjmij / Odrzuć**. Po odrzuceniu proponujący widzi „Przeciwnik odrzucił remis”.
+- Propozycja znika po wykonaniu ruchu. Każdy gracz może zaproponować remis **raz na ruch** (żeby nie męczyć przeciwnika).
+- Jeśli obaj zaproponują remis, to znaczy, że się zgadzają: remis od razu. Powód w wyniku: „zgoda obu graczy”.
+
+## Zaproszenie przez link (od 2026-12-19)
+- „Gra ze znajomym” pokazuje teraz **link** (np. `…/fantasy-chess/?gra=ABC123`) z przyciskami **Udostępnij**
+  (na telefonie otwiera listę aplikacji: Messenger, WhatsApp, SMS…) i **Kopiuj link**. Kod nadal jest pod spodem.
+- Znajomy klika link → gra otwiera się od razu w poczekalni z zaproszeniem → wybiera rasę → **„Dołącz do znajomego”**.
+  Niezalogowany najpierw się loguje, a „Wstecz” wraca do zaproszenia.
+- Ta sama rasa już nie blokuje dołączenia na kod: dołączający dostaje losowo inną rasę i komunikat.
+
 ## Jak to działa (dla Claude'a)
 - Tabela `matches` (`supabase/online.sql`): host, kolory, rasy, status (waiting/active/finished/cancelled),
   pozycja (FEN), lista ruchów, licznik ruchów `ply`, ostatni znak życia każdego gracza, wynik i powód.
@@ -36,7 +49,8 @@
 - **Sędzia**: funkcja na serwerze `supabase/functions/match/index.ts` (Supabase Edge Function, Deno, chess.js 1.4.0).
   Akcje: `quick`, `create`, `join`, `cancel`, `move` (sprawdza turę, legalność i `ply`), `resign`, `leave`,
   `heartbeat` (co 15 s), `claim` (po 60 s ciszy przeciwnika), `flag` (koniec czasu; sędzia sprawdza sam),
-  `poll`. Zegar: kolumny `time_ms`, `white_ms`, `black_ms`, `turn_started` (`supabase/clock.sql`); każda odpowiedź
+  `poll`, `offer_draw` / `accept_draw` / `decline_draw` (kolumny `draw_offer`, `draw_offer_ply`, `draw_offer_by`
+  w `supabase/draw.sql`; ruch czyści propozycję). Zegar: kolumny `time_ms`, `white_ms`, `black_ms`, `turn_started` (`supabase/clock.sql`); każda odpowiedź
   sędziego ma pole `now`, z którego gra liczy różnicę zegarów urządzenia i serwera. Koniec partii (mat, pat, powtórzenie, 50 ruchów,
   za mało materiału, poddanie, opuszczenie, rozłączenie) zapisuje **jeden** wiersz w `games`.
 - Na żywo: Supabase Realtime (zmiany w `matches` przychodzą od razu). Gra animuje ruchy przeciwnika po kolei;
@@ -45,7 +59,7 @@
   `OnlineHud.tsx`; w `App.tsx` tryb `online`.
 - Wgrywanie zmian na serwer:
   - baza: `npx -y supabase@latest db query --remote=tkvooauipbicjnhnijvc --yes -f supabase/online.sql`
-    (potem `supabase/clock.sql`)
+    (potem `supabase/clock.sql` i `supabase/draw.sql`)
   - sędzia: `npx -y supabase@latest functions deploy match --remote=tkvooauipbicjnhnijvc --use-api --no-verify-jwt --yes`
 - Uwaga: w projekcie wyłączone jest automatyczne nadawanie uprawnień do nowych tabel, więc każda nowa tabela
   potrzebuje jawnych `grant` (także dla `service_role`, z którego korzysta sędzia).
@@ -60,9 +74,13 @@
 - Zegar (bezpośrednio na serwerze): pierwsze ruchy bez odliczania, 3 s myślenia → 4:56,6, za wczesne „czas minął”
   odrzucone, brak pierwszego ruchu przez 91 s → przegrana na czas, wygrana „na czas” w statystykach.
   Zrzut ekranu: zegary widoczne nad planszą, grający czarnymi ma kamerę od swojej strony.
+- Remis (serwer): podwójna propozycja odrzucona, odrzucenie, drugi raz w tym samym ruchu zablokowany, ruch czyści
+  propozycję, przyjęcie i wzajemna propozycja = remis „zgoda obu graczy”, remisy w statystykach.
+- Link (przeglądarka, telefon): skopiowany link otwiera poczekalnię z zaproszeniem, logowanie wraca do niej,
+  dołączenie z tą samą rasą działa (zmiana rasy z komunikatem), propozycja → odrzucenie → propozycja drugiej strony
+  → przyjęcie: obaj widzą „Remis, zgoda obu graczy”.
 - **Nie testowane jeszcze na żywo:** odbieranie zwycięstwa po rozłączeniu i opuszczenie gry przez Menu
   (ta sama ścieżka zapisu wyniku co poddanie).
 
 ## Do zrobienia później
-- Propozycja remisu.
 - Wygląd poczekalni i okien (autor: na koniec projektu).

@@ -8,16 +8,22 @@ const RACE_ORDER: RaceId[] = ['dwarves', 'undead', 'elves', 'orcs']
 /** Thinking time per player for a game with a friend, in minutes (quick games: always 10) */
 const TIME_CHOICES = [5, 10, 15]
 
+/** The address that opens the game straight in the lobby with the code filled in */
+const inviteLink = (code: string) => `${window.location.origin}${import.meta.env.BASE_URL}?gra=${code}`
+
 /**
  * The online lobby: choose your race, then a quick game (any opponent with a different race),
  * a game with a friend (you get a code to send) or join a friend's code.
  * Simple look for now: the visual polish comes at the end of the project.
  */
 export function OnlineLobby({
+  invite,
   onBack,
   onLogin,
   onStart,
 }: {
+  /** Code from an invitation link, if the game was opened from one */
+  invite: string | null
   onBack: () => void
   onLogin: () => void
   onStart: (m: Match, me: string, chosenRace: RaceId) => void
@@ -25,7 +31,8 @@ export function OnlineLobby({
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   // A random race to start with, so two friends don't both keep the same default one
   const [race, setRace] = useState<RaceId>(() => RACE_ORDER[Math.floor(Math.random() * RACE_ORDER.length)])
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(invite ?? '')
+  const [copied, setCopied] = useState(false)
   const [minutes, setMinutes] = useState(10)
   const [waiting, setWaiting] = useState<Match | null>(null)
   const [running, setRunning] = useState<Match | null>(null)
@@ -91,7 +98,8 @@ export function OnlineLobby({
   else if (!session)
     content = (
       <div className="lobby">
-        <p className="panel-note">Żeby grać online, zaloguj się albo załóż konto.</p>
+        {invite && <p className="panel-note">Masz zaproszenie do gry od znajomego!</p>}
+        <p className="panel-note">Żeby grać online, zaloguj się albo załóż konto{invite ? ' — potem „Wstecz” wróci tutaj' : ''}.</p>
         <button className="menu-btn small primary" onClick={onLogin}>
           Zaloguj się
         </button>
@@ -102,10 +110,36 @@ export function OnlineLobby({
       <div className="lobby">
         {waiting.code ? (
           <>
-            <p className="panel-note">Wyślij znajomemu ten kod:</p>
-            <div className="invite-code">{waiting.code}</div>
-            <p className="panel-note small">Czas: {Math.round(waiting.time_ms / 60_000)} min na gracza</p>
-            <p className="panel-note small">Znajomy wybiera „Online” → swoją rasę (inną niż Twoja) → „Dołącz” i wpisuje kod.</p>
+            <p className="panel-note">Wyślij znajomemu link do gry:</p>
+            <div className="invite-link">{inviteLink(waiting.code)}</div>
+            <div className="lobby-actions">
+              {'share' in navigator && (
+                <button
+                  className="menu-btn small primary"
+                  onClick={() =>
+                    navigator
+                      .share({ title: 'Fantasy Chess', text: 'Zagraj ze mną w Fantasy Chess!', url: inviteLink(waiting.code!) })
+                      .catch(() => {})
+                  }
+                >
+                  Udostępnij
+                </button>
+              )}
+              <button
+                className="menu-btn small"
+                onClick={async () => {
+                  await navigator.clipboard?.writeText(inviteLink(waiting.code!)).catch(() => {})
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 2500)
+                }}
+              >
+                {copied ? 'Skopiowano!' : 'Kopiuj link'}
+              </button>
+            </div>
+            <p className="panel-note small">
+              Albo podaj kod: <strong className="invite-code inline">{waiting.code}</strong> (Online → „Dołącz”). Czas:{' '}
+              {Math.round(waiting.time_ms / 60_000)} min na gracza.
+            </p>
           </>
         ) : (
           <p className="panel-note">Szukam przeciwnika… (10 min na gracza)</p>
@@ -124,6 +158,16 @@ export function OnlineLobby({
             <p className="panel-note">Masz rozpoczętą partię.</p>
             <button className="menu-btn small primary" onClick={() => me && onStart(running, me, (running.white === me ? running.white_race : running.black_race) ?? race)}>
               Wróć do gry
+            </button>
+          </div>
+        )}
+        {invite && (
+          <div className="resume">
+            <p className="panel-note">
+              Masz zaproszenie do gry (kod <strong>{invite}</strong>). Wybierz rasę i dołącz.
+            </p>
+            <button className="menu-btn small primary" disabled={busy} onClick={() => run({ action: 'join', code: invite, race })}>
+              Dołącz do znajomego
             </button>
           </div>
         )}
@@ -163,7 +207,7 @@ export function OnlineLobby({
             Dołącz
           </button>
         </form>
-        <p className="panel-note small">Przeciwnicy zawsze grają różnymi rasami. Kolory losuje serwer.</p>
+        <p className="panel-note small">Przeciwnicy zawsze grają różnymi rasami (przy tej samej serwer zmienia ją dołączającemu). Kolory losuje serwer.</p>
       </div>
     )
 
