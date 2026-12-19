@@ -114,14 +114,16 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Optymalizacja: ok. 150 elementów na klatkę, przycisk „Grafika: wysoka/niska”, tekstury modeli 1024.
 - Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 33 kredyty.**
 
-**Do zrobienia (kolejność do decyzji autora):**
-1. Ocena cmentarza przez autora (klimat, jasność; może namalowane niebo z ChatGPT jak w kopalni).
-2. Areny dla orków i mrocznych elfów (schemat: otoczenie + część z planszą, wejście po ścieżkach).
-3. Panorama kopalni lepsza (autor: „za jakiś czas”).
-4. Wymaga kredytów Meshy: broń dla elfów (kostur, włócznia, miecz ~90), animacje dla starszych postaci
-   (już tylko pionek i skoczek nieumarłych: reszta pożycza animacje od innych ras), szkielet dzika orków, poprawa stylu elfów (bliżej WoW).
-5. Promocja pionka z wyborem figury, gra czarnymi z komputerem, wersja na telefon (Capacitor), online.
-   (Gra z komputerem jest od 2026-12-17: własny silnik, 3 poziomy.)
+**Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
+- Rozgrywka: promocja pionka z wyborem figury, gra czarnymi z komputerem, ocena siły poziomów komputera,
+  zegar szachowy online, propozycja remisu, zaproszenie przez link, dźwięk szacha, muzyka, ustawienia w menu,
+  test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
+- Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
+  animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW
+  (Meshy: zostały 33 kredyty).
+- Przed wydaniem: domena, własna skrzynka do e-maili (SMTP) + potwierdzanie e-maila + „Nie pamiętam hasła”,
+  logowanie Google/Apple (opcjonalnie), polityka prywatności (RODO) i usuwanie konta, licencje (Meshy, obrazy
+  z ChatGPT), aplikacja na telefon (Capacitor), konta Google Play (ok. 25 USD) i Apple (ok. 99 USD/rok), publikacja.
 
 **Jak Claude sprawdza:** skrypty Playwright w `narzedzia/zrzuty/` (opis w ich README).
 

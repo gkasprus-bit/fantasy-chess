@@ -37,7 +37,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 
 - [x] Plansza dopasowuje się do ekranu telefonu (kamera inaczej w pionie i w poziomie)
 - [ ] Wygodne dotykanie palcem
-- [ ] Możliwość otwarcia gry na telefonie (przez internet, bez sklepu)
+- [x] Możliwość otwarcia gry na telefonie (przez internet, bez sklepu): GitHub Pages, https://gkasprus-bit.github.io/fantasy-chess/
 
 ## Etap 3: Grafika fantasy (najprzyjemniejsza część)
 
