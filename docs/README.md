@@ -24,6 +24,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [15-meshy-api.md](15-meshy-api.md) | Meshy przez API: jak Claude sam robi modele, koszty, numery animacji |
 | [16-postacie-orkowie.md](16-postacie-orkowie.md) | Orkowie: projekty postaci, plan ataków, **zasady stylu dla wszystkich ras** |
 - [17-konta-profile-ranking.md](17-konta-profile-ranking.md): konta, profile, ranking (serwer Supabase) i jak go podłączyć
+- [18-gra-online.md](18-gra-online.md): gra online (szybka gra, kod dla znajomego, sędzia na serwerze)
 | [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 

@@ -1,0 +1,226 @@
+// Fantasy Chess: the referee of online games (a Supabase Edge Function, runs on the server).
+//
+// Every action of an online game comes here: creating and joining a match, moves, resigning,
+// "I'm still here" signals, claiming a win when the opponent disconnected, leaving.
+// The referee checks the rules of chess with the same library as the game (chess.js), so a modified
+// game can't make illegal moves or give itself wins. Finished games are written to the "games" table,
+// which the profiles and the ranking count from.
+import { Chess } from 'npm:chess.js@1.4.0'
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const RACES = ['dwarves', 'undead', 'elves', 'orcs']
+/** After this long without a sign of life the opponent may claim the win (disconnection) */
+const DISCONNECT_MS = 60_000
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+const fail = (message: string, status = 400) => reply({ error: message }, status)
+
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false },
+})
+
+type Match = {
+  id: string
+  code: string | null
+  quick: boolean
+  white: string | null
+  black: string | null
+  white_race: string | null
+  black_race: string | null
+  host: string
+  host_race: string
+  status: 'waiting' | 'active' | 'finished' | 'cancelled'
+  fen: string
+  moves: { from: string; to: string; san: string }[]
+  ply: number
+  white_seen: string | null
+  black_seen: string | null
+}
+
+const newCode = () => {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O, 1/I: easy to read aloud
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => letters[b % letters.length]).join('')
+}
+
+async function load(id: string): Promise<Match | null> {
+  const { data } = await admin.from('matches').select('*').eq('id', id).maybeSingle()
+  return data as Match | null
+}
+
+/** Ends a match and writes the result for the ranking */
+async function finish(m: Match, winner: 'white' | 'black' | 'draw', reason: string) {
+  const { data } = await admin
+    .from('matches')
+    .update({ status: 'finished', winner, reason, updated_at: new Date().toISOString() })
+    .eq('id', m.id)
+    .eq('status', 'active')
+    .select('id')
+  // Only the call that really finished the match writes the result (never twice)
+  if (data && data.length) {
+    await admin.from('games').insert({ white: m.white, black: m.black, winner, reason, white_race: m.white_race, black_race: m.black_race })
+  }
+}
+
+/** Starts a waiting match: the joining player gets the other colour (decided at random) */
+async function start(m: Match, joiner: string, race: string) {
+  const hostWhite = Math.random() < 0.5
+  const now = new Date().toISOString()
+  const { data } = await admin
+    .from('matches')
+    .update({
+      status: 'active',
+      white: hostWhite ? m.host : joiner,
+      black: hostWhite ? joiner : m.host,
+      white_race: hostWhite ? m.host_race : race,
+      black_race: hostWhite ? race : m.host_race,
+      white_seen: now,
+      black_seen: now,
+      updated_at: now,
+    })
+    .eq('id', m.id)
+    .eq('status', 'waiting')
+    .select('*')
+  return (data?.[0] as Match | undefined) ?? null
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (req.method !== 'POST') return fail('POST only', 405)
+
+  // Who is asking: the player's login token
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const { data: auth } = await admin.auth.getUser(token)
+  const me = auth?.user?.id
+  if (!me) return fail('Zaloguj się, żeby grać online.', 401)
+
+  let body: Record<string, string>
+  try {
+    body = await req.json()
+  } catch {
+    return fail('Bad request')
+  }
+  const action = body.action
+
+  // ----- Starting a match -----
+  if (action === 'quick' || action === 'create') {
+    const race = body.race
+    if (!RACES.includes(race)) return fail('Wybierz rasę.')
+    // Close my own matches that are still waiting (only one search at a time)
+    await admin.from('matches').update({ status: 'cancelled' }).eq('host', me).eq('status', 'waiting')
+    if (action === 'quick') {
+      // Someone already waiting with a different race? Join him.
+      const { data: waiting } = await admin
+        .from('matches')
+        .select('*')
+        .eq('status', 'waiting')
+        .eq('quick', true)
+        .neq('host', me)
+        .neq('host_race', race)
+        .order('created_at')
+        .limit(5)
+      for (const m of (waiting as Match[]) ?? []) {
+        const started = await start(m, me, race)
+        if (started) return reply({ match: started })
+      }
+    }
+    const { data, error } = await admin
+      .from('matches')
+      .insert({ host: me, host_race: race, quick: action === 'quick', code: action === 'create' ? newCode() : null })
+      .select('*')
+      .single()
+    if (error) return fail(error.message, 500)
+    return reply({ match: data })
+  }
+
+  if (action === 'join') {
+    const code = (body.code ?? '').trim().toUpperCase()
+    const race = body.race
+    if (!RACES.includes(race)) return fail('Wybierz rasę.')
+    const { data } = await admin.from('matches').select('*').eq('code', code).eq('status', 'waiting').maybeSingle()
+    const m = data as Match | null
+    if (!m) return fail('Nie ma gry z takim kodem (albo już się zaczęła).', 404)
+    if (m.host === me) return fail('To Twoja gra: poczekaj na przeciwnika.')
+    if (m.host_race === race) return fail('Przeciwnik gra tą samą rasą: wybierz inną.')
+    const started = await start(m, me, race)
+    return started ? reply({ match: started }) : fail('Ktoś był szybszy: ta gra już się zaczęła.', 409)
+  }
+
+  // ----- Actions in an existing match -----
+  const m = await load(body.match)
+  if (!m) return fail('Nie ma takiej gry.', 404)
+  const color = m.white === me ? 'w' : m.black === me ? 'b' : null
+  const isHost = m.host === me
+  if (!color && !isHost) return fail('To nie Twoja gra.', 403)
+
+  if (action === 'cancel') {
+    if (m.status !== 'waiting' || !isHost) return fail('Tej gry nie można już anulować.')
+    await admin.from('matches').update({ status: 'cancelled' }).eq('id', m.id).eq('status', 'waiting')
+    return reply({ ok: true })
+  }
+
+  if (m.status !== 'active' || !color) return fail('Ta gra już się skończyła.', 409)
+  const opponentWins = color === 'w' ? 'black' : 'white'
+  const mineWins = color === 'w' ? 'white' : 'black'
+
+  if (action === 'move') {
+    const chess = new Chess(m.fen)
+    if (chess.turn() !== color) return fail('Teraz ruch przeciwnika.', 409)
+    if (Number(body.ply) !== m.ply) return fail('Pozycja się zmieniła, odświeżam.', 409)
+    let move
+    try {
+      move = chess.move({ from: body.from, to: body.to, promotion: 'q' })
+    } catch {
+      return fail('Niedozwolony ruch.', 422)
+    }
+    const now = new Date().toISOString()
+    const seen = color === 'w' ? { white_seen: now } : { black_seen: now }
+    const { data } = await admin
+      .from('matches')
+      .update({ fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
+      .eq('id', m.id)
+      .eq('ply', m.ply)
+      .eq('status', 'active')
+      .select('*')
+    const updated = data?.[0] as Match | undefined
+    if (!updated) return fail('Pozycja się zmieniła, odświeżam.', 409)
+    if (chess.isCheckmate()) await finish(updated, mineWins, 'checkmate')
+    else if (chess.isStalemate()) await finish(updated, 'draw', 'stalemate')
+    else if (chess.isInsufficientMaterial()) await finish(updated, 'draw', 'insufficient_material')
+    else if (chess.isThreefoldRepetition()) await finish(updated, 'draw', 'repetition')
+    else if (chess.isDrawByFiftyMoves()) await finish(updated, 'draw', 'fifty_moves')
+    return reply({ match: await load(m.id) })
+  }
+
+  if (action === 'resign') {
+    await finish(m, opponentWins, 'resignation')
+    return reply({ match: await load(m.id) })
+  }
+
+  if (action === 'leave') {
+    // Walking out of a running game counts as a loss ("abandonment")
+    await finish(m, opponentWins, 'abandonment')
+    return reply({ match: await load(m.id) })
+  }
+
+  if (action === 'heartbeat') {
+    const now = new Date().toISOString()
+    await admin.from('matches').update(color === 'w' ? { white_seen: now } : { black_seen: now }).eq('id', m.id)
+    return reply({ ok: true })
+  }
+
+  if (action === 'claim') {
+    const theirSeen = color === 'w' ? m.black_seen : m.white_seen
+    const silent = Date.now() - (theirSeen ? new Date(theirSeen).getTime() : 0)
+    if (silent < DISCONNECT_MS) return fail('Przeciwnik jest jeszcze połączony.', 409)
+    await finish(m, mineWins, 'disconnection')
+    return reply({ match: await load(m.id) })
+  }
+
+  return fail('Nieznana akcja.')
+})

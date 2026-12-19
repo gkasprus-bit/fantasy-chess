@@ -83,11 +83,19 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
  * @param humanColor In a game against the computer: the only side the player may move by tapping.
  *                   null = both sides (two people on one phone).
  */
-export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Color, RaceId>, humanColor: Color | null = null) {
+export function useChessGame(
+  animSpeed: AnimSpeed = 'normal',
+  races?: Record<Color, RaceId>,
+  humanColor: Color | null = null,
+  /** Called after every move the player makes by tapping (online: sends it to the server) */
+  onPlayerMove?: (from: Square, to: Square) => void,
+) {
   const racesRef = useRef(races)
   racesRef.current = races
   const humanRef = useRef(humanColor)
   humanRef.current = humanColor
+  const playerMoveRef = useRef(onPlayerMove)
+  playerMoveRef.current = onPlayerMove
   const chessRef = useRef(new Chess())
   const speedRef = useRef(animSpeed)
   speedRef.current = animSpeed
@@ -152,7 +160,7 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
       // Against the computer the player can't touch the board while the computer is to move.
       if (humanRef.current && chess.turn() !== humanRef.current) return
       if (selected && legalTargets.includes(square)) {
-        makeMove(selected, square)
+        if (makeMove(selected, square)) playerMoveRef.current?.(selected, square)
         setSelected(null)
         return
       }
@@ -225,6 +233,30 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     ? (pieces.find((p) => p.type === 'k' && p.color === status.turn && !p.dying)?.square ?? null)
     : null
 
+  /** All moves so far (online: compared with the server's list) */
+  const history = useCallback(() => chessRef.current.history({ verbose: true }).map((m) => ({ from: m.from, to: m.to })), [])
+
+  /**
+   * Sets up the position after the given moves at once, without animations (online: joining a
+   * running game again, or when the server's position differs from ours).
+   */
+  const loadMoves = useCallback((moves: { from: string; to: string }[]) => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    const chess = new Chess()
+    for (const m of moves) chess.move({ from: m.from, to: m.to, promotion: 'q' })
+    chessRef.current = chess
+    const fresh = initialPieces(chess)
+    piecesRef.current = fresh
+    busyUntil.current = 0
+    setPieces(fresh)
+    setEffects([])
+    setSelected(null)
+    const last = moves[moves.length - 1]
+    setLastMove(last ? { from: last.from as Square, to: last.to as Square } : null)
+    setVersion((v) => v + 1)
+  }, [])
+
   /** The position as text (FEN), for the computer opponent */
   const fen = useCallback(() => chessRef.current.fen(), [])
   /** How many real milliseconds until the current animation ends (Infinity while the armies wait to enter) */
@@ -247,5 +279,7 @@ export function useChessGame(animSpeed: AnimSpeed = 'normal', races?: Record<Col
     version,
     fen,
     busyMs,
+    history,
+    loadMoves,
   }
 }

@@ -92,3 +92,6 @@ grant update (nickname) on public.players to authenticated;
 grant select on public.player_private to authenticated;
 grant update (first_name, last_name) on public.player_private to authenticated;
 grant select on public.player_stats, public.player_ranking to anon, authenticated;
+-- The server side (service_role) writes results of online games
+grant select, insert on public.games to service_role;
+grant usage, select on all sequences in schema public to service_role;

@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from '../../online/supabase'
+import { findActiveMatch, matchAction, useMatchUpdates, type Match } from '../../online/match'
+import { RACES, type RaceId } from '../../game/races'
+
+const RACE_ORDER: RaceId[] = ['dwarves', 'undead', 'elves', 'orcs']
+
+/**
+ * The online lobby: choose your race, then a quick game (any opponent with a different race),
+ * a game with a friend (you get a code to send) or join a friend's code.
+ * Simple look for now: the visual polish comes at the end of the project.
+ */
+export function OnlineLobby({ onBack, onLogin, onStart }: { onBack: () => void; onLogin: () => void; onStart: (m: Match, me: string) => void }) {
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [race, setRace] = useState<RaceId>('dwarves')
+  const [code, setCode] = useState('')
+  const [waiting, setWaiting] = useState<Match | null>(null)
+  const [running, setRunning] = useState<Match | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) return setSession(null)
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      if (data.session) findActiveMatch(data.session.user.id).then(setRunning)
+    })
+  }, [])
+
+  const me = session?.user.id ?? null
+
+  // While waiting: the match starts when an opponent joins
+  useMatchUpdates(waiting?.id ?? null, (m) => {
+    if (m.status === 'active' && me) onStart(m, me)
+    else if (m.status === 'cancelled') setWaiting(null)
+  })
+
+  const run = async (body: Record<string, unknown>) => {
+    setBusy(true)
+    setMessage(null)
+    const res = await matchAction(body)
+    setBusy(false)
+    if (res.error) return setMessage(res.error)
+    if (!res.match || !me) return
+    if (res.match.status === 'active') onStart(res.match, me)
+    else setWaiting(res.match)
+  }
+
+  const cancel = async () => {
+    if (waiting) await matchAction({ action: 'cancel', match: waiting.id })
+    setWaiting(null)
+  }
+
+  let content
+  if (!supabase) content = <p className="panel-note">Serwer nie jest jeszcze podłączony.</p>
+  else if (session === undefined) content = <p className="panel-note">Łączenie z serwerem…</p>
+  else if (!session)
+    content = (
+      <div className="lobby">
+        <p className="panel-note">Żeby grać online, zaloguj się albo załóż konto.</p>
+        <button className="menu-btn small primary" onClick={onLogin}>
+          Zaloguj się
+        </button>
+      </div>
+    )
+  else if (waiting)
+    content = (
+      <div className="lobby">
+        {waiting.code ? (
+          <>
+            <p className="panel-note">Wyślij znajomemu ten kod:</p>
+            <div className="invite-code">{waiting.code}</div>
+            <p className="panel-note small">Znajomy wybiera „Online” → swoją rasę (inną niż Twoja) → „Dołącz” i wpisuje kod.</p>
+          </>
+        ) : (
+          <p className="panel-note">Szukam przeciwnika…</p>
+        )}
+        <div className="spinner" aria-hidden />
+        <button className="menu-btn small" onClick={cancel}>
+          Anuluj
+        </button>
+      </div>
+    )
+  else
+    content = (
+      <div className="lobby">
+        {running && (
+          <div className="resume">
+            <p className="panel-note">Masz rozpoczętą partię.</p>
+            <button className="menu-btn small primary" onClick={() => me && onStart(running, me)}>
+              Wróć do gry
+            </button>
+          </div>
+        )}
+        <h3 className="section-title">Twoja rasa</h3>
+        <div className="race-pick">
+          {RACE_ORDER.map((r) => (
+            <button key={r} className={r === race ? 'active' : ''} onClick={() => setRace(r)}>
+              {RACES[r].name}
+            </button>
+          ))}
+        </div>
+        <div className="lobby-actions">
+          <button className="menu-btn small primary" disabled={busy} onClick={() => run({ action: 'quick', race })}>
+            Szybka gra
+          </button>
+          <button className="menu-btn small" disabled={busy} onClick={() => run({ action: 'create', race })}>
+            Gra ze znajomym
+          </button>
+        </div>
+        <form
+          className="join-row"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run({ action: 'join', code, race })
+          }}
+        >
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Kod od znajomego" maxLength={6} aria-label="Kod gry" />
+          <button className="menu-btn small" type="submit" disabled={busy || code.trim().length < 6}>
+            Dołącz
+          </button>
+        </form>
+        <p className="panel-note small">Przeciwnicy zawsze grają różnymi rasami. Kolory losuje serwer.</p>
+      </div>
+    )
+
+  return (
+    <div className="online-screen">
+      <div className="panel">
+        <h2 className="panel-title">Gra online</h2>
+        {message && <p className="form-message">{message}</p>}
+        {content}
+        {!waiting && (
+          <div className="panel-actions">
+            <button className="menu-btn small" onClick={onBack}>
+              Wstecz
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

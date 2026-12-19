@@ -78,3 +78,6 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Baza danych** | Uporządkowane tabele z danymi na serwerze (np. lista graczy, lista rozegranych partii). |
 | **Klucz publiczny (anon / publishable)** | „Adres wejściowy” gry do serwera; może być jawny, bo to zasady w bazie decydują, kto co może. Inny jest klucz tajny (secret), którego nigdy nie pokazujemy. |
 | **Row Level Security (zasady w bazie)** | Reguły w bazie danych mówiące, kto może czytać i zmieniać które wiersze (np. imię i nazwisko widzi tylko właściciel). |
+| **Edge Function (funkcja na serwerze)** | Mały program działający na serwerze Supabase. U nas to „sędzia” gry online: sprawdza ruchy i zapisuje wyniki. |
+| **Realtime (na żywo)** | Serwer od razu powiadamia grę o zmianie (np. o ruchu przeciwnika), bez ciągłego odpytywania. |
+| **Heartbeat (znak życia)** | Krótki sygnał „jestem połączony”, który gra wysyła co 15 sekund; brak sygnałów = rozłączenie. |

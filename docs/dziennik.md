@@ -4,6 +4,16 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): gra online
+
+- Autor: „rób grę online, wygląd na koniec”. Zrobione: szybka gra (losowy przeciwnik z inną rasą), gra ze znajomym
+  na kod, ruchy na żywo z animacjami, **sędzia na serwerze** (sprawdza każdy ruch, sam zapisuje wynik),
+  Poddaj się, opuszczenie gry = porażka, odbieranie zwycięstwa po 60 s ciszy przeciwnika, powrót do przerwanej partii.
+  Szczegóły i polecenia do wgrywania: `18-gra-online.md`.
+- Problem po drodze: sędzia nie miał uprawnień do tabel (w projekcie wyłączone automatyczne uprawnienia) → dopisane `grant`.
+- Test na prawdziwym serwerze dwoma testowymi kontami: mat i poddanie dały właściwe wyniki w obu oknach,
+  profil i ranking od razu się zaktualizowały. Konta i partie testowe usunięte.
+
 ## 2026-12-19 (później): konta, profile i ranking
 
 - Autor chce rankingu wszystkich graczy i profilu ze statystykami i wykresem. Decyzje autora: **serwer Supabase**,

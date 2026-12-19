@@ -85,7 +85,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Projekt w Supabase założony przez autora i podłączony do gry (2026-12-19)
 - [x] Rejestracja dla wszystkich: potwierdzanie e-maila wyłączone (2026-12-19)
 - [ ] Przed wydaniem: domena + własna skrzynka (SMTP), potwierdzanie e-maila z powrotem, „Nie pamiętam hasła”
-- [ ] Wyniki partii online zapisywane przez serwer (razem z trybem Online)
+- [x] Wyniki partii online zapisywane przez serwer (2026-12-19)
 
 ## Etap 5: Dźwięk i szlif
 
@@ -102,19 +102,20 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [ ] Konto Apple Developer (ok. 99 USD rocznie, potrzebny komputer Mac, który już masz)
 - [ ] Publikacja
 
-## Etap 7 (opcjonalnie): Gra przez internet
-
-To najtrudniejsza część, zostawiamy na sam koniec.
+## Etap 7: Gra przez internet (zrobione 2026-12-19, szczegóły w 18-gra-online.md)
 
 Propozycja (do potwierdzenia): gotowa usługa **Supabase**, która daje konta graczy,
 bazę danych i przesyłanie ruchów na żywo, więc nie trzeba stawiać własnego serwera.
 
-- [ ] Konta graczy (logowanie)
-- [ ] Pokój gry / zaproszenie znajomego przez link
-- [ ] Przesyłanie ruchów na żywo
-- [ ] Sprawdzanie ruchów na serwerze (ochrona przed oszukiwaniem)
-- [ ] Zegar szachowy, wznowienie gry po utracie internetu
-- [ ] Wyszukiwanie przypadkowego przeciwnika
+- [x] Konta graczy (logowanie) (2026-12-19, Supabase)
+- [x] Zaproszenie znajomego (6-znakowy kod) (2026-12-19)
+- [x] Przesyłanie ruchów na żywo (2026-12-19)
+- [x] Sprawdzanie ruchów na serwerze (sędzia w funkcji Supabase) (2026-12-19)
+- [x] Wznowienie gry po zamknięciu strony („Wróć do gry”), rozłączenie = możliwość odebrania zwycięstwa
+- [x] Wyszukiwanie przypadkowego przeciwnika („Szybka gra”) (2026-12-19)
+- [ ] Zegar szachowy i przegrana na czas
+- [ ] Propozycja remisu
+- [ ] Zaproszenie przez link (teraz kod)
 
 **Ważne od początku:** kod gry piszemy tak, żeby ruch „przychodził” z jednego miejsca,
 niezależnie od tego, czy wykonał go gracz, komputer, czy przeciwnik z internetu.
