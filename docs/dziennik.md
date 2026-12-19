@@ -4,6 +4,21 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19: pożyczanie animacji (bez kredytów Meshy)
+
+- Autor: wiele modeli nie ma animacji, czy da się je wziąć z innych modeli? **Da się** dla postaci z podobnym szkieletem.
+- Wszystkie człekokształtne postacie z Meshy mają kości o tych samych nazwach (Mixamo), ale **inaczej ustawione
+  w spoczynku** (modele z API: metry, obrócony szkielet; ze strony: centymetry). Zwykłe skopiowanie wykręciłoby
+  kończyny, więc `components/models/retarget.ts` liczy dla każdej kości stałą poprawkę z obu póz spoczynkowych.
+  Biodra dostają ruch przeskalowany do wzrostu postaci, reszta zachowuje własne proporcje.
+- W `models.ts` pole `borrow` (dawca). Pożyczane są tylko fazy, których model nie ma (stanie, atak, trafienie, śmierć):
+  - krasnoludy: pionek ← orkowy pionek (trafienie), hetman ← elfi hetman, goniec ← orkowy szaman, golem ← orkowa wieża,
+    skoczek-baran ← elfi wierzchowiec (podobny czworonożny szkielet);
+  - nieumarli: golem ← elfia wieża, goniec ← elfi goniec, hetman ← orkowy hetman, król ← orkowy król.
+- Sprawdzone na zrzutach: postawa, ataki, trafienia i śmierci wyglądają naturalnie, bez wykręconych kończyn.
+- **Nie da się** tak poratować: pionka nieumarłych (własny szkielet „pająka”, nie ma od kogo pożyczyć),
+  skoczka nieumarłych i dzika orków (w ogóle nie mają szkieletu). Na nie trzeba kredytów Meshy albo nowego szkieletu.
+
 ## 2026-12-17: gra z komputerem
 
 - Autor wybrał **własny silnik** zamiast Stockfisha: Stockfish ma licencję GPL (cały kod gry musiałby być otwarty,
@@ -71,7 +86,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 2. Areny dla orków i mrocznych elfów (schemat: otoczenie + część z planszą, wejście po ścieżkach).
 3. Panorama kopalni lepsza (autor: „za jakiś czas”).
 4. Wymaga kredytów Meshy: broń dla elfów (kostur, włócznia, miecz ~90), animacje dla starszych postaci
-   (krasnoludy, nieumarli, ~20 za postać przez `dokoncz`/`animacje`), szkielet dzika orków, poprawa stylu elfów (bliżej WoW).
+   (już tylko pionek i skoczek nieumarłych: reszta pożycza animacje od innych ras), szkielet dzika orków, poprawa stylu elfów (bliżej WoW).
 5. Promocja pionka z wyborem figury, gra czarnymi z komputerem, wersja na telefon (Capacitor), online.
    (Gra z komputerem jest od 2026-12-17: własny silnik, 3 poziomy.)
 

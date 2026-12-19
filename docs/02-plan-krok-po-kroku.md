@@ -62,7 +62,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
   - Mroczne elfy (opisy w 14-postacie-mroczne-elfy.md, wszystko przez API z pełnymi animacjami): [x] pionek (łucznik), [x] wieża, [x] skoczek, [x] goniec, [x] hetman, [x] król
   - Krasnoludy: [x] pionek, [x] król z mieczem dwuręcznym, [x] hetman, [x] goniec (tylko chód), [x] skoczek (baran; tylko chód i bieg), [x] wieża (golem; brak animacji spoczynku i śmierci)
 - [x] Animacje krasnoluda-pionka: spoczynek, chód, atak, śmierć (patrz [09-animacje.md](09-animacje.md))
-- [ ] Animacje dla pozostałych starszych postaci (krasnoludy, nieumarli: często tylko chód), przez Meshy API
+- [x] Animacje dla pozostałych starszych postaci (krasnoludy, nieumarli: często tylko chód), przez Meshy API (2026-12-19: pożyczone od elfów i orków, bez kredytów; zostały pionek i skoczek nieumarłych)
 - [x] „Reżyseria” ruchów w kodzie: chód, podejście, atak, upadek ofiary, wejście na pole (2026-12-15)
 - [x] Zastępcze animacje dla modeli bez animacji (wypad do przodu, przewrócenie się, zniknięcie)
 - [x] Skoczek przeskakuje łukiem

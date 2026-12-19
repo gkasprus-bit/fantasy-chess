@@ -73,3 +73,4 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Alfa-beta** | Sposób przeszukiwania ruchów, który pomija warianty na pewno gorsze od już znalezionych, dzięki czemu komputer myśli głębiej w tym samym czasie. |
 | **Web Worker** | Osobny „wątek” w przeglądarce: komputer liczy ruch w tle, a gra w tym czasie dalej płynnie się animuje. |
 | **FEN** | Zapis całej pozycji szachowej jedną linijką tekstu (np. tak gra przekazuje pozycję do silnika). |
+| **Retargeting (przenoszenie animacji)** | Przełożenie animacji z jednej postaci na inną o podobnym szkielecie, z poprawką na różne ułożenie kości. |

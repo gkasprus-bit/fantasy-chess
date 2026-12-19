@@ -6,6 +6,7 @@ import type { Phase } from '../../game/choreography'
 import type { Attachment as AttachmentSpec } from '../../game/models'
 import { Attachment } from './Attachment'
 import { limitBrightness } from './limitBrightness'
+import { retargetClips } from './retarget'
 import { TIME_SCALE } from '../../game/time'
 
 /**
@@ -89,6 +90,8 @@ type Props = {
   attachments?: AttachmentSpec[]
   /** Tells the piece which phases this model can animate itself; the rest gets simple stand-in movement. */
   onSupported?: (phases: Set<Phase>) => void
+  /** Another character's file to take the missing animations from (same kind of skeleton) */
+  borrow?: string
 }
 
 /**
@@ -96,9 +99,21 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, attachments, onSupported }: Props) {
-  const { scene, animations } = useGLTF(url)
+export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, attachments, onSupported, borrow }: Props) {
+  const { scene, animations: own } = useGLTF(url)
+  // The donor file (the same file again if nothing is borrowed: loaded once, costs nothing)
+  const donor = useGLTF(borrow ?? url)
   const root = useRef<Group>(null)
+
+  // Own clips, plus the donor's clips for every phase this model has no animation for
+  const animations = useMemo(() => {
+    if (!borrow) return own
+    const have = sortClips(own.map((c) => c.name))
+    const lent = sortClips(donor.animations.map((c) => c.name))
+    const wanted = (Object.keys(lent) as Phase[]).filter((p) => !have[p]).flatMap((p) => lent[p]!)
+    const clips = donor.animations.filter((c) => wanted.includes(c.name))
+    return [...own, ...retargetClips(clips, donor.scene, scene, `${borrow}>${url}`)]
+  }, [own, borrow, donor, scene, url])
   useMemo(() => removeRootMotion(animations, scene), [animations, scene])
 
   const { object, scale, offset, modelHeight, boneScales } = useMemo(() => {

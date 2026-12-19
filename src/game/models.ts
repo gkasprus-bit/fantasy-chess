@@ -27,6 +27,11 @@ export type CharacterModel = {
   ranged?: boolean
   /** Extra turn (degrees) while shooting, for animations that aim sideways (bow arm towards the target) */
   aimTurn?: number
+  /**
+   * Another humanoid character whose animations fill in the ones this model lacks (e.g. it can only
+   * walk: it borrows standing, attacking, getting hit and dying). See components/models/retarget.ts.
+   */
+  borrow?: string
 }
 
 const DWARF_AXE = asset('/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb')
@@ -43,6 +48,8 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     p: {
       url: asset('/models/Meshy_AI_dwarf_warrior_rigged_20261212_animate.glb'),
       height: 0.85,
+      // Getting hit: from the orc pawn
+      borrow: asset('/models/orki-pionek.glb'),
       attachments: [
         { url: DWARF_AXE, bone: 'mixamorigRightHand', size: 0.5, grip: [0, -0.45, 0], position: [0, 9, 2], rotation: [90, 90, 0], turn: -45 },
         { url: DWARF_SHIELD, bone: 'mixamorigLeftForeArm', size: 0.4, grip: [0, 0, 0], position: [-9, 12, 0], rotation: [0, 0, 0], turn: 90 },
@@ -58,20 +65,28 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     q: {
       url: asset('/models/Meshy_AI_Dwarf_Chess_Queen_Rigged_20261215_animate.glb'),
       height: 1.15,
+      // Getting hit and dying: from the dark elf queen
+      borrow: asset('/models/elfy-hetman.glb'),
     },
     b: {
       url: asset('/models/Meshy_AI_dwarf_bishop_rigged_20261215_animate.glb'),
       height: 1.05,
+      // Standing, spells, getting hit and dying: from the orc shaman
+      borrow: asset('/models/orki-goniec.glb'),
     },
     // Knight: a dwarf riding a mountain ram (four-legged skeleton)
     n: {
       url: asset('/models/Meshy_AI_Dwarf_Ram_Knight_Rig_20261215_animate.glb'),
       height: 1.0,
+      // Standing, pounce and death from the dark elf mount (a similar four-legged skeleton)
+      borrow: asset('/models/elfy-skoczek.glb'),
     },
     // Rook: a stone golem (fights with its fists, no weapon)
     r: {
       url: asset('/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb'),
       height: 1.05,
+      // Standing, getting hit and dying: from the orc rook
+      borrow: asset('/models/orki-wieza.glb'),
     },
   },
   undead: {
@@ -84,6 +99,8 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     r: {
       url: asset('/models/Meshy_AI_undead_rook_golem_rig_20261216_animate.glb'),
       height: 1.0,
+      // Standing, getting hit and dying: from the dark elf rook
+      borrow: asset('/models/elfy-wieza.glb'),
     },
     // Knight: skeletal horse with a hooded rider (no skeleton yet: moves as a statue)
     n: {
@@ -93,14 +110,20 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     b: {
       url: asset('/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb'),
       height: 1.05,
+      // Standing, spells, getting hit and dying: from the dark elf bishop
+      borrow: asset('/models/elfy-goniec.glb'),
     },
     q: {
       url: asset('/models/Meshy_AI_undead_queen_rigged_20261216_animate.glb'),
       height: 1.15,
+      // Standing, blade attacks, getting hit and dying: from the orc queen
+      borrow: asset('/models/orki-hetman.glb'),
     },
     k: {
       url: asset('/models/Meshy_AI_undead_skeleton_king_rigged_20261216_animate.glb'),
       height: 1.3,
+      // Standing, hammer blows, getting hit and dying: from the orc king
+      borrow: asset('/models/orki-krol.glb'),
     },
   },
   orcs: {
