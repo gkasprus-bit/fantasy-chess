@@ -1489,3 +1489,18 @@ body,
   display: flex;
   gap: 12px;
 }
+
+/* Music switch in the main menu's corner */
+.menu-music {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 5;
+  padding: 6px 12px;
+  font: 600 13px 'Cinzel', serif;
+  color: #f3e2b8;
+  background: rgba(20, 12, 6, 0.8);
+  border: 1px solid #c99a45;
+  border-radius: 999px;
+  cursor: pointer;
+}

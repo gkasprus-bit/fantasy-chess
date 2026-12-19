@@ -11,6 +11,7 @@ Spis wszystkiego, czego nie zrobiliśmy sami od zera. Ważne przed wydaniem gry.
 | Czcionki Cinzel i Cinzel Decorative (pakiety `@fontsource/cinzel`, `@fontsource/cinzel-decorative`) | The Cinzel Project Authors | SIL Open Font License 1.1: wolno używać w grze, także płatnej | https://github.com/NDISCOVER/Cinzel |
 | Tło kopalni (`public/arenas/kopalnia-panorama.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | wg regulaminu OpenAI prawa do wyników ma użytkownik; **sprawdzić aktualne warunki przed wydaniem** | |
 | Tło cmentarza (`public/arenas/cmentarz-panorama.jpg`) | ChatGPT (OpenAI), wygenerowane przez autora | jak wyżej: **sprawdzić warunki przed wydaniem** | |
-| Dźwięki | zrobione w kodzie (`src/game/sound.ts`) | nasze | |
+| Dźwięki (też róg przy szachu, gong przy macie) | zrobione w kodzie (`src/game/sound.ts`) | nasze | |
+| Muzyka (4 motywy) | komponowana na bieżąco w kodzie (`src/game/music.ts`), bez plików | nasza | |
 | Efekty cząsteczkowe, tekstury runiczne | zrobione w kodzie | nasze | |
 | Biblioteki programistyczne (React, Three.js, chess.js itd.) | npm | MIT i podobne, wolne | |

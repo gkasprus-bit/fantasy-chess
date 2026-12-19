@@ -90,8 +90,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 ## Etap 5: Dźwięk i szlif
 
 - [x] Dźwięki ruchu i bicia (tworzone w kodzie)
-- [ ] Dźwięk szacha
-- [ ] Muzyka w tle
+- [x] Dźwięk szacha (2026-12-19: róg bojowy; przy macie róg i gong)
+- [x] Muzyka w tle (2026-12-19: osobny motyw menu i każdej areny, przycisk Muzyka)
 - [x] Menu główne (obraz władców ras) i wybór rasy (portale)
 - [ ] Ustawienia w menu
 

@@ -17,9 +17,24 @@ export type GameSettings = {
 const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'easy' }
 
 /** Main menu: the painted picture of the four rulers around the board, with the game modes. */
-export function MainMenu({ onPlay, onProfile, onRanking }: { onPlay: (mode: GameMode) => void; onProfile: () => void; onRanking: () => void }) {
+export function MainMenu({
+  onPlay,
+  onProfile,
+  onRanking,
+  music,
+  onToggleMusic,
+}: {
+  onPlay: (mode: GameMode) => void
+  onProfile: () => void
+  onRanking: () => void
+  music: boolean
+  onToggleMusic: () => void
+}) {
   return (
     <div className="main-menu">
+      <button className="menu-music" onClick={onToggleMusic} aria-label={music ? 'Wyłącz muzykę' : 'Włącz muzykę'}>
+        ♪ {music ? 'Muzyka: wł.' : 'Muzyka: wył.'}
+      </button>
       <LoginBadge onClick={onProfile} />
       <header className="title-wrap">
         <h1 className="game-title">Fantasy Chess</h1>

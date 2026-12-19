@@ -8,7 +8,8 @@ import type { EffectKind } from './effects'
 let ctx: AudioContext | null = null
 let noise: AudioBuffer | null = null
 
-function audio(): AudioContext | null {
+/** The one sound engine of the game (shared with the music) */
+export function audio(): AudioContext | null {
   if (typeof window === 'undefined' || !('AudioContext' in window)) return null
   if (!ctx) ctx = new AudioContext()
   if (ctx.state === 'suspended') void ctx.resume()
@@ -18,6 +19,15 @@ function audio(): AudioContext | null {
 /** Browsers only allow sound after the player has touched the page; call this on the first tap. */
 export function unlockAudio() {
   audio()
+}
+
+// Silence while the game is in the background (another app or tab), and back when it returns
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return
+    if (document.hidden) void ctx.suspend()
+    else void ctx.resume()
+  })
 }
 
 function noiseBuffer(c: AudioContext): AudioBuffer {
@@ -123,5 +133,98 @@ export function playSound(kind: EffectKind) {
       return step(c, out)
     case 'landing':
       return step(c, out, 2)
+  }
+}
+
+/** A long, soft echo (reverb) made from fading noise, so everything sounds like a big hall */
+let reverb: ConvolverNode | null = null
+export function hallReverb(c: BaseAudioContext): ConvolverNode {
+  if (reverb && reverb.context === c) return reverb
+  const seconds = 3.2
+  const len = Math.floor(c.sampleRate * seconds)
+  const impulse = c.createBuffer(2, len, c.sampleRate)
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch)
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3
+  }
+  reverb = c.createConvolver()
+  reverb.buffer = impulse
+  reverb.connect(c.destination)
+  return reverb
+}
+
+/** A war horn: rises, holds and fades, with a slight wobble like a real player's breath */
+function warHorn(c: AudioContext, out: AudioNode, notes: number[], at: number, dur: number, level: number) {
+  for (const f of notes) {
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.exponentialRampToValueAtTime(level, at + 0.12)
+    g.gain.setValueAtTime(level, at + dur * 0.7)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
+    g.connect(out)
+    const lp = c.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(250, at)
+    lp.frequency.linearRampToValueAtTime(1800, at + 0.25)
+    lp.frequency.linearRampToValueAtTime(900, at + dur)
+    lp.connect(g)
+    const lfo = c.createOscillator()
+    const depth = c.createGain()
+    lfo.frequency.value = 5.5
+    depth.gain.value = f * 0.008
+    lfo.start(at)
+    lfo.stop(at + dur)
+    for (const d of [-7, 7]) {
+      const o = c.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.setValueAtTime(f * 0.94, at)
+      o.frequency.exponentialRampToValueAtTime(f, at + 0.15)
+      o.detune.value = d
+      lfo.connect(depth).connect(o.frequency)
+      o.connect(lp)
+      o.start(at)
+      o.stop(at + dur + 0.05)
+    }
+  }
+}
+
+/** A big gong: a deep metal tone that rings for a long time */
+function gong(c: AudioContext, out: AudioNode, at: number) {
+  for (const [ratio, level, ring] of [[1, 0.2, 5], [1.48, 0.1, 4], [2.13, 0.08, 3], [2.94, 0.05, 2.2], [4.1, 0.03, 1.5]]) {
+    const o = c.createOscillator()
+    o.frequency.value = 82 * ratio
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.exponentialRampToValueAtTime(level, at + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + ring)
+    o.connect(g).connect(out)
+    o.start(at)
+    o.stop(at + ring + 0.1)
+  }
+}
+
+/** The output for big sounds: straight to the speakers plus the echo of a hall */
+function hall(c: AudioContext): AudioNode {
+  const g = c.createGain()
+  g.connect(c.destination)
+  const wet = c.createGain()
+  wet.gain.value = 0.6
+  g.connect(wet).connect(hallReverb(c))
+  return g
+}
+
+/** Check: a short call of a war horn. Checkmate: a long, low horn chord and a gong. */
+export function playCheck(mate: boolean) {
+  const c = audio()
+  if (!c) return
+  const out = hall(c)
+  const at = c.currentTime + 0.02
+  if (mate) {
+    warHorn(c, out, [73.4, 110, 146.8], at, 2.4, 0.07)
+    gong(c, out, at)
+    thud(c, out)
+  } else {
+    warHorn(c, out, [110, 164.8], at, 0.55, 0.08)
+    warHorn(c, out, [130.8, 196], at + 0.6, 0.9, 0.08)
   }
 }

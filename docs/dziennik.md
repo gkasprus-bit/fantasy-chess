@@ -4,6 +4,18 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): dźwięk szacha i muzyka
+
+- **Szach:** po ruchu, który daje szacha, dwa krótkie sygnały rogu bojowego. **Szach-mat:** długi, niski róg i gong.
+  Grają po zakończeniu animacji ruchu i tylko przy włączonym dźwięku.
+- **Muzyka** bez plików: mały „kompozytor” w kodzie (`src/game/music.ts`) gra akordy, harfę, melodię, bębny
+  i dzwony, a melodię dobiera losowo w tonacji, więc nigdy nie powtarza się dokładnie. Motywy:
+  menu (podniosły, flet), kopalnia (niskie bębny, róg, „kowadło”), cmentarz (chór, dzwony, bez bębnów),
+  sala treningowa (lżejsza harfa). Przejścia z płynnym wyciszeniem. Muzyka i dźwięki milkną, gdy gra jest w tle.
+- Przycisk **Muzyka: wł./wył.** w menu głównym (lewy górny róg) i w grze; gra pamięta ustawienia dźwięku i muzyki.
+- Sprawdzone: głośność każdego motywu zmierzona na 40-sekundowym nagraniu (równa, bez przesterowania),
+  mat w przeglądarce bez błędów. **Brzmienia nie da się sprawdzić bez słuchania: ocenia autor.**
+
 ## 2026-12-19 (wieczór): propozycja remisu i zaproszenie przez link
 
 - **Remis:** przycisk „Zaproponuj remis” pod zegarami; przeciwnik ma „Przyjmij / Odrzuć”. Raz na ruch na gracza,
@@ -148,7 +160,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ocena siły poziomów komputera,
-  ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), dźwięk szacha, muzyka, ustawienia w menu,
+  ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), ~~dźwięk szacha~~, ~~muzyka~~ (zrobione), ustawienia w menu,
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
 - Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
   animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW

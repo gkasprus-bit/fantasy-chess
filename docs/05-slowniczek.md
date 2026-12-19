@@ -86,3 +86,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Przegrana na czas (timeout)** | Komu skończy się czas na zegarze, ten przegrywa (remis, jeśli przeciwnik nie ma już czym dać mata). |
 | **Link z zaproszeniem** | Adres strony z dopisanym kodem gry (`?gra=KOD`). Kliknięcie otwiera grę od razu w poczekalni z tym kodem. |
 | **Udostępnij (share)** | Przycisk telefonu, który otwiera listę aplikacji (Messenger, WhatsApp, SMS…), żeby wysłać komuś link. |
+| **Muzyka generowana (proceduralna)** | Muzyka, której nie ma w pliku: program „gra” ją na bieżąco według zasad (tonacja, akordy, rytm), trochę losując nuty. |
+| **Pogłos (reverb)** | Echo dużego pomieszczenia dodane do dźwięku, żeby brzmiał jak w sali, a nie „płasko”. |

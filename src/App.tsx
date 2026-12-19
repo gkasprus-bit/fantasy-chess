@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Color, Square } from 'chess.js'
-import { unlockAudio } from './game/sound'
+import { playCheck, unlockAudio } from './game/sound'
+import { playMusic } from './game/music'
 import { Scene } from './components/Scene'
 import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
 import { useChessGame, type AnimSpeed, type GameStatus, type PromotionPiece } from './game/useChessGame'
@@ -47,7 +48,11 @@ const NEXT_SPEED: Record<AnimSpeed, AnimSpeed> = { normal: 'fast', fast: 'off', 
 
 export default function App() {
   const [animSpeed, setAnimSpeed] = useState<AnimSpeed>('normal')
-  const [sound, setSound] = useState(true)
+  // Sound and music switches are remembered on the device
+  const [sound, setSound] = useState(() => localStorage.getItem('fc-sound') !== 'off')
+  const [music, setMusic] = useState(() => localStorage.getItem('fc-music') !== 'off')
+  useEffect(() => localStorage.setItem('fc-sound', sound ? 'on' : 'off'), [sound])
+  useEffect(() => localStorage.setItem('fc-music', music ? 'on' : 'off'), [music])
   const [quality, setQuality] = useState<Quality>(defaultQuality)
   // Browsers allow sound only after the first tap on the page.
   useEffect(() => {
@@ -84,6 +89,20 @@ export default function App() {
   const opponentId = !onlineMatch.match || !online ? null : online.color === 'w' ? onlineMatch.match.black : onlineMatch.match.white
   const opponentName = useNickname(opponentId)
   const onlineActive = isOnline && onlineMatch.match?.status === 'active'
+
+  // Music: the menu theme, and in a game the theme of the arena
+  const musicTheme = screen === 'game' ? arenaFor(settings.races.w).id : 'menu'
+  useEffect(() => playMusic(music ? musicTheme : null), [music, musicTheme])
+
+  // Check and checkmate: a war horn (and a gong for mate) once the move's animation is over
+  const { inCheck, checkmate } = game.status
+  useEffect(() => {
+    if (!sound || !inCheck || screen !== 'game') return
+    const wait = game.busyMs()
+    const t = window.setTimeout(() => playCheck(checkmate), Number.isFinite(wait) ? wait : 0)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.version, inCheck, checkmate])
   // Lets Claude's test scripts make moves without clicking on the 3D board (development only).
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
   // Every new match gets a fresh welcome message (the key restarts it)
@@ -130,6 +149,8 @@ export default function App() {
         }}
         onProfile={() => setScreen('profile')}
         onRanking={() => setScreen('ranking')}
+        music={music}
+        onToggleMusic={() => setMusic(!music)}
       />
     )
   }
@@ -198,6 +219,9 @@ export default function App() {
       <div className="corner">
         <button className="btn small" onClick={() => setSound(!sound)}>
           {sound ? 'Dźwięk: wł.' : 'Dźwięk: wył.'}
+        </button>
+        <button className="btn small" onClick={() => setMusic(!music)}>
+          {music ? 'Muzyka: wł.' : 'Muzyka: wył.'}
         </button>
         <button className="btn small" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
           {SPEED_LABEL[animSpeed]}
