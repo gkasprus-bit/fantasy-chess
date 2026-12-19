@@ -195,7 +195,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Menu z obrazów autora (ekran główny + wybór ras w portalach), nazwa **Fantasy Chess**, ozdobne przyciski
   (złote ramki, zawijasy, kamienie), czcionki Cinzel Decorative / Cinzel. Kamera obraca się (bez przesuwania).
 - Optymalizacja: ok. 150 elementów na klatkę, przycisk „Grafika: wysoka/niska”, tekstury modeli 1024.
-- Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 33 kredyty.**
+- Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 23 kredyty** (stan z 2026-12-19, noc).
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ~~ocena siły poziomów komputera~~ (zrobione, `19-poziomy-komputera.md`),
