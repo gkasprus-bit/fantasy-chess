@@ -83,3 +83,12 @@ group by p.id, p.nickname;
 create or replace view public.player_ranking with (security_invoker = true) as
 select s.*, rank() over (order by s.wins desc, s.losses asc) as place
 from public.player_stats s;
+
+-- Access for the game (the website / app). Written out on purpose, so it works even when the project
+-- does not grant access to new tables automatically. The rules above still decide which rows.
+grant usage on schema public to anon, authenticated;
+grant select on public.players, public.games to anon, authenticated;
+grant update (nickname) on public.players to authenticated;
+grant select on public.player_private to authenticated;
+grant update (first_name, last_name) on public.player_private to authenticated;
+grant select on public.player_stats, public.player_ranking to anon, authenticated;
