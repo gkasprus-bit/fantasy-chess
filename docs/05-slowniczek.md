@@ -93,3 +93,4 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Stockfish** | Najsilniejszy darmowy program szachowy na świecie. U nas działa na serwerze dla poziomu Ekstremalny. |
 | **GPL (licencja)** | Licencja „wolnego oprogramowania”: kto rozdaje program zawierający kod na GPL, musi udostępnić też swój kod na tych samych zasadach. Dlatego Stockfish jest tylko na serwerze, a nie w grze. |
 | **WebAssembly (WASM)** | Sposób uruchamiania szybkich programów (np. napisanych w C++) w przeglądarce albo na serwerze JavaScript. |
+| **Roszada** | Ruch króla o dwa pola w stronę wieży, a wieża przeskakuje obok niego. W grze: kliknij króla, potem pole docelowe króla albo swoją wieżę. |

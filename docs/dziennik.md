@@ -8,6 +8,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 - Ranking: usunięty dopisek „(wkrótce)” przy „Liczą się tylko partie online”, bo gra online już działa.
 - Przy poziomach komputera widać przybliżoną siłę w punktach Elo (np. „Średni · ok. 1100 Elo”), też w napisie pod planszą.
+- **Roszada:** autor zgłosił, że „nie da się zrobić roszady”. Sprawdzone: król → pole g1/c1 działało, ale kliknięcie
+  króla, a potem **własnej wieży** tylko zaznaczało wieżę. Teraz to też robi roszadę (jak w aplikacjach szachowych),
+  a na wieży pojawia się kropka podpowiedzi.
 
 ## 2026-12-19 (noc): animacje skoczka nieumarłych, ruch zastępczy, tła aren
 

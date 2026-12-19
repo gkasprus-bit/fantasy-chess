@@ -122,10 +122,24 @@ export function useChessGame(
 
   const chess = chessRef.current
 
-  const legalTargets = useMemo<Square[]>(
-    () => (selected ? chess.moves({ square: selected, verbose: true }).map((m) => m.to) : []),
+  /**
+   * Squares the selected piece may go to. For castling also the rook's own square: tapping the king and then
+   * the rook castles too (as in most chess apps), not only tapping the king's target square.
+   */
+  const castleRooks = useMemo<Map<Square, Square>>(() => {
+    const out = new Map<Square, Square>()
+    if (!selected) return out
+    for (const m of chess.moves({ square: selected, verbose: true })) {
+      if (m.flags.includes('k')) out.set(`h${m.from[1]}` as Square, m.to)
+      if (m.flags.includes('q')) out.set(`a${m.from[1]}` as Square, m.to)
+    }
+    return out
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selected, version],
+  }, [selected, version])
+  const legalTargets = useMemo<Square[]>(
+    () => (selected ? [...chess.moves({ square: selected, verbose: true }).map((m) => m.to), ...castleRooks.keys()] : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selected, version, castleRooks],
   )
 
   /**
@@ -168,6 +182,13 @@ export function useChessGame(
       // Against the computer the player can't touch the board while the computer is to move.
       if (humanRef.current && chess.turn() !== humanRef.current) return
       if (selected && legalTargets.includes(square)) {
+        // King, then its own rook = castling (the king goes to its castling square)
+        const castleTo = castleRooks.get(square)
+        if (castleTo) {
+          if (makeMove(selected, castleTo)) playerMoveRef.current?.(selected, castleTo)
+          setSelected(null)
+          return
+        }
         const promotes = chess.moves({ square: selected, verbose: true }).some((m) => m.to === square && m.promotion)
         if (promotes) {
           // First the player chooses the new piece (see choosePromotion)
@@ -183,7 +204,7 @@ export function useChessGame(
         setSelected(null)
       }
     },
-    [selected, legalTargets, makeMove, chess, promotion],
+    [selected, legalTargets, castleRooks, makeMove, chess, promotion],
   )
 
   /** The player picked what the pawn becomes (null = changed their mind, the pawn stays where it was) */
