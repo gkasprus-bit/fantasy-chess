@@ -90,3 +90,6 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Pogłos (reverb)** | Echo dużego pomieszczenia dodane do dźwięku, żeby brzmiał jak w sali, a nie „płasko”. |
 | **Elo (ranking szachowy)** | Liczba opisująca siłę gracza: początkujący ok. 400–800, gracz klubowy 1500–1800, arcymistrz ponad 2500. Różnica 400 punktów = silniejszy wygrywa ok. 90% partii. |
 | **Półruch** | Jeden ruch jednej strony (pełny ruch to ruch białych i odpowiedź czarnych). |
+| **Stockfish** | Najsilniejszy darmowy program szachowy na świecie. U nas działa na serwerze dla poziomu Ekstremalny. |
+| **GPL (licencja)** | Licencja „wolnego oprogramowania”: kto rozdaje program zawierający kod na GPL, musi udostępnić też swój kod na tych samych zasadach. Dlatego Stockfish jest tylko na serwerze, a nie w grze. |
+| **WebAssembly (WASM)** | Sposób uruchamiania szybkich programów (np. napisanych w C++) w przeglądarce albo na serwerze JavaScript. |

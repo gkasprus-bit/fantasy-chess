@@ -77,6 +77,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Poziomy trudności: łatwy, średni, trudny
 - [x] Gra czarnymi przeciwko komputerowi (2026-12-19: przycisk „Grasz: białymi / czarnymi”)
 - [x] Ocena siły poziomów (2026-12-19, testy Claude'a: `19-poziomy-komputera.md`)
+- [x] Poziom Ekstremalny: Stockfish na serwerze (2026-12-19)
 - [ ] Autor gra na każdym poziomie i mówi, czy pasują (ew. poziom pośredni)
 
 ## Konta, profile i ranking

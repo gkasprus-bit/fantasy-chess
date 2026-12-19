@@ -32,3 +32,16 @@
 ## Możliwe poprawki (decyzja autora)
 - Skok między Łatwym a Średnim jest największy: można dodać poziom pośredni (np. „Normalny”).
 - Autor powinien sam zagrać na każdym poziomie i powiedzieć, czy nazwy pasują do odczuć.
+
+## Poziom Ekstremalny (od 2026-12-19)
+- To **Stockfish** (najsilniejszy darmowy program szachowy) na naszym serwerze Supabase, ustawiony na siłę
+  **ok. 2850 Elo** (poziom najlepszych graczy świata) i ok. 1 s myślenia na ruch. Wybór: autor („ogra go
+  tylko kilka osób na świecie”); siłę zmienia stała `ELO` w `supabase/functions/engine/index.ts`
+  (1320–3190; pełna siła ≈ nikt nie wygra).
+- Potrzebny internet. Odpowiedź: ok. 2,5 s po dłuższej przerwie (serwer się „budzi”), potem ok. 1,5 s.
+  Bez połączenia gra sama gra na poziomie Trudny i pokazuje komunikat.
+- Darmowy plan Supabase: przy kilku zapytaniach naraz jedno potrafi dostać „za mało mocy” → gra ponawia
+  i w razie czego przechodzi na Trudny. Przy wielu graczach naraz może być potrzebny płatny plan albo własny serwer.
+- Sprawdzone: na serwerze (ruchy, mat w 3, zła pozycja odrzucona) i w przeglądarce (komputer jako białe:
+  e4, potem Nc3; bez internetu: komunikat i ruchy z naszego silnika).
+- Licencja: Stockfish jest na GPL, ale działa tylko na serwerze; gra go nie zawiera (szczegóły: `12-licencje-i-zrodla.md`).

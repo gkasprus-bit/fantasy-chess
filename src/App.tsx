@@ -82,7 +82,7 @@ export default function App() {
   const humanColor: Color | null = vsComputer ? settings.humanColor : isOnline ? online.color : null
   const computerColor: Color = settings.humanColor === 'w' ? 'b' : 'w'
   const game = useChessGame(animSpeed, settings.races, humanColor, (from, to, promotion) => sendMove.current?.(from, to, promotion))
-  useComputerOpponent(game, vsComputer && screen === 'game' ? computerColor : null, settings.level)
+  const computer = useComputerOpponent(game, vsComputer && screen === 'game' ? computerColor : null, settings.level)
   const onlineMatch = useOnlineMatch(isOnline && screen === 'game' ? online.id : null, online?.me ?? null, game)
   sendMove.current = isOnline ? onlineMatch.sendMove : undefined
   const opponentId = !onlineMatch.match || !online ? null : online.color === 'w' ? onlineMatch.match.black : onlineMatch.match.white
@@ -268,6 +268,11 @@ export default function App() {
           onMenu={() => setScreen('menu')}
           onAgain={() => setScreen('lobby')}
         />
+      )}
+      {vsComputer && computer.fallback && (
+        <div className="online-bar">
+          <div className="warn">Brak połączenia z serwerem: komputer gra teraz na poziomie Trudny.</div>
+        </div>
       )}
       <div className="matchup">
         {isOnline

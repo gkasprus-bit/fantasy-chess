@@ -15,3 +15,4 @@ Spis wszystkiego, czego nie zrobiliśmy sami od zera. Ważne przed wydaniem gry.
 | Muzyka (4 motywy) | komponowana na bieżąco w kodzie (`src/game/music.ts`), bez plików | nasza | |
 | Efekty cząsteczkowe, tekstury runiczne | zrobione w kodzie | nasze | |
 | Biblioteki programistyczne (React, Three.js, chess.js itd.) | npm | MIT i podobne, wolne | |
+| Stockfish (poziom Ekstremalny) | Stockfish.js 19 lite z npm, **tylko na serwerze** (`supabase/functions/engine/`) | **GPL v3**: cały folder funkcji `engine` jest na GPL, z plikiem `COPYING.txt` i linkami do źródeł. Gra (`src/`) nie zawiera Stockfisha, więc jej GPL nie dotyczy | ✔ |

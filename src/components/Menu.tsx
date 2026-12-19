@@ -14,7 +14,7 @@ export type GameSettings = {
   humanColor: Color
 }
 
-const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'easy' }
+const NEXT_LEVEL: Record<Level, Level> = { easy: 'medium', medium: 'hard', hard: 'extreme', extreme: 'easy' }
 
 /** Main menu: the painted picture of the four rulers around the board, with the game modes. */
 export function MainMenu({

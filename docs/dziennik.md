@@ -4,6 +4,15 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): poziom Ekstremalny (Stockfish na serwerze)
+
+- Autor chciał poziom, „którego ogra tylko kilka osób na świecie”, i wybrał Stockfisha na serwerze (żeby licencja
+  GPL nie dotyczyła gry). Nowa funkcja `engine` w Supabase: Stockfish 19 lite (WebAssembly), siła 2850 Elo,
+  ok. 1 s na ruch. W grze poziom „Ekstremalny” w przycisku „Poziom”; bez internetu komputer gra na Trudnym z komunikatem.
+- Problem po drodze: silnik normalnie wczytuje swój plik z dysku albo z sieci, czego serwer nie umie → plik silnika
+  jest zapisany w kodzie funkcji i podawany silnikowi bezpośrednio z pamięci.
+- Sprawdzone: lokalnie, na serwerze i w przeglądarce (także bez internetu). Szczegóły: `19-poziomy-komputera.md`.
+
 ## 2026-12-19 (noc): ustawienia w menu i ocena poziomów komputera
 
 - **Ustawienia:** nowy przycisk „Ustawienia” w menu głównym i jeden przycisk „⚙ Ustawienia” w grze (zamiast

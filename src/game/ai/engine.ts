@@ -13,15 +13,18 @@ import { Chess, type Color, type PieceSymbol } from 'chess.js'
  * part of the official API, which is why package.json pins chess.js to exactly 1.4.0.
  */
 
-export type Level = 'easy' | 'medium' | 'hard'
+export type Level = 'easy' | 'medium' | 'hard' | 'extreme'
 
-export const LEVELS: Record<Level, { name: string; depth: number; quiescence: boolean; noise: number; timeMs: number }> = {
+export const LEVELS: Record<Level, { name: string; depth: number; quiescence: boolean; noise: number; timeMs: number; remote?: boolean }> = {
   // Looks one move ahead and doesn't follow exchanges: it sometimes leaves pieces hanging.
   easy: { name: 'Łatwy', depth: 1, quiescence: false, noise: 120, timeMs: 400 },
   // Two moves ahead plus exchanges: a careful beginner.
   medium: { name: 'Średni', depth: 2, quiescence: true, noise: 25, timeMs: 1200 },
   // As deep as it gets in about two seconds (usually 4 moves): a decent club player.
   hard: { name: 'Trudny', depth: 6, quiescence: true, noise: 6, timeMs: 2000 },
+  // Not our engine: Stockfish on the server (supabase/functions/engine), at the level of the world's best.
+  // Needs the internet; without it the computer plays these settings (= Trudny) instead.
+  extreme: { name: 'Ekstremalny', depth: 6, quiescence: true, noise: 6, timeMs: 2000, remote: true },
 }
 
 /** chess.js's internal move: squares as 0x88 numbers */

@@ -1,7 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import type { EngineMove, Level } from './engine'
+import { LEVELS } from './engine'
 import type { PromotionPiece } from '../useChessGame'
+import { supabase } from '../../online/supabase'
+
+/**
+ * Asks Stockfish on the server (level "Ekstremalny"). One more try after a short pause if the server
+ * was busy; null if it still doesn't answer (no internet, server down).
+ */
+async function askServer(fen: string): Promise<EngineMove | null> {
+  if (!supabase) return null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase.functions.invoke('engine', { body: { fen } })
+    if (!error && data?.move) return data.move as EngineMove
+    await new Promise((r) => setTimeout(r, 400))
+  }
+  return null
+}
 
 type Game = {
   version: number
@@ -19,11 +35,13 @@ const MIN_THINK_MS = 700
  * background) for a move, waits until the previous move's animation has finished, then plays it
  * through the same makeMove as the player's taps.
  *
- * Returns true while the computer is thinking (for the "Komputer myśli…" message).
+ * "Ekstremalny" asks Stockfish on the server instead; if the server can't be reached, our own engine
+ * plays the move (at "Trudny") and `fallback` becomes true, so the game can say so.
  */
-export function useComputerOpponent(game: Game, color: Color | null, level: Level): boolean {
+export function useComputerOpponent(game: Game, color: Color | null, level: Level): { thinking: boolean; fallback: boolean } {
   const worker = useRef<Worker | null>(null)
   const [thinking, setThinking] = useState(false)
+  const [fallback, setFallback] = useState(false)
   const gameRef = useRef(game)
   gameRef.current = game
 
@@ -67,7 +85,18 @@ export function useComputerOpponent(game: Game, color: Color | null, level: Leve
       else setThinking(false)
     }
     w.addEventListener('message', onMessage)
-    w.postMessage({ id, fen: gameRef.current.fen(), level })
+    const fen = gameRef.current.fen()
+    const local = () => w.postMessage({ id, fen, level: level === 'extreme' ? 'hard' : level })
+    if (LEVELS[level].remote) {
+      askServer(fen).then((move) => {
+        if (cancelled) return
+        setFallback(!move)
+        if (move) {
+          w.removeEventListener('message', onMessage)
+          play(move)
+        } else local()
+      })
+    } else local()
 
     return () => {
       cancelled = true
@@ -77,5 +106,5 @@ export function useComputerOpponent(game: Game, color: Color | null, level: Leve
     }
   }, [color, level, version, turn, checkmate, stalemate, draw])
 
-  return thinking
+  return { thinking, fallback }
 }
