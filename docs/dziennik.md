@@ -4,6 +4,11 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): drobne poprawki
+
+- Ranking: usunięty dopisek „(wkrótce)” przy „Liczą się tylko partie online”, bo gra online już działa.
+- Przy poziomach komputera widać przybliżoną siłę w punktach Elo (np. „Średni · ok. 1100 Elo”), też w napisie pod planszą.
+
 ## 2026-12-19 (noc): animacje skoczka nieumarłych, ruch zastępczy, tła aren
 
 - **Skoczek nieumarłych** dostał szkielet czworonoga przez Meshy API (nowe polecenie `szkielet`, 5 kredytów);

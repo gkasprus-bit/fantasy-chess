@@ -278,7 +278,7 @@ export default function App() {
         {isOnline
           ? `${RACES[settings.races[online.color]].name} (Ty) vs ${RACES[settings.races[online.color === 'w' ? 'b' : 'w']].name} (${opponentName ?? 'przeciwnik'})`
           : vsComputer
-          ? `${RACES[settings.races[settings.humanColor]].name} (Ty, ${settings.humanColor === 'w' ? 'białe' : 'czarne'}) vs ${RACES[settings.races[computerColor]].name} (komputer, ${LEVELS[settings.level].name.toLowerCase()})`
+          ? `${RACES[settings.races[settings.humanColor]].name} (Ty, ${settings.humanColor === 'w' ? 'białe' : 'czarne'}) vs ${RACES[settings.races[computerColor]].name} (komputer, ${LEVELS[settings.level].name.toLowerCase()}, ok. ${LEVELS[settings.level].elo} Elo)`
           : `${RACES[settings.races.w].name} (białe) vs ${RACES[settings.races.b].name} (czarne)`}
       </div>
     </div>

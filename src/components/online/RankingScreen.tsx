@@ -60,7 +60,7 @@ export function RankingScreen({ onBack }: { onBack: () => void }) {
             </table>
           </div>
         )}
-        <p className="panel-note small">Liczą się tylko partie online (wkrótce).</p>
+        <p className="panel-note small">Liczą się tylko partie online.</p>
         <div className="panel-actions">
           <button className="menu-btn small" onClick={onBack}>
             Wstecz

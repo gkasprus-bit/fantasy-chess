@@ -45,3 +45,8 @@
 - Sprawdzone: na serwerze (ruchy, mat w 3, zła pozycja odrzucona) i w przeglądarce (komputer jako białe:
   e4, potem Nc3; bez internetu: komunikat i ruchy z naszego silnika).
 - Licencja: Stockfish jest na GPL, ale działa tylko na serwerze; gra go nie zawiera (szczegóły: `12-licencje-i-zrodla.md`).
+
+## Punkty przy poziomach (od 2026-12-19)
+Przycisk poziomu pokazuje przybliżoną siłę, np. „Łatwy · ok. 500 Elo” (też w napisie pod planszą):
+Łatwy ok. 500, Średni ok. 1100, Trudny ok. 1600 (szacunki z testów powyżej), Ekstremalny ok. 2850 (ustawienie Stockfisha).
+Liczby są w `LEVELS` (`elo`) w `src/game/ai/engine.ts`.

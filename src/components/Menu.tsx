@@ -186,7 +186,7 @@ export function RaceSelect({
           )}
           {vsComputer && (
             <button className="menu-btn small" onClick={() => setLevel(NEXT_LEVEL[level])} title="Siła komputera">
-              Poziom: {LEVELS[level].name}
+              {LEVELS[level].name} · ok. {LEVELS[level].elo} Elo
             </button>
           )}
           {vsComputer && (
