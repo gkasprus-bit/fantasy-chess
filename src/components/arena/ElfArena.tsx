@@ -5,7 +5,8 @@ import { AdditiveBlending, BufferAttribute, DoubleSide, ExtrudeGeometry, Instanc
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE, PORTALS } from '../../game/choreography'
-import { SkyDome, paintedSky } from './SkyPanorama'
+import { SkyPanorama } from './SkyPanorama'
+import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
@@ -128,36 +129,6 @@ function Balustrade() {
   )
 }
 
-/** A slender castle spire: a tall dark tower, a pointed roof and a few lit windows */
-function Spire({ position, height, radius }: { position: [number, number, number]; height: number; radius: number }) {
-  const windows = useMemo(
-    () =>
-      Array.from({ length: 6 }, (_, i) => ({
-        y: height * (0.3 + rand(position[0] * 7 + i) * 0.6),
-        a: rand(position[2] * 3 + i * 11) * Math.PI * 2,
-      })),
-    [height, position],
-  )
-  return (
-    <group position={position}>
-      <mesh position={[0, height / 2, 0]} castShadow>
-        <cylinderGeometry args={[radius * 0.85, radius, height, 10]} />
-        <meshStandardMaterial color="#241c30" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, height + radius * 1.6, 0]} castShadow>
-        <coneGeometry args={[radius * 1.15, radius * 3.2, 10]} />
-        <meshStandardMaterial color="#3a2a55" roughness={0.6} metalness={0.3} />
-      </mesh>
-      {windows.map((w, i) => (
-        <mesh key={i} position={[Math.sin(w.a) * radius * 0.88, w.y, Math.cos(w.a) * radius * 0.88]} rotation-y={w.a}>
-          <planeGeometry args={[0.35, 0.7]} />
-          <meshBasicMaterial color="#e0a8ff" toneMapped={false} side={DoubleSide} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 /** A magic portal: a silver ring standing on a round step, filled with swirling violet light */
 function Portal({ x }: { x: number }) {
   const stone = usePbr('Marble006', [1, 1])
@@ -248,19 +219,6 @@ function Motes() {
 
 export function ElfArena() {
   const floor = usePbr('Marble006', [10, 10])
-  // Night: deep blue-violet sky, a big pale moon, far dark mountains
-  const sky = useMemo(
-    () =>
-      paintedSky({
-        sky: ['#05040f', '#1a1238', '#3a2a6a'],
-        glow: 'rgba(170,150,255,0.45)',
-        glowAt: 0.62,
-        moon: '#eae6ff',
-        stars: 420,
-        mountains: ['#241a40', '#140e26'],
-      }),
-    [],
-  )
   return (
     <>
       <color attach="background" args={['#07060f']} />
@@ -286,7 +244,8 @@ export function ElfArena() {
         <Lightformer form="rect" intensity={1.2} color="#b366ff" position={[0, -2, 8]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
       </Environment>
 
-      <SkyDome picture={sky} topColor="#05040f" bottomColor="#140e26" />
+      {/* The painted city of the dark elves under the moon (author, ChatGPT) */}
+      <SkyPanorama url={asset('/arenas/zamek-panorama.jpg')} horizonRow={0.66} copies={4} offset={0.5} horizonDrop={4} brightness={0.95} topColor="#0a0820" bottomColor="#6a52a0" />
       {/* The terrace: big black marble slabs */}
       <mesh position={[0, FLOOR - 0.25, 0]} receiveShadow raycast={() => null}>
         <boxGeometry args={[2 * TERRACE, 0.5, 2 * TERRACE]} />
@@ -306,14 +265,7 @@ export function ElfArena() {
       ))}
       <Portal x={PORTALS.x.w} />
       <Portal x={PORTALS.x.b} />
-      {/* The castle behind the terrace */}
-      <Spire position={[0, FLOOR - 6, -28]} height={22} radius={2.2} />
-      <Spire position={[-9, FLOOR - 6, -25]} height={16} radius={1.6} />
-      <Spire position={[9, FLOOR - 6, -25]} height={17} radius={1.6} />
-      <Spire position={[-18, FLOOR - 6, -20]} height={13} radius={1.3} />
-      <Spire position={[18, FLOOR - 6, -21]} height={14} radius={1.3} />
-      <Spire position={[-25, FLOOR - 6, -6]} height={11} radius={1.2} />
-      <Spire position={[25, FLOOR - 6, -8]} height={12} radius={1.2} />
+      {/* The castle's spires are in the painted panorama (the 3D ones covered the much nicer painting) */}
       <Motes />
     </>
   )

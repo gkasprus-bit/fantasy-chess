@@ -4,6 +4,15 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): animacje skoczka nieumarłych, ruch zastępczy, tła aren
+
+- **Skoczek nieumarłych** dostał szkielet czworonoga przez Meshy API (nowe polecenie `szkielet`, 5 kredytów);
+  chód własny, stanie, skok i śmierć pożyczone od wierzchowca elfów. Sprawdzone na zbliżeniach (chód, skok, upadek na bok).
+- **Pionek nieumarłych**: próba się nie udała (Meshy dał ogólny szkielet bez chodu, 5 kredytów pobrane).
+  Dzika orków nie próbowaliśmy trzeci raz (ten sam problem). Zamiast tego **ruch zastępczy w kodzie** dla postaci
+  bez chodu: podskakiwanie i kołysanie w marszu, lekkie oddychanie w miejscu (`Piece.tsx`). **Zostały 23 kredyty.**
+- **Tła obozu i zamku** od autora wstawione (obraz 4 razy wokół, środek na wprost). Szczegóły: `20-areny-orkow-i-elfow.md`.
+
 ## 2026-12-19 (noc): areny orków i mrocznych elfów
 
 - Autor wybrał: orkowie, **obóz wojenny** (palisada, bramy, namioty, totemy, sztandary, ogniska, zmierzch); elfy,
@@ -192,9 +201,9 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ~~ocena siły poziomów komputera~~ (zrobione, `19-poziomy-komputera.md`),
   ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), ~~dźwięk szacha~~, ~~muzyka~~ (zrobione), ~~ustawienia w menu~~ (zrobione),
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
-- Grafika (na koniec): ~~areny orków i mrocznych elfów~~ (zrobione, czekają na obrazy tła), lepsza panorama kopalni, wygląd poczekalni online i okien,
-  animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW
-  (Meshy: zostały 33 kredyty).
+- Grafika (na koniec): ~~areny orków i mrocznych elfów~~ (zrobione, z obrazami tła), lepsza panorama kopalni, wygląd poczekalni online i okien,
+  ~~animacje skoczka nieumarłych~~ (zrobione), pionek nieumarłych i dzik orków (tylko ruch zastępczy w kodzie, Meshy nie umie ich uzbroić w szkielet), broń elfów, styl elfów bliżej WoW
+  (Meshy: zostały 23 kredyty).
 - Przed wydaniem: domena, własna skrzynka do e-maili (SMTP) + potwierdzanie e-maila + „Nie pamiętam hasła”,
   logowanie Google/Apple (opcjonalnie), polityka prywatności (RODO) i usuwanie konta, licencje (Meshy, obrazy
   z ChatGPT), aplikacja na telefon (Capacitor), konta Google Play (ok. 25 USD) i Apple (ok. 99 USD/rok), publikacja.

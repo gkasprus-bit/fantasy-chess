@@ -87,6 +87,21 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
     // Stand-in movement when the model has no animation of its own
     b.position.z = pose.lunge
     b.rotation.x = supported.current.has('death') ? 0 : -pose.fall * 1.4
+    // No walk of its own (the boar, the crawling corpse): hop and rock while moving, breathe while standing
+    b.position.y = 0
+    if (model && !supported.current.has('walk')) {
+      const t = now / 1000
+      const h = model.height
+      if (pose.phase === 'walk') {
+        const step = Math.sin(t * Math.PI * 4.5)
+        b.position.y = Math.abs(step) * 0.09 * h
+        b.rotation.x += step * 0.09
+        b.rotation.z = Math.sin(t * Math.PI * 2.25) * 0.05
+      } else {
+        b.position.y = (Math.sin(t * 2.2 + x) * 0.5 + 0.5) * 0.015 * h
+        b.rotation.z = 0
+      }
+    }
     const size = 1 - pose.vanish
     g.scale.setScalar(Math.max(size, 0.001))
     g.position.y -= pose.vanish * 0.3

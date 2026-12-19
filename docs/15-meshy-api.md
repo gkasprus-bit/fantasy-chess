@@ -66,6 +66,15 @@ obraca się bokiem do celu (`aimTurn: -90` w `models.ts`).
 dla modelu, który już powstał (bierze jego numer z dziennika zadań). Błąd `credit_limit_reached` oznacza
 limit ustawiony na kluczu (do zmiany na stronie kluczy Meshy), a nie brak kredytów na koncie.
 
+## Szkielet dla modelu zrobionego na stronie Meshy (2026-12-19)
+
+`node narzedzia/meshy.mjs szkielet <nazwa> <plik.glb> <biped|quadruped>` wysyła sam plik modelu (bez numeru
+zadania), 5 kredytów. Zapisuje model ze szkieletem i chodem (`public/models/<nazwa>.glb`), bieg w `meshy-robocze/`.
+- Udało się: **skoczek nieumarłych** (kościany rumak) jako czworonóg → `nieumarli-skoczek.glb`.
+- Nie udało się: **pionek nieumarłych** (pełzający trup). Zadanie „udane” (kredyty pobrane), ale Meshy dał tylko
+  ogólny szkielet `joint_01…joint_69` bez chodu, tak jak wcześniej przy dziku orków. **Wniosek:** jeśli Meshy nie
+  rozpozna czworonoga, i tak bierze 5 kredytów; dla dziwnych kształtów najpierw „Rigging Check” (1 kredyt).
+
 ## Uwagi
 
 - Model `meshy-7` do **tworzenia kształtu** znika 31.12.2026. Używamy `meshy-7.5` (do tekstur `meshy-7` zostaje).

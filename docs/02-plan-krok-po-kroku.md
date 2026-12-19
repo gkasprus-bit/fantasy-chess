@@ -48,7 +48,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Odchudzenie modeli dla telefonu (tekstury 1024 JPEG, skrypt `narzedzia/zmniejsz-modele.py`; razem 11 MB)
 - [x] Ustawienie jakości grafiki (wysoka / niska) i ograniczona ostrość obrazu
 - [x] ~~Kolor drużyny na postaciach~~ niepotrzebne: różne rasy po obu stronach
-- [x] 4 areny (po jednej na rasę): [x] kopalnia (krasnoludy), [x] cmentarz (nieumarli), [x] obóz wojenny (orkowie), [x] zamek (mroczne elfy); [ ] obrazy tła z ChatGPT dla obozu i zamku
+- [x] 4 areny (po jednej na rasę): [x] kopalnia (krasnoludy), [x] cmentarz (nieumarli), [x] obóz wojenny (orkowie), [x] zamek (mroczne elfy); [x] obrazy tła z ChatGPT dla obozu i zamku
   - [x] Kopalnia krasnoludów: 3D w kodzie (2026-12-15), patrz [11-arena-kopalnia.md](11-arena-kopalnia.md)
   - [ ] Kopalnia: lepsza panorama 360° (autor: później)
   - [x] Kopalnia: lewitująca skała, mosty z płyt, wejście armii

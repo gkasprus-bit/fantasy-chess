@@ -102,10 +102,12 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       // Standing, getting hit and dying: from the dark elf rook
       borrow: asset('/models/elfy-wieza.glb'),
     },
-    // Knight: skeletal horse with a hooded rider (no skeleton yet: moves as a statue)
+    // Knight: skeletal horse with a hooded rider. Four-legged skeleton and walk added by Claude through the
+    // Meshy API (2026-12-19); standing, pounce and death borrowed from the dark elf mount.
     n: {
-      url: asset('/models/Meshy_AI_undead_chess_knight_remesh_1500_20261216_texture_remesh_tri.glb'),
+      url: asset('/models/nieumarli-skoczek.glb'),
       height: 1.05,
+      borrow: asset('/models/elfy-skoczek.glb'),
     },
     b: {
       url: asset('/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb'),

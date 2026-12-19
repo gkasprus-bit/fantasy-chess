@@ -24,7 +24,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE, GATES } from '../../game/choreography'
-import { SkyDome, paintedSky } from './SkyPanorama'
+import { SkyPanorama } from './SkyPanorama'
+import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
 import { dot } from '../Effects'
 
@@ -419,18 +420,6 @@ function groundFadeTexture() {
 export function OrcArena() {
   const ground = usePbr('Ground068', [18, 18])
   const fade = useMemo(groundFadeTexture, [])
-  // Dusk: a red-orange sky with the last light of the sun behind dark mountains
-  const sky = useMemo(
-    () =>
-      paintedSky({
-        sky: ['#1a0f1e', '#5a2224', '#c8562a'],
-        glow: 'rgba(255,140,60,0.75)',
-        glowAt: 0.5,
-        stars: 120,
-        mountains: ['#3a1c1a', '#1e0f0c'],
-      }),
-    [],
-  )
   return (
     <>
       <color attach="background" args={['#1a0e0a']} />
@@ -457,7 +446,9 @@ export function OrcArena() {
         <Lightformer form="rect" intensity={1} color="#ffcf9a" position={[0, 8, 8]} scale={[10, 4, 1]} />
       </Environment>
 
-      <SkyDome picture={sky} topColor="#120a16" bottomColor="#4a2a20" />
+      {/* The painted camp at dusk (author, ChatGPT). Its towers are painted close, so the picture goes around
+          4 times (everything half as big as with 2) to look far away behind the palisade. */}
+      <SkyPanorama url={asset('/arenas/oboz-panorama.jpg')} horizonRow={0.65} copies={4} offset={0.5} horizonDrop={4} brightness={0.95} topColor="#2a1238" bottomColor="#6a3420" />
       <mesh position={[0, GROUND, 0]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
         <circleGeometry args={[GROUND_RADIUS, 64]} />
         <meshStandardMaterial map={ground.map} normalMap={ground.normalMap} transparent color="#a88a70" roughness={1} envMapIntensity={0.25}>

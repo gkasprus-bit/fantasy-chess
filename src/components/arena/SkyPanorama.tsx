@@ -17,6 +17,8 @@ type DomeProps = {
   copies?: number
   /** 1 = as painted, less = darker */
   brightness?: number
+  /** Turn of the picture, in whole pictures: 0.5 puts its middle straight ahead (and the join to the sides) */
+  offset?: number
   /** Colour above the top of the picture and below its bottom */
   topColor?: string
   bottomColor?: string
@@ -39,6 +41,7 @@ export function SkyDome({
   horizonDrop = 6,
   copies = 2,
   brightness = 1,
+  offset = 0,
   topColor = '#070b22',
   bottomColor = '#0c2326',
 }: DomeProps & { picture: Texture }) {
@@ -60,10 +63,11 @@ export function SkyDome({
       drop: { value: (horizonDrop * Math.PI) / 180 },
       tall: { value: (degreesTall * Math.PI) / 180 },
       brightness: { value: brightness },
+      offset: { value: offset },
       topColor: { value: new Color(topColor) },
       bottomColor: { value: new Color(bottomColor) },
     }
-  }, [picture, copies, horizonRow, horizonDrop, brightness, topColor, bottomColor])
+  }, [picture, copies, horizonRow, horizonDrop, brightness, offset, topColor, bottomColor])
 
   // Always centred on the camera, so the sky never gets closer or further
   useFrame(({ camera }) => {
@@ -87,13 +91,13 @@ export function SkyDome({
         `}
         fragmentShader={`
           uniform sampler2D map;
-          uniform float copies, horizonRow, drop, tall, brightness;
+          uniform float copies, horizonRow, drop, tall, brightness, offset;
           uniform vec3 topColor, bottomColor;
           varying vec3 vDir;
           const float PI = 3.141592653589793;
           void main() {
             vec3 d = normalize(vDir);
-            float u = atan(d.x, -d.z) / (2.0 * PI) * copies;
+            float u = atan(d.x, -d.z) / (2.0 * PI) * copies + offset;
             float elevation = asin(clamp(d.y, -1.0, 1.0));
             // Row in the picture (0 = top): the painted horizon sits 'drop' below eye level
             float row = horizonRow - (elevation + drop) / tall;

@@ -18,6 +18,10 @@
  *       finish a character whose 3D model is already made (e.g. after an error): skeleton + animations
  *   node narzedzia/meshy.mjs animacje <name> <animation ids>
  *       new set of animations for a character made earlier (uses its saved skeleton)
+ *   node narzedzia/meshy.mjs szkielet <name> <model.glb> <biped|quadruped>
+ *       skeleton for a model made elsewhere (e.g. on the Meshy website): sends the file itself,
+ *       saves public/models/<name>.glb with the skeleton and its walking animation (5 credits;
+ *       Meshy gives them back if it can't rig the model)
  *
  * Every finished task is written to narzedzia/meshy-zadania.jsonl (ids, credits used), so a later
  * session can reuse a skeleton for new animations without paying for the model again.
@@ -203,6 +207,19 @@ if (cmd === 'kredyty') {
   const rig = lastTask(name, 'rigging')
   if (!rig) throw new Error(`brak zapisanego szkieletu dla "${name}" w ${LOG}`)
   await animate(name, rig.id, ids(actions))
+} else if (cmd === 'szkielet') {
+  const [name, file, rigType = 'quadruped'] = args
+  const biped = rigType === 'biped'
+  const glb = `data:model/gltf-binary;base64,${readFileSync(file).toString('base64')}`
+  const rig = await runTask('rigging', { model_url: glb, animation_type: biped ? 'biped' : 'quadruped', ...(biped ? { skeleton_template: 'mixamo' } : {}) }, name)
+  const out = rig.output ?? rig.result ?? rig
+  console.log('[' + name + '] pliki:', Object.entries(out.basic_animations ?? {}).filter(([, v]) => v).map(([k]) => k).join(', ') || 'brak animacji')
+  // The walking file holds the rigged model and its walk; without it, just the rigged model
+  const url = out.basic_animations?.walking_glb_url || out.rigged_character_glb_url
+  const target = `public/models/${name}.glb`
+  await download(url, target)
+  if (out.basic_animations?.running_glb_url) await download(out.basic_animations.running_glb_url, `${WORK}/${name}-bieg.glb`)
+  execFileSync('python3', ['-I', 'narzedzia/zmniejsz-modele.py', target], { stdio: 'inherit' })
 } else {
   console.log(readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0])
 }

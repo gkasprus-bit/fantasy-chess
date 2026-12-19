@@ -26,7 +26,14 @@ niebo jest **namalowane w kodzie** (`paintedSky`: kolory, poświata, gwiazdy, sy
 - Szybkość: dalekie płomienie i kryształy świecą bez własnej lampy (mniej świateł = szybciej na telefonie).
   Na komputerze Claude'a 60 FPS na obu arenach.
 
-## Do zrobienia przez autora: obrazy tła z ChatGPT
+## Obrazy tła (autor, ChatGPT), wstawione 2026-12-19
+- `public/arenas/oboz-panorama.jpg` i `zamek-panorama.jpg` (oryginały PNG w `modele-zrodlowe/arenas/`).
+- Na tych obrazach wieże i sztandary są namalowane blisko, więc obraz obiega niebo **4 razy** (`copies={4}`,
+  wszystko o połowę mniejsze niż przy 2) i jest przesunięty o pół obrazu (`offset={0.5}`): środek obrazu
+  (twierdza / miasto) jest na wprost gracza, a styk krawędzi z boku. Horyzont na obrazach: ok. 65% od góry.
+- W zamku usunięte wieże 3D: zasłaniały dużo ładniejsze namalowane miasto.
+
+## Opisy użyte w ChatGPT
 Tak jak przy cmentarzu: **szeroki obraz 2:1** (np. 2048×1024), horyzont trochę poniżej środka (ok. 53% od góry),
 dolna część to płaska, zamglona ziemia (bez dużych obiektów na dole), **lewa i prawa krawędź pasują do siebie**.
 Gotowe pliki wrzuć do `public/arenas/` jako `oboz-panorama.png` i `zamek-panorama.png` (Claude przerobi na JPG).
