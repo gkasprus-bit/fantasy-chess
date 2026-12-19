@@ -24,6 +24,7 @@ export function MainMenu({
   music,
   onToggleMusic,
   onSettings,
+  resume = null,
 }: {
   onPlay: (mode: GameMode) => void
   onProfile: () => void
@@ -31,6 +32,8 @@ export function MainMenu({
   music: boolean
   onToggleMusic: () => void
   onSettings: () => void
+  /** An unfinished offline game remembered on the device */
+  resume?: { text: string; onClick: () => void } | null
 }) {
   return (
     <div className="main-menu">
@@ -43,6 +46,12 @@ export function MainMenu({
         <div className="title-flourish" />
       </header>
       <div className="menu-buttons">
+        {resume && (
+          <button className="menu-btn resume" onClick={resume.onClick}>
+            <strong>Dokończ partię</strong>
+            <span>{resume.text}</span>
+          </button>
+        )}
         {MODES.map((m) => (
           <button key={m.id} className="menu-btn" disabled={!m.available} onClick={() => onPlay(m.id)}>
             <strong>{m.name}</strong>

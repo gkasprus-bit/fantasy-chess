@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
@@ -14,7 +14,9 @@ type Props = {
   piece: PieceState
   race: Race
   lifted: boolean
-  onClick: () => void
+  onClick: (e: ThreeEvent<MouseEvent>) => void
+  /** A finger (or mouse button) goes down on the piece: the start of dragging it */
+  onPointerDown?: (e: ThreeEvent<PointerEvent>) => void
 }
 
 /** Height of the board's surface */
@@ -36,7 +38,7 @@ function turnTowards(from: number, to: number, t: number): number {
  * has a matching animation (walk, attack, death...) it plays it; otherwise simple
  * stand-in movement is used (a forward lunge, falling over).
  */
-export function Piece({ piece, race, lifted, onClick }: Props) {
+export function Piece({ piece, race, lifted, onClick, onPointerDown }: Props) {
   const team = TEAM[piece.color]
   // Placeholders are painted in the team colour, with the race's colour as decoration.
   const material = <meshStandardMaterial color={team.main} metalness={0.2} roughness={0.5} />
@@ -120,8 +122,9 @@ export function Piece({ piece, race, lifted, onClick }: Props) {
       rotation={[0, restYaw, 0]}
       onClick={(e) => {
         e.stopPropagation()
-        onClick()
+        onClick(e)
       }}
+      onPointerDown={onPointerDown}
     >
       {/* The body can lean, lunge and fall over */}
       <group ref={body}>

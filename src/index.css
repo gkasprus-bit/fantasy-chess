@@ -1553,3 +1553,34 @@ body,
 .game-over .panel .settings {
   text-align: left;
 }
+
+/* ---------- Offline game: undo / resign (bottom left), resign result, "finish the game" in the menu ---------- */
+.corner-left {
+  right: auto;
+  left: 12px;
+  align-items: flex-start;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.resign-text {
+  text-align: center;
+  color: #f3dfb0;
+  font-size: 18px;
+  margin: 8px 0 4px;
+}
+
+.menu-btn.resume {
+  border-color: #e8c060;
+  box-shadow: 0 0 14px rgba(255, 200, 90, 0.35);
+}
+
+/* Narrow phones: the matchup line under the board takes two rows, so both corners go above it */
+@media (max-width: 520px) {
+  .corner {
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 52px));
+  }
+}

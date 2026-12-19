@@ -11,7 +11,14 @@ type Props = {
   lastMove: { from: Square; to: Square } | null
   checkedKingSquare: Square | null
   onSquareClick: (square: Square) => void
+  /** The square under the finger while a piece is being dragged */
+  hover?: Square | null
 }
+
+/** A tap that moved more than this many pixels was a camera turn, not a tap */
+export const TAP_SLOP = 10
+/** Name of the invisible surface that catches taps (dragging looks for it) */
+export const BOARD_CATCH = 'board-catch'
 
 export type BoardStyle = 'wood' | 'stone' | 'plank' | 'marble'
 
@@ -171,7 +178,7 @@ function MoveDots({ targets }: { targets: Square[] }) {
 }
 
 /** Which square is at a point on the board (or null outside it). */
-function squareAt(x: number, z: number): Square | null {
+export function squareAt(x: number, z: number): Square | null {
   const file = Math.floor(x / SQUARE + 4)
   const rank = Math.floor(4 - z / SQUARE)
   if (file < 0 || file > 7 || rank < 0 || rank > 7) return null
@@ -179,7 +186,7 @@ function squareAt(x: number, z: number): Square | null {
 }
 
 /** The 64 squares, highlights and move hints. The surroundings (frame, table, cave) belong to the arena. */
-export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onSquareClick, style = 'wood' }: Props & { style?: BoardStyle }) {
+export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onSquareClick, hover = null, style = 'wood' }: Props & { style?: BoardStyle }) {
   const c = COLORS[style]
   const colors = useMemo(() => {
     const out: Record<string, string> = {}
@@ -189,10 +196,11 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
       if (lastMove && (lastMove.from === sq || lastMove.to === sq)) color = dark ? c.lastDark : c.lastLight
       if (sq === selected) color = c.selected
       if (sq === checkedKingSquare) color = c.check
+      if (sq === hover) color = c.selected
       out[sq] = color
     }
     return out
-  }, [c, lastMove, selected, checkedKingSquare])
+  }, [c, lastMove, selected, checkedKingSquare, hover])
 
   return (
     <group>
@@ -208,11 +216,13 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
       <MoveDots targets={legalTargets} />
       {/* Invisible surface that catches taps on the board and works out which square was hit */}
       <mesh
+        name={BOARD_CATCH}
         visible={false}
         position={[0, 0.13, 0]}
         rotation-x={-Math.PI / 2}
         onClick={(e) => {
           e.stopPropagation()
+          if (e.delta > TAP_SLOP) return
           // The board may sway (hanging in the mine), so turn the hit point into board coordinates.
           const p = e.object.parent ? e.object.parent.worldToLocal(e.point.clone()) : e.point
           const sq = squareAt(p.x, p.z)

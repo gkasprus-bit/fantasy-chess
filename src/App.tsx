@@ -19,6 +19,7 @@ import { OnlineHud, useNickname } from './components/online/OnlineHud'
 import { useOnlineMatch, type Match } from './online/match'
 import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
+import { clearSavedGame, loadSavedGame, saveGame } from './game/savedGame'
 
 function statusText(s: GameStatus, computer: Color | null, online: Color | null): string {
   if (online) {
@@ -44,6 +45,12 @@ function statusText(s: GameStatus, computer: Color | null, online: Color | null)
   return `Ruch: ${side}`
 }
 
+
+/** Who gave up and who wins */
+function resignText(side: Color, vsComputer: boolean): string {
+  if (vsComputer) return 'Poddajesz się. Wygrywa komputer'
+  return side === 'w' ? 'Białe się poddają. Wygrywają Czarne' : 'Czarne się poddają. Wygrywają Białe'
+}
 
 export default function App() {
   // The player's settings (sound, music, animations, graphics...), remembered on the device
@@ -82,7 +89,9 @@ export default function App() {
   const humanColor: Color | null = vsComputer ? settings.humanColor : isOnline ? online.color : null
   const computerColor: Color = settings.humanColor === 'w' ? 'b' : 'w'
   const game = useChessGame(animSpeed, settings.races, humanColor, (from, to, promotion) => sendMove.current?.(from, to, promotion))
-  const computer = useComputerOpponent(game, vsComputer && screen === 'game' ? computerColor : null, settings.level)
+  // Offline: the side that gave up (the game is over then)
+  const [resigned, setResigned] = useState<Color | null>(null)
+  const computer = useComputerOpponent(game, vsComputer && screen === 'game' && !resigned ? computerColor : null, settings.level)
   const onlineMatch = useOnlineMatch(isOnline && screen === 'game' ? online.id : null, online?.me ?? null, game)
   sendMove.current = isOnline ? onlineMatch.sendMove : undefined
   const opponentId = !onlineMatch.match || !online ? null : online.color === 'w' ? onlineMatch.match.black : onlineMatch.match.white
@@ -106,6 +115,30 @@ export default function App() {
   if (import.meta.env.DEV) (window as unknown as { __game: typeof game }).__game = game
   // Every new match gets a fresh welcome message (the key restarts it)
   const [match, setMatch] = useState(0)
+
+  // The unfinished offline game is remembered on the device after every move (and forgotten when it ends)
+  const { plies } = game
+  const over = checkmate || game.status.stalemate || game.status.draw || !!resigned
+  useEffect(() => {
+    if (screen !== 'game' || settings.mode === 'online') return
+    if (over || plies === 0) clearSavedGame()
+    else
+      saveGame({ mode: settings.mode, races: settings.races, level: settings.level, humanColor: settings.humanColor, moves: game.history() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.version, over, screen])
+
+  /** Starts a fresh offline game with the current settings */
+  const restart = () => {
+    setResigned(null)
+    game.newGame(arenaFor(settings.races.w).entrance)
+    setMatch((m) => m + 1)
+  }
+
+  // "Cofnij": against the computer the player's last move together with the computer's reply
+  // (only the player's move while the computer is still thinking); on one phone the last move.
+  const undoCount = vsComputer && game.status.turn === settings.humanColor ? 2 : 1
+  const canUndo =
+    !isOnline && !resigned && !game.promotion && plies - undoCount >= (vsComputer && settings.humanColor === 'b' ? 1 : 0) && plies > 0
 
   /** An online match begins (or I come back to one): set up the board and the armies */
   const startOnline = (m: Match, me: string, chosenRace: RaceId) => {
@@ -153,8 +186,24 @@ export default function App() {
     )
 
   if (screen === 'menu') {
+    const saved = loadSavedGame()
     return (
       <MainMenu
+        resume={
+          saved
+            ? {
+                text: `${saved.mode === 'computer' ? `Z komputerem (${LEVELS[saved.level].name.toLowerCase()})` : 'Na jednym telefonie'} · ${RACES[saved.races.w].name} vs ${RACES[saved.races.b].name} · ruch ${Math.floor(saved.moves.length / 2) + 1}`,
+                onClick: () => {
+                  setSettings((prev) => ({ ...prev, mode: saved.mode, races: saved.races, level: saved.level, humanColor: saved.humanColor }))
+                  setOnline(null)
+                  setResigned(null)
+                  game.loadMoves(saved.moves)
+                  setMatch((m) => m + 1)
+                  setScreen('game')
+                },
+              }
+            : null
+        }
         onPlay={(mode) => {
           setSettings((prev) => ({ ...prev, mode }))
           setOnline(null)
@@ -179,6 +228,7 @@ export default function App() {
         onBack={() => setScreen('menu')}
         onStart={(races, level, humanColor) => {
           setSettings((prev) => ({ ...prev, races, level, humanColor }))
+          setResigned(null)
           game.newGame(arenaFor(races.w).entrance)
           setMatch((m) => m + 1)
           setScreen('game')
@@ -208,7 +258,11 @@ export default function App() {
           Menu
         </button>
         <div className="status">
-          {isOnline && onlineMatch.match?.status === 'finished' ? 'Koniec partii' : statusText(game.status, vsComputer ? computerColor : null, isOnline ? online.color : null)}
+          {isOnline && onlineMatch.match?.status === 'finished'
+            ? 'Koniec partii'
+            : resigned
+              ? resignText(resigned, vsComputer)
+              : statusText(game.status, vsComputer ? computerColor : null, isOnline ? online.color : null)}
         </div>
         {isOnline ? (
           <button
@@ -219,17 +273,45 @@ export default function App() {
             Poddaj się
           </button>
         ) : (
-          <button
-            className="btn"
-            onClick={() => {
-              game.newGame(arenaFor(settings.races.w).entrance)
-              setMatch((m) => m + 1)
-            }}
-          >
+          <button className="btn" onClick={restart}>
             Nowa gra
           </button>
         )}
       </div>
+      {!isOnline && (
+        <div className="corner corner-left">
+          <button className="btn small" disabled={!canUndo} onClick={() => game.undo(undoCount)}>
+            Cofnij
+          </button>
+          <button
+            className="btn small"
+            disabled={over || plies === 0}
+            onClick={() => {
+              const side = vsComputer ? settings.humanColor : game.status.turn
+              const who = vsComputer ? 'Na pewno się poddajesz?' : `${side === 'w' ? 'Białe' : 'Czarne'} poddają partię?`
+              if (window.confirm(who)) setResigned(side)
+            }}
+          >
+            Poddaj się
+          </button>
+        </div>
+      )}
+      {resigned && (
+        <div className="game-over">
+          <div className="panel">
+            <h2 className="panel-title">Koniec partii</h2>
+            <p className="resign-text">{resignText(resigned, vsComputer)}</p>
+            <div className="panel-actions">
+              <button className="menu-btn small" onClick={() => setScreen('menu')}>
+                Menu
+              </button>
+              <button className="menu-btn small primary" onClick={restart}>
+                Nowa gra
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="corner">
         <button className="btn small" onClick={() => setShowPrefs(true)}>
           ⚙ Ustawienia

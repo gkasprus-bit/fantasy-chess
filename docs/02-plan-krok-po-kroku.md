@@ -29,6 +29,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Promocja pionka z wyborem figury
 - [x] Na zmianę: białe, czarne
 - [x] Przycisk „Nowa gra”
+- [x] Cofnij ruch, Poddaj się i zapis niedokończonej partii offline („Dokończ partię” w menu) (2026-12-19)
 - [x] Autor przetestował i zaakceptował pierwszą wersję 3D („na początek pasuje”)
 
 **Co robisz Ty:** otwierasz stronę i grasz, zgłaszasz, co nie działa.
@@ -36,7 +37,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 ## Etap 2: Wygląd na telefon
 
 - [x] Plansza dopasowuje się do ekranu telefonu (kamera inaczej w pionie i w poziomie)
-- [ ] Wygodne dotykanie palcem
+- [x] Wygodne dotykanie palcem (2026-12-19: przeciąganie figur, obrót kamery nie „klika”, stuknięcie w figurę zasłaniającą zieloną kropkę trafia w kropkę)
 - [x] Możliwość otwarcia gry na telefonie (przez internet, bez sklepu): GitHub Pages, https://gkasprus-bit.github.io/fantasy-chess/
 
 ## Etap 3: Grafika fantasy (najprzyjemniejsza część)

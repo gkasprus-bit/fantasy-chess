@@ -220,6 +220,24 @@ export function useChessGame(
 
   const clearSelection = useCallback(() => setSelected(null), [])
 
+  /** May the player pick up the piece on this square now (their own piece, their turn, nothing animating)? */
+  const canPick = useCallback(
+    (square: Square) => {
+      if (gameNow() < busyUntil.current || promotion) return false
+      if (humanRef.current && chessRef.current.turn() !== humanRef.current) return false
+      const piece = chessRef.current.get(square)
+      return !!piece && piece.color === chessRef.current.turn()
+    },
+    [promotion],
+  )
+
+  /** Selects a piece without toggling (dragging it with a finger starts with this) */
+  const pick = useCallback((square: Square) => setSelected(square), [])
+
+  /** How many half-moves have been played */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const plies = useMemo(() => chess.history().length, [version, chess])
+
   /** How the armies of the current game come onto the board (remembered for beginEntrance) */
   const entranceRef = useRef<EntranceStyle>('bridges')
 
@@ -309,6 +327,16 @@ export function useChessGame(
     setVersion((v) => v + 1)
   }, [])
 
+  /** Takes back the last `count` half-moves (no animation). Against the computer: the player's move and its reply. */
+  const undo = useCallback(
+    (count: number) => {
+      const moves = history()
+      if (count < 1 || moves.length < count) return
+      loadMoves(moves.slice(0, moves.length - count))
+    },
+    [history, loadMoves],
+  )
+
   /** The position as text (FEN), for the computer opponent */
   const fen = useCallback(() => chessRef.current.fen(), [])
   /** How many real milliseconds until the current animation ends (Infinity while the armies wait to enter) */
@@ -324,6 +352,10 @@ export function useChessGame(
     checkedKingSquare,
     onSquareClick,
     clearSelection,
+    canPick,
+    pick,
+    plies,
+    undo,
     makeMove,
     /** Waiting for the player to choose what the pawn becomes */
     promotion,

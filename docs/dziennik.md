@@ -4,6 +4,20 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): wygoda gry
+
+- **Wygodne dotykanie palcem** (punkt z etapu 2):
+  - figurę można **przeciągnąć** palcem na pole (pole pod palcem świeci). Zwykłe stuknięcia działają jak dawniej;
+  - obrót kamery palcem, który kończy się na figurze, **nie liczy się już jako kliknięcie** (wcześniej potrafił zaznaczyć figurę);
+  - gdy figura jest zaznaczona, stuknięcie w wysoką postać, która zasłania zieloną kropkę za sobą, wykonuje ruch na tę kropkę.
+- **Cofnij** (lewy dolny róg, offline): z komputerem cofa Twój ruch i odpowiedź komputera, na jednym telefonie ostatni ruch.
+- **Poddaj się** offline: okno „Koniec partii” z przyciskami Menu i Nowa gra.
+- **Zapis partii offline**: po każdym ruchu partia zapisuje się w pamięci telefonu. Po zamknięciu strony w menu jest
+  przycisk „Dokończ partię” (tryb, rasy, poziom, numer ruchu). Po macie, pacie, remisie albo poddaniu zapis znika.
+- Sprawdzone automatycznie w przeglądarce o rozmiarze telefonu: przeciągnięcie e2→e4, stuknięcia skoczek g1→f3, obrót
+  kamery bez zaznaczenia, cofnięcie 2 półruchów, odświeżenie strony i dokończenie partii, poddanie się.
+- Kod: `PlayArea` w `src/components/Scene.tsx` (dotyk), `src/game/savedGame.ts` (zapis), `undo`/`pick`/`canPick` w `useChessGame`.
+
 ## 2026-12-19 (noc): drobne poprawki
 
 - **Namioty w obozie orków** wyglądały jak gładkie stożki. Przerobione w kodzie (bez Meshy): 8 tyczek krzyżuje się
