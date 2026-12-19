@@ -83,7 +83,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Ekrany Profil i Ranking, wykres wygranych i przegranych (2026-12-19)
 - [x] Schemat bazy danych (`supabase/schema.sql`)
 - [x] Projekt w Supabase założony przez autora i podłączony do gry (2026-12-19)
-- [ ] Rejestracja dla wszystkich: wyłączyć potwierdzanie e-maila albo podłączyć własną skrzynkę (SMTP)
+- [x] Rejestracja dla wszystkich: potwierdzanie e-maila wyłączone (2026-12-19)
+- [ ] Przed wydaniem: domena + własna skrzynka (SMTP), potwierdzanie e-maila z powrotem, „Nie pamiętam hasła”
 - [ ] Wyniki partii online zapisywane przez serwer (razem z trybem Online)
 
 ## Etap 5: Dźwięk i szlif

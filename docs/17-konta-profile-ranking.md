@@ -39,9 +39,21 @@
   wgrał `schema.sql`, ustawił Site URL i Redirect URLs, wpisał adres i klucz publiczny do `.env.local`
   i do zmiennych repozytorium na GitHubie. Gra i strona łączą się z serwerem (sprawdzone).
 - Zmiany bazy przez CLI: `npx -y supabase@latest db query --remote=tkvooauipbicjnhnijvc --yes -f supabase/schema.sql`.
-- **Do decyzji autora:** potwierdzanie e-maila jest włączone, a darmowa wysyłka Supabase wysyła e-maile tylko
-  do członków zespołu projektu. Inni gracze nie dostaną linku i nie dokończą rejestracji. Wyjście: wyłączyć
-  potwierdzanie (Authentication → Sign In / Providers → Email → „Confirm email”) albo podłączyć własną skrzynkę (SMTP).
+- **Potwierdzanie e-maila wyłączone** (decyzja autora, 2026-12-19): darmowa wysyłka Supabase dostarcza e-maile tylko
+  członkom zespołu projektu, więc inni gracze nie mogliby dokończyć rejestracji. Konto działa od razu po założeniu,
+  logowanie e-mailem i hasłem z każdego urządzenia. Minusy: nikt nie sprawdza, czy e-mail jest prawdziwy, i nie ma
+  odzyskiwania hasła (w razie potrzeby autor pomaga ręcznie w panelu Supabase).
+- Test na prawdziwym serwerze (konto testowe założone i usunięte): rejestracja, profil i ranking działają;
+  obcy nie widzą imion i nazwisk, nie mogą dopisać wyników; pseudonimy są publiczne.
+
+## Własna skrzynka do wysyłki (SMTP): na później, przed wydaniem
+Autor odłożył to na później. Opcje z darmowym planem (limity orientacyjne, sprawdzić przy podłączaniu):
+- **Brevo**: ok. 300 dziennie, nie wymaga własnej domeny (wystarczy potwierdzić adres nadawcy).
+- **Resend**: ok. 3000 miesięcznie, wymaga własnej domeny (bez niej wyśle tylko do autora).
+- **Mailjet**: ok. 6000 miesięcznie, najlepiej z domeną.
+- Gmail: odradzany (prywatny adres autora, ryzyko blokady konta).
+Plan: kupić domenę (np. `fantasychess.pl`, kilkadziesiąt zł rocznie, przyda się też na stronę i politykę prywatności),
+podłączyć Resend albo Brevo, włączyć z powrotem potwierdzanie e-maila i dodać „Nie pamiętam hasła”.
 
 ## Do zrobienia później
 - Wpisywanie wyników przez serwer gry online (razem z trybem Online).

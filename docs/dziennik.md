@@ -12,7 +12,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
   (kolory sprawdzone skryptem pod kątem daltonizmu), wersja na telefon. Szczegóły: `17-konta-profile-ranking.md`.
 - Sprawdzone na udawanym serwerze z testowymi danymi (formularz, profil, wykres z podglądem, ranking, telefon).
 - Autor założył projekt; Claude wgrał bazę, ustawił adresy logowania i podłączył grę i stronę (CLI Supabase).
-  Gra i strona łączą się z serwerem. **Do decyzji:** potwierdzanie e-maila (patrz doc 17).
+  Gra i strona łączą się z serwerem. Potwierdzanie e-maila wyłączone (decyzja autora), własna skrzynka SMTP
+  i domena odłożone na czas przed wydaniem. Rejestracja sprawdzona na prawdziwym serwerze (konto testowe usunięte).
 
 ## 2026-12-19: pożyczanie animacji (bez kredytów Meshy)
 
