@@ -11,7 +11,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Zrobione: baza (`supabase/schema.sql`), ekrany Profil i Ranking w menu, wykres wygranych i przegranych w czasie
   (kolory sprawdzone skryptem pod kątem daltonizmu), wersja na telefon. Szczegóły: `17-konta-profile-ranking.md`.
 - Sprawdzone na udawanym serwerze z testowymi danymi (formularz, profil, wykres z podglądem, ranking, telefon).
-- **Czeka na autora:** założenie projektu w Supabase i wklejenie schematu bazy (instrukcja w doc 17).
+- Autor założył projekt; Claude wgrał bazę, ustawił adresy logowania i podłączył grę i stronę (CLI Supabase).
+  Gra i strona łączą się z serwerem. **Do decyzji:** potwierdzanie e-maila (patrz doc 17).
 
 ## 2026-12-19: pożyczanie animacji (bez kredytów Meshy)
 

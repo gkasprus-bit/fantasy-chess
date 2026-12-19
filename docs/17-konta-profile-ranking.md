@@ -33,6 +33,16 @@
    w Redirect URLs dodaj też `http://localhost:5173/` (linki potwierdzające z e-maili).
 5. Claude wpisuje adres i klucz do `.env.local` i do zmiennych repozytorium na GitHubie.
 
+## Stan podłączenia (2026-12-19)
+- Projekt Supabase: „gkasprus-bit's Project”, adres `https://tkvooauipbicjnhnijvc.supabase.co`.
+- Claude zrobił przez narzędzie Supabase (CLI, logowanie autora w terminalu: `npx -y supabase@latest login`):
+  wgrał `schema.sql`, ustawił Site URL i Redirect URLs, wpisał adres i klucz publiczny do `.env.local`
+  i do zmiennych repozytorium na GitHubie. Gra i strona łączą się z serwerem (sprawdzone).
+- Zmiany bazy przez CLI: `npx -y supabase@latest db query --remote=tkvooauipbicjnhnijvc --yes -f supabase/schema.sql`.
+- **Do decyzji autora:** potwierdzanie e-maila jest włączone, a darmowa wysyłka Supabase wysyła e-maile tylko
+  do członków zespołu projektu. Inni gracze nie dostaną linku i nie dokończą rejestracji. Wyjście: wyłączyć
+  potwierdzanie (Authentication → Sign In / Providers → Email → „Confirm email”) albo podłączyć własną skrzynkę (SMTP).
+
 ## Do zrobienia później
 - Wpisywanie wyników przez serwer gry online (razem z trybem Online).
 - Logowanie przez Google / Apple (wygodniejsze na telefonie).

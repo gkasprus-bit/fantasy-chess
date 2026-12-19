@@ -5,3 +5,4 @@ modele-zrodlowe/
 .env.local
 .env*.local
 meshy-robocze/
+supabase/.temp/
