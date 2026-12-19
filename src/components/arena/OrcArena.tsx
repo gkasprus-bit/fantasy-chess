@@ -3,20 +3,28 @@ import { useFrame } from '@react-three/fiber'
 import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
 import {
   AdditiveBlending,
+  BackSide,
   BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
+  FrontSide,
   InstancedMesh,
   Matrix4,
   Object3D,
   PlaneGeometry,
   PointLight,
   Points,
+  Quaternion,
   Shape,
   SphereGeometry,
-  type BufferGeometry,
+  SRGBColorSpace,
+  TorusGeometry,
+  Vector3,
   type Mesh,
   type Texture,
 } from 'three'
@@ -277,20 +285,204 @@ function Sparks() {
   )
 }
 
-/** Hide tents: cones of stitched leather on poles, scattered around the camp. One draw for the cloth, one for the poles. */
+/** Tent shape: how many poles, the radius on the ground, the height of the hide and of its smoke hole */
+const TENT = { poles: 8, radius: 1.7, height: 2.3, top: 0.2, cols: 6, rows: 16 }
+/** The point where the poles cross (on the line from a pole's foot through the hide's top edge) */
+const TENT_APEX = (TENT.height * TENT.radius) / (TENT.radius - TENT.top)
+
+/**
+ * The hide of a tent: flat panels stretched between the poles, sagging a little between them, with a
+ * scalloped hem, soft wrinkles, an open doorway in panel 0 and its flap tied back to one side.
+ * U goes around (one panel = 1/poles), V goes up, so the painted hides line up with the panels.
+ */
+function tentCloth(): BufferGeometry {
+  const { poles, radius, height, top, cols, rows } = TENT
+  const pos: number[] = []
+  const uv: number[] = []
+  const index: number[] = []
+  const around = poles * cols
+  const point = (panel: number, u: number, t: number) => {
+    const a0 = (panel / poles) * Math.PI * 2
+    const a1 = ((panel + 1) / poles) * Math.PI * 2
+    let x = Math.cos(a0) * (1 - u) + Math.cos(a1) * u
+    let z = Math.sin(a0) * (1 - u) + Math.sin(a1) * u
+    const bulge = Math.sin(Math.PI * u)
+    // Radius: the cone, a slight flare at the foot, a sag between the poles and some wrinkles
+    let r = radius + (top - radius) * t
+    r *= 1 + 0.035 * (1 - t) ** 4
+    r *= 1 - 0.06 * bulge * (1 - 0.6 * t)
+    r += 0.025 * Math.sin(u * Math.PI * 5 + panel * 1.7) * Math.sin(t * Math.PI * 3) * (1 - t) * bulge
+    x *= r
+    z *= r
+    // The hem rises between the poles (the hide is pegged down only at the poles)
+    const hem = 0.09 * bulge
+    const y = hem + (height - hem) * t
+    return [x, y, z]
+  }
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows
+    for (let c = 0; c <= around; c++) {
+      const panel = Math.min(Math.floor(c / cols), poles - 1)
+      const u = c / cols - panel
+      pos.push(...point(panel, u, t))
+      uv.push((panel + u) / poles, t)
+    }
+  }
+  const at = (row: number, c: number) => row * (around + 1) + c
+  const doorRows = Math.round(rows * 0.5)
+  for (let row = 0; row < rows; row++) {
+    for (let c = 0; c < around; c++) {
+      const panel = Math.floor(c / cols)
+      const inPanel = c % cols
+      // The doorway: a gap in the lower half of panel 0
+      if (panel === 0 && row < doorRows && inPanel >= 1 && inPanel < cols - 1) continue
+      const a = at(row, c)
+      const b = at(row, c + 1)
+      const d = at(row + 1, c)
+      const e = at(row + 1, c + 1)
+      index.push(a, d, b, b, d, e)
+    }
+  }
+  // The door flap: hangs from the top of the doorway and is tied back to the left pole
+  const t0 = doorRows / rows
+  const base = pos.length / 3
+  const tl = point(0, 1 / cols, t0)
+  const tr = point(0, 1 - 1 / cols, t0)
+  const tie = point(0, 0.04, 0.12)
+  pos.push(...tl, ...tr, tie[0] * 1.08, tie[1], tie[2] * 1.08)
+  uv.push(1 / cols / poles, t0, (1 - 1 / cols) / poles, t0, 0.3 / poles, 0.05)
+  index.push(base, base + 2, base + 1)
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
+  g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+/** The poles: they stand on the hide's corners, cross above the smoke hole and stick out past it; a rope binds them */
+function tentPoles(): BufferGeometry {
+  const { poles, radius } = TENT
+  const parts: BufferGeometry[] = []
+  const apex = new Vector3(0, TENT_APEX, 0)
+  const up = new Vector3(0, 1, 0)
+  for (let i = 0; i < poles; i++) {
+    const a = (i / poles) * Math.PI * 2
+    const foot = new Vector3(Math.cos(a) * radius * 1.03, 0, Math.sin(a) * radius * 1.03)
+    const dir = apex.clone().sub(foot).normalize()
+    const end = apex.clone().addScaledVector(dir, 0.55 + rand(i * 7 + 3) * 0.35)
+    const length = end.distanceTo(foot)
+    const g = new CylinderGeometry(0.035, 0.05, length, 5)
+    g.applyQuaternion(new Quaternion().setFromUnitVectors(up, dir))
+    g.translate((foot.x + end.x) / 2, (foot.y + end.y) / 2, (foot.z + end.z) / 2)
+    parts.push(g)
+  }
+  const rope = new TorusGeometry(0.17, 0.035, 5, 10)
+  rope.rotateX(Math.PI / 2)
+  rope.translate(0, TENT_APEX - 0.25, 0)
+  parts.push(rope)
+  return mergeGeometries(parts.map((p) => p.toNonIndexed()))
+}
+
+/** The painted hides: patches of leather in different browns, stitched together, dirty at the foot, sooty at the top, with orc war marks */
+function tentHideTexture() {
+  const { poles } = TENT
+  const w = 1024
+  const h = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const g = canvas.getContext('2d')!
+  const browns = ['#7a5534', '#6a4529', '#86613d', '#5c3d24', '#7d6650', '#6e3e26', '#8f6c46']
+  const pw = w / poles
+  let seed = 1
+  for (let p = 0; p < poles; p++) {
+    // Each panel is sewn from 3–4 hides of different sizes
+    let y = 0
+    while (y < h) {
+      const ph = Math.min(h - y, 90 + rand(seed++) * 110)
+      const x0 = p * pw
+      g.fillStyle = browns[Math.floor(rand(seed++) * browns.length)]
+      g.fillRect(x0, y, pw, ph)
+      // Uneven tone inside a hide
+      const glow = g.createRadialGradient(x0 + pw * rand(seed++), y + ph * rand(seed++), 4, x0 + pw / 2, y + ph / 2, Math.max(pw, ph))
+      glow.addColorStop(0, 'rgba(255,225,180,0.16)')
+      glow.addColorStop(1, 'rgba(0,0,0,0.18)')
+      g.fillStyle = glow
+      g.fillRect(x0, y, pw, ph)
+      // The seam and its stitches
+      g.fillStyle = 'rgba(25,14,6,0.7)'
+      g.fillRect(x0, y, pw, 3)
+      g.fillStyle = 'rgba(215,185,140,0.75)'
+      for (let sx = x0 + 4; sx < x0 + pw - 4; sx += 9) g.fillRect(sx, y + 5, 5, 2)
+      y += ph
+    }
+    // A darker strip along each pole, where the hide is folded and laced
+    const edge = g.createLinearGradient(p * pw, 0, (p + 1) * pw, 0)
+    edge.addColorStop(0, 'rgba(20,10,4,0.55)')
+    edge.addColorStop(0.08, 'rgba(20,10,4,0)')
+    edge.addColorStop(0.92, 'rgba(20,10,4,0)')
+    edge.addColorStop(1, 'rgba(20,10,4,0.55)')
+    g.fillStyle = edge
+    g.fillRect(p * pw, 0, pw, h)
+    g.fillStyle = 'rgba(215,185,140,0.6)'
+    for (let sy = 6; sy < h; sy += 14) g.fillRect(p * pw + 3, sy, 2, 6)
+  }
+  // Grain: tiny light and dark specks
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = rand(i * 3.3) > 0.5 ? 'rgba(255,230,190,0.07)' : 'rgba(0,0,0,0.12)'
+    g.fillRect(rand(i * 1.7) * w, rand(i * 2.9) * h, 2, 2)
+  }
+  // War marks in red paint on two panels (not on the door panel): a circle with a slash and three claw scratches
+  for (const p of [3, 6]) {
+    const cx = (p + 0.5) * pw
+    const cy = h * 0.55
+    g.strokeStyle = 'rgba(140,28,16,0.85)'
+    g.lineCap = 'round'
+    g.lineWidth = 9
+    g.beginPath()
+    g.arc(cx, cy, 30, 0, Math.PI * 2)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(cx - 6, cy - 52)
+    g.lineTo(cx + 6, cy + 52)
+    g.stroke()
+    g.lineWidth = 6
+    for (let k = -1; k <= 1; k++) {
+      g.beginPath()
+      g.moveTo(cx + k * 16 - 8, cy - 110)
+      g.lineTo(cx + k * 16 + 6, cy - 70)
+      g.stroke()
+    }
+  }
+  // Mud at the foot, soot from the fire at the top (canvas top = top of the tent)
+  const dirt = g.createLinearGradient(0, h, 0, h * 0.8)
+  dirt.addColorStop(0, 'rgba(30,18,10,0.75)')
+  dirt.addColorStop(1, 'rgba(30,18,10,0)')
+  g.fillStyle = dirt
+  g.fillRect(0, h * 0.8, w, h * 0.2)
+  const soot = g.createLinearGradient(0, 0, 0, h * 0.3)
+  soot.addColorStop(0, 'rgba(10,6,4,0.85)')
+  soot.addColorStop(1, 'rgba(10,6,4,0)')
+  g.fillStyle = soot
+  g.fillRect(0, 0, w, h * 0.3)
+  const tex = new CanvasTexture(canvas)
+  tex.colorSpace = SRGBColorSpace
+  tex.anisotropy = 8
+  return tex
+}
+
+/**
+ * Hide tents scattered around the camp, each with its doorway turned roughly towards the platform.
+ * Three draws for all of them: the hide outside, the dark inside, and the poles.
+ */
 function Tents() {
-  const cloth = useRef<InstancedMesh>(null)
+  const outside = useRef<InstancedMesh>(null)
+  const inside = useRef<InstancedMesh>(null)
   const poles = useRef<InstancedMesh>(null)
-  const tent = useMemo(() => {
-    const g = new ConeGeometry(1.6, 2.4, 7, 1, true)
-    g.translate(0, 1.2, 0)
-    return g
-  }, [])
-  const pole = useMemo(() => {
-    const g = new CylinderGeometry(0.05, 0.05, 0.9, 5)
-    g.translate(0, 2.6, 0)
-    return g
-  }, [])
+  const cloth = useMemo(tentCloth, [])
+  const sticks = useMemo(tentPoles, [])
+  const hide = useMemo(tentHideTexture, [])
   const spots = useMemo(() => {
     const out: { x: number; z: number; s: number }[] = []
     for (let i = 0; out.length < 12 && i < 400; i++) {
@@ -307,24 +499,32 @@ function Tents() {
   }, [])
   useLayoutEffect(() => {
     const o = new Object3D()
+    const tint = new Color()
+    const tints = ['#ffffff', '#e6d2bc', '#f2dcc8', '#d4c0aa']
+    // The middle of the doorway, in the tent's own directions
+    const door = Math.PI / TENT.poles
     spots.forEach((s, i) => {
+      const toCentre = Math.atan2(-s.z, -s.x)
       o.position.set(s.x, GROUND, s.z)
-      o.rotation.set(0, rand(i * 11) * 6, 0)
+      o.rotation.set(0, door - toCentre + (rand(i * 11) - 0.5) * 1.2, 0)
       o.scale.setScalar(s.s)
       o.updateMatrix()
-      cloth.current?.setMatrixAt(i, o.matrix)
-      poles.current?.setMatrixAt(i, o.matrix)
+      for (const m of [outside, inside, poles]) m.current?.setMatrixAt(i, o.matrix)
+      outside.current?.setColorAt(i, tint.set(tints[i % tints.length]))
     })
-    if (cloth.current) cloth.current.instanceMatrix.needsUpdate = true
-    if (poles.current) poles.current.instanceMatrix.needsUpdate = true
+    for (const m of [outside, inside, poles]) if (m.current) m.current.instanceMatrix.needsUpdate = true
+    if (outside.current?.instanceColor) outside.current.instanceColor.needsUpdate = true
   }, [spots])
   return (
     <>
-      <instancedMesh ref={cloth} args={[tent, undefined, spots.length]} castShadow receiveShadow raycast={() => null}>
-        <meshStandardMaterial color="#b08a62" roughness={1} side={DoubleSide} />
+      <instancedMesh ref={outside} args={[cloth, undefined, spots.length]} castShadow receiveShadow raycast={() => null}>
+        <meshStandardMaterial map={hide} roughness={0.95} envMapIntensity={0.3} side={FrontSide} />
       </instancedMesh>
-      <instancedMesh ref={poles} args={[pole, undefined, spots.length]} castShadow raycast={() => null}>
-        <meshStandardMaterial color="#3a2818" roughness={1} />
+      <instancedMesh ref={inside} args={[cloth, undefined, spots.length]} raycast={() => null}>
+        <meshStandardMaterial color="#1e130c" roughness={1} side={BackSide} />
+      </instancedMesh>
+      <instancedMesh ref={poles} args={[sticks, undefined, spots.length]} castShadow raycast={() => null}>
+        <meshStandardMaterial color="#4a3220" roughness={1} />
       </instancedMesh>
     </>
   )

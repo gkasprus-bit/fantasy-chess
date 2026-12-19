@@ -6,6 +6,12 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ## 2026-12-19 (noc): drobne poprawki
 
+- **Namioty w obozie orków** wyglądały jak gładkie stożki. Przerobione w kodzie (bez Meshy): 8 tyczek krzyżuje się
+  nad dachem i wystaje ponad niego, skóra jest naciągnięta płasko między tyczkami i lekko faluje, brzeg podnosi się
+  między tyczkami, jest otwarte wejście z odchyloną połą i ciemnym wnętrzem, sznur wiąże tyczki pod czubkiem.
+  Skóry są malowane w kodzie (obrazek rysowany w przeglądarce): łaty w różnych brązach, zszycia, błoto na dole,
+  sadza na górze i czerwone znaki wojenne. Wejścia patrzą mniej więcej w stronę planszy. Nadal 3 rysowania na wszystkie namioty.
+
 - Ranking: usunięty dopisek „(wkrótce)” przy „Liczą się tylko partie online”, bo gra online już działa.
 - Przy poziomach komputera widać przybliżoną siłę w punktach Elo (np. „Średni · ok. 1100 Elo”), też w napisie pod planszą.
 - **Roszada:** autor zgłosił, że „nie da się zrobić roszady”. Sprawdzone: król → pole g1/c1 działało, ale kliknięcie
