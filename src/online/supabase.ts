@@ -17,6 +17,8 @@ export type PlayerStats = {
   wins: number
   wins_checkmate: number
   wins_resignation: number
+  /** Wins because the opponent's clock ran out (missing until clock.sql is on the server) */
+  wins_timeout?: number
   losses: number
   draws: number
   left_disconnection: number

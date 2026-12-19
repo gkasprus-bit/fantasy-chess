@@ -11,14 +11,23 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const RACES = ['dwarves', 'undead', 'elves', 'orcs']
 /** After this long without a sign of life the opponent may claim the win (disconnection) */
 const DISCONNECT_MS = 60_000
+/** Thinking time per player that can be chosen for a game with a friend (quick games: 10 minutes) */
+const TIME_OPTIONS = [5, 10, 15].map((min) => min * 60_000)
+const QUICK_TIME_MS = 10 * 60_000
+/**
+ * Each player's FIRST move doesn't use their clock, but must come within this time, otherwise it
+ * counts as running out of time. White gets longer: the welcome and the armies' march take ~20 s.
+ */
+const FIRST_MOVE_MS = [90_000, 60_000]
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
-const reply = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+// Every answer carries the server's time, so the game can show the clocks exactly
+const reply = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify({ ...body, now: Date.now() }), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 const fail = (message: string, status = 400) => reply({ error: message }, status)
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -41,6 +50,37 @@ type Match = {
   ply: number
   white_seen: string | null
   black_seen: string | null
+  time_ms: number
+  white_ms: number | null
+  black_ms: number | null
+  turn_started: string | null
+}
+
+/**
+ * How much time the side to move has left right now (ms; below 0 = time is up).
+ * Before a side's first move: what is left of the FIRST_MOVE_MS window instead.
+ */
+function timeLeft(m: Match, at = Date.now()): number {
+  const started = m.turn_started ? new Date(m.turn_started).getTime() : at
+  const elapsed = at - started
+  if (m.ply < 2) return FIRST_MOVE_MS[m.ply] - elapsed
+  const budget = (m.ply % 2 === 0 ? m.white_ms : m.black_ms) ?? m.time_ms
+  return budget - elapsed
+}
+
+/**
+ * Time ran out for the side to move. The opponent wins, unless he has too little left to ever
+ * give mate (only the king, or king with one bishop or knight): then it is a draw, as in real chess.
+ */
+async function timeout(m: Match) {
+  const loser = m.ply % 2 === 0 ? 'w' : 'b'
+  const chess = new Chess(m.fen)
+  const pieces = chess
+    .board()
+    .flat()
+    .filter((p) => p && p.color !== loser && p.type !== 'k')
+  const cannotMate = pieces.length === 0 || (pieces.length === 1 && (pieces[0]!.type === 'b' || pieces[0]!.type === 'n'))
+  await finish(m, cannotMate ? 'draw' : loser === 'w' ? 'black' : 'white', 'timeout')
 }
 
 const newCode = () => {
@@ -86,6 +126,9 @@ async function start(m: Match, joiner: string, chosen: string) {
       black_race: hostWhite ? race : m.host_race,
       white_seen: now,
       black_seen: now,
+      white_ms: m.time_ms,
+      black_ms: m.time_ms,
+      turn_started: now,
       updated_at: now,
     })
     .eq('id', m.id)
@@ -136,7 +179,13 @@ Deno.serve(async (req) => {
     }
     const { data, error } = await admin
       .from('matches')
-      .insert({ host: me, host_race: race, quick: action === 'quick', code: action === 'create' ? newCode() : null })
+      .insert({
+        host: me,
+        host_race: race,
+        quick: action === 'quick',
+        code: action === 'create' ? newCode() : null,
+        time_ms: action === 'create' && TIME_OPTIONS.includes(Number(body.time)) ? Number(body.time) : QUICK_TIME_MS,
+      })
       .select('*')
       .single()
     if (error) return fail(error.message, 500)
@@ -200,6 +249,15 @@ Deno.serve(async (req) => {
     const chess = new Chess(m.fen)
     if (chess.turn() !== color) return fail('Teraz ruch przeciwnika.', 409)
     if (Number(body.ply) !== m.ply) return fail('Pozycja się zmieniła, odświeżam.', 409)
+    // The clock: was the move made in time?
+    const at = Date.now()
+    const left = timeLeft(m, at)
+    if (left <= 0) {
+      await timeout(m)
+      return reply({ match: await load(m.id) })
+    }
+    const clock =
+      m.ply < 2 ? {} : color === 'w' ? { white_ms: left } : { black_ms: left }
     let move
     try {
       // The pawn becomes what the player chose (queen if nothing or something odd was sent)
@@ -208,11 +266,11 @@ Deno.serve(async (req) => {
     } catch {
       return fail('Niedozwolony ruch.', 422)
     }
-    const now = new Date().toISOString()
+    const now = new Date(at).toISOString()
     const seen = color === 'w' ? { white_seen: now } : { black_seen: now }
     const { data } = await admin
       .from('matches')
-      .update({ fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, ...(move.promotion && move.promotion !== 'q' ? { promotion: move.promotion } : {}), san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
+      .update({ ...clock, turn_started: now, fen: chess.fen(), moves: [...m.moves, { from: move.from, to: move.to, ...(move.promotion && move.promotion !== 'q' ? { promotion: move.promotion } : {}), san: move.san }], ply: m.ply + 1, updated_at: now, ...seen })
       .eq('id', m.id)
       .eq('ply', m.ply)
       .eq('status', 'active')
@@ -242,6 +300,13 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString()
     await admin.from('matches').update(color === 'w' ? { white_seen: now } : { black_seen: now }).eq('id', m.id)
     return reply({ ok: true })
+  }
+
+  // Either player tells the referee that the clock of the side to move has run out; the referee checks it himself
+  if (action === 'flag') {
+    if (timeLeft(m) > 0) return fail('Czas jeszcze się nie skończył.', 409)
+    await timeout(m)
+    return reply({ match: await load(m.id) })
   }
 
   if (action === 'claim') {

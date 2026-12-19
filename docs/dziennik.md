@@ -4,6 +4,17 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (wieczór): zegar szachowy online
+
+- Sędzia z wyborem figury przy promocji wgrany na serwer (promocja działa już też online).
+- **Zegar:** szybka gra 10 min na gracza, gra ze znajomym 5 / 10 / 15 min. Dwa zegary nad planszą, przegrana
+  na czas (albo remis, gdy zwycięzca nie ma czym dać mata). Pierwszy ruch nie zabiera czasu, ale musi paść
+  w 90 s (białe) / 60 s (czarne). Szczegóły: `18-gra-online.md`.
+- Na serwerze: nowe kolumny w `matches` (`supabase/clock.sql`), statystyka „wygrane na czas”, nowa wersja sędziego.
+- Problem po drodze: test pokazał, że powitanie i wejście armii zjadają ~20 s z minuty na pierwszy ruch białych
+  → białe dostały 90 s.
+- Sprawdzone na serwerze dwoma testowymi kontami (potem usunięte) — wszystkie zasady zegara działają.
+
 ## 2026-12-19 (wieczór): promocja pionka i gra czarnymi z komputerem
 
 - **Promocja z wyborem:** gdy pionek dojdzie do końca planszy, na dole ekranu pojawia się okienko „W kogo ma się
@@ -127,7 +138,7 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
 - Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ocena siły poziomów komputera,
-  zegar szachowy online, propozycja remisu, zaproszenie przez link, dźwięk szacha, muzyka, ustawienia w menu,
+  ~~zegar szachowy online~~ (zrobione), propozycja remisu, zaproszenie przez link, dźwięk szacha, muzyka, ustawienia w menu,
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
 - Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
   animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW

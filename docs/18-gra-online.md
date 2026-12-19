@@ -17,13 +17,27 @@
    Wynik od razu trafia do profilu i rankingu.
 8. Po zamknięciu strony w trakcie partii: Online → **Wróć do gry** (pozycja wczytuje się z serwera).
 
+## Zegar szachowy (od 2026-12-19)
+- Każdy gracz ma pulę czasu: **szybka gra 10 min**, gra ze znajomym **5, 10 albo 15 min** (wybiera zakładający).
+  Bez dodawania czasu za ruch.
+- Na górze ekranu dwa zegary: „Ty” i pseudonim przeciwnika. Ten, który leci, świeci; poniżej 30 s robi się czerwony,
+  w ostatnich 10 s pokazuje dziesiąte części sekundy.
+- **Pierwszy ruch** każdej strony nie zabiera czasu z zegara (armie dopiero wchodzą na planszę), ale musi paść
+  w ciągu **90 s (białe)** / **60 s (czarne)**. Inaczej to przegrana na czas.
+- Gdy zegar dojdzie do zera, gra prosi sędziego o zakończenie; sędzia liczy czas **swoim** zegarem.
+  Wygrywa przeciwnik, chyba że ma za mało figur do mata (sam król, król z gońcem albo skoczkiem): wtedy remis.
+- Czas przesłania ruchu przez internet (ok. 0,3–0,4 s) liczy się do czasu ruszającego się gracza.
+- W profilu wygrane mają teraz też „na czas”.
+
 ## Jak to działa (dla Claude'a)
 - Tabela `matches` (`supabase/online.sql`): host, kolory, rasy, status (waiting/active/finished/cancelled),
   pozycja (FEN), lista ruchów, licznik ruchów `ply`, ostatni znak życia każdego gracza, wynik i powód.
   Gracze widzą tylko swoje partie i **niczego nie zapisują sami**.
 - **Sędzia**: funkcja na serwerze `supabase/functions/match/index.ts` (Supabase Edge Function, Deno, chess.js 1.4.0).
   Akcje: `quick`, `create`, `join`, `cancel`, `move` (sprawdza turę, legalność i `ply`), `resign`, `leave`,
-  `heartbeat` (co 15 s), `claim` (po 60 s ciszy przeciwnika). Koniec partii (mat, pat, powtórzenie, 50 ruchów,
+  `heartbeat` (co 15 s), `claim` (po 60 s ciszy przeciwnika), `flag` (koniec czasu; sędzia sprawdza sam),
+  `poll`. Zegar: kolumny `time_ms`, `white_ms`, `black_ms`, `turn_started` (`supabase/clock.sql`); każda odpowiedź
+  sędziego ma pole `now`, z którego gra liczy różnicę zegarów urządzenia i serwera. Koniec partii (mat, pat, powtórzenie, 50 ruchów,
   za mało materiału, poddanie, opuszczenie, rozłączenie) zapisuje **jeden** wiersz w `games`.
 - Na żywo: Supabase Realtime (zmiany w `matches` przychodzą od razu). Gra animuje ruchy przeciwnika po kolei;
   jeśli pozycja się rozjedzie, wczytuje pozycję z serwera bez animacji (`loadMoves`).
@@ -31,6 +45,7 @@
   `OnlineHud.tsx`; w `App.tsx` tryb `online`.
 - Wgrywanie zmian na serwer:
   - baza: `npx -y supabase@latest db query --remote=tkvooauipbicjnhnijvc --yes -f supabase/online.sql`
+    (potem `supabase/clock.sql`)
   - sędzia: `npx -y supabase@latest functions deploy match --remote=tkvooauipbicjnhnijvc --use-api --no-verify-jwt --yes`
 - Uwaga: w projekcie wyłączone jest automatyczne nadawanie uprawnień do nowych tabel, więc każda nowa tabela
   potrzebuje jawnych `grant` (także dla `service_role`, z którego korzysta sędzia).
@@ -42,10 +57,12 @@
 - Poprawka po teście autora z kolegą (obaj mieli domyślnych Krasnoludów i szybka gra ich nie łączyła):
   ta sama rasa już nie blokuje, akcja `poll` (późniejszy dołącza do wcześniejszego), losowa rasa na start.
   Test: dwóch graczy z Krasnoludami klika jednocześnie → oboje w grze po 2–6 s, jeden dostaje inną rasę z komunikatem.
+- Zegar (bezpośrednio na serwerze): pierwsze ruchy bez odliczania, 3 s myślenia → 4:56,6, za wczesne „czas minął”
+  odrzucone, brak pierwszego ruchu przez 91 s → przegrana na czas, wygrana „na czas” w statystykach.
+  Zrzut ekranu: zegary widoczne nad planszą, grający czarnymi ma kamerę od swojej strony.
 - **Nie testowane jeszcze na żywo:** odbieranie zwycięstwa po rozłączeniu i opuszczenie gry przez Menu
   (ta sama ścieżka zapisu wyniku co poddanie).
 
 ## Do zrobienia później
-- Zegar szachowy (np. 10 minut na gracza) i przegrana na czas: teraz można grać bez limitu.
 - Propozycja remisu.
 - Wygląd poczekalni i okien (autor: na koniec projektu).

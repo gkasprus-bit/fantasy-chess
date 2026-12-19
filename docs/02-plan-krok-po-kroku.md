@@ -113,7 +113,7 @@ bazę danych i przesyłanie ruchów na żywo, więc nie trzeba stawiać własneg
 - [x] Sprawdzanie ruchów na serwerze (sędzia w funkcji Supabase) (2026-12-19)
 - [x] Wznowienie gry po zamknięciu strony („Wróć do gry”), rozłączenie = możliwość odebrania zwycięstwa
 - [x] Wyszukiwanie przypadkowego przeciwnika („Szybka gra”) (2026-12-19)
-- [ ] Zegar szachowy i przegrana na czas
+- [x] Zegar szachowy i przegrana na czas (2026-12-19, online)
 - [ ] Propozycja remisu
 - [ ] Zaproszenie przez link (teraz kod)
 

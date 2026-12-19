@@ -63,7 +63,8 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Statistics of every player, counted from the games.
+-- Statistics of every player, counted from the games. (The ranking view is dropped first: it lists these columns.)
+drop view if exists public.player_ranking;
 create or replace view public.player_stats with (security_invoker = true) as
 select
   p.id,
@@ -74,13 +75,14 @@ select
   count(g.id) filter (where (g.white = p.id and g.winner = 'black') or (g.black = p.id and g.winner = 'white')) as losses,
   count(g.id) filter (where g.winner = 'draw') as draws,
   count(g.id) filter (where ((g.white = p.id and g.winner = 'black') or (g.black = p.id and g.winner = 'white')) and g.reason = 'disconnection') as left_disconnection,
-  count(g.id) filter (where ((g.white = p.id and g.winner = 'black') or (g.black = p.id and g.winner = 'white')) and g.reason = 'abandonment') as left_abandonment
+  count(g.id) filter (where ((g.white = p.id and g.winner = 'black') or (g.black = p.id and g.winner = 'white')) and g.reason = 'abandonment') as left_abandonment,
+  count(g.id) filter (where ((g.white = p.id and g.winner = 'white') or (g.black = p.id and g.winner = 'black')) and g.reason = 'timeout') as wins_timeout
 from public.players p
 left join public.games g on g.white = p.id or g.black = p.id
 group by p.id, p.nickname;
 
 -- The ranking: more wins = higher; with equal wins, fewer losses first.
-create or replace view public.player_ranking with (security_invoker = true) as
+create view public.player_ranking with (security_invoker = true) as
 select s.*, rank() over (order by s.wins desc, s.losses asc) as place
 from public.player_stats s;
 

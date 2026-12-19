@@ -82,3 +82,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Realtime (na żywo)** | Serwer od razu powiadamia grę o zmianie (np. o ruchu przeciwnika), bez ciągłego odpytywania. |
 | **Heartbeat (znak życia)** | Krótki sygnał „jestem połączony”, który gra wysyła co 15 sekund; brak sygnałów = rozłączenie. |
 | **Promocja pionka** | Pionek, który dojdzie do ostatniego rzędu planszy, zamienia się w inną figurę (hetmana, wieżę, gońca albo skoczka) — gracz wybiera w okienku. |
+| **Zegar szachowy** | Każdy gracz ma pulę czasu na całą partię (np. 10 minut). Leci tylko wtedy, gdy jest jego ruch. |
+| **Przegrana na czas (timeout)** | Komu skończy się czas na zegarze, ten przegrywa (remis, jeśli przeciwnik nie ma już czym dać mata). |

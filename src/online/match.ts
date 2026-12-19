@@ -22,6 +22,41 @@ export type Match = {
   black_seen: string | null
   winner: 'white' | 'black' | 'draw' | null
   reason: string | null
+  /** Thinking time per player at the start (ms) */
+  time_ms: number
+  /** Time each player had left after their last move (ms) */
+  white_ms: number | null
+  black_ms: number | null
+  /** When the player to move started thinking (server time) */
+  turn_started: string | null
+}
+
+/**
+ * Each player's first move doesn't use their clock but must come within this time (same as on the server):
+ * White 90 s (the welcome and the armies' march come first), Black 60 s.
+ */
+export const FIRST_MOVE_MS = [90_000, 60_000]
+
+/** How far the server's clock is ahead of this device's clock (ms), measured with every answer */
+let serverOffset = 0
+/** The current time on the server's clock */
+export const serverNow = () => Date.now() + serverOffset
+
+/**
+ * What each clock shows right now (ms). `first` = that side hasn't made its first move yet and
+ * the number is what is left of the first-move window.
+ */
+export function clockState(m: Match, at = serverNow()): Record<Color, { ms: number; running: boolean; first: boolean }> {
+  const toMove: Color = m.ply % 2 === 0 ? 'w' : 'b'
+  const running = m.status === 'active'
+  const elapsed = running && m.turn_started ? Math.max(0, at - new Date(m.turn_started).getTime()) : 0
+  const side = (c: Color) => {
+    const first = m.ply < 2 && c === toMove
+    const stored = (c === 'w' ? m.white_ms : m.black_ms) ?? m.time_ms
+    if (c !== toMove) return { ms: stored, running: false, first: false }
+    return { ms: (first ? FIRST_MOVE_MS[m.ply] : stored) - elapsed, running, first }
+  }
+  return { w: side('w'), b: side('b') }
 }
 
 /** Opponent silent this long = probably disconnected: the player may claim the win (the server checks too) */
@@ -31,7 +66,10 @@ const HEARTBEAT_MS = 15_000
 /** Sends one action to the referee on the server (supabase/functions/match) */
 export async function matchAction(body: Record<string, unknown>): Promise<{ match?: Match; error?: string }> {
   if (!supabase) return { error: 'Serwer nie jest podłączony.' }
+  const sent = Date.now()
   const { data, error } = await supabase.functions.invoke('match', { body })
+  // The answer left the server about halfway between sending and receiving
+  if (data?.now) serverOffset = data.now - (sent + Date.now()) / 2
   if (error) {
     // The referee's own message (e.g. "Niedozwolony ruch.") is inside the response
     try {
@@ -194,5 +232,16 @@ export function useOnlineMatch(matchId: string | null, me: string | null, game: 
   const theirSeen = !match || !myColor ? null : myColor === 'w' ? match.black_seen : match.white_seen
   const opponentSilentMs = theirSeen ? Math.max(0, now - new Date(theirSeen).getTime()) : 0
 
-  return { match, myColor, error, sendMove, resign: () => act('resign'), leave: () => act('leave'), claim: () => act('claim'), opponentSilentMs }
+  /** A clock reached zero: ask the referee to end the game (he checks the time himself) */
+  const flag = useCallback(async () => {
+    const m = latest.current
+    if (!m || m.status !== 'active') return
+    const res = await matchAction({ action: 'flag', match: m.id })
+    if (res.match) {
+      latest.current = res.match
+      setMatch(res.match)
+    }
+  }, [])
+
+  return { match, myColor, error, sendMove, resign: () => act('resign'), leave: () => act('leave'), claim: () => act('claim'), flag, opponentSilentMs }
 }

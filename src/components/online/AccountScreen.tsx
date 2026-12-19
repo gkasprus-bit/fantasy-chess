@@ -161,7 +161,7 @@ function Profile({ session }: { session: Session }) {
   if (!stats || !names) return <p className="panel-note">Wczytywanie profilu…</p>
   if (editing) return <EditProfile me={me} nickname={stats.nickname} names={names} onDone={() => { setEditing(false); load() }} />
 
-  const otherWins = stats.wins - stats.wins_checkmate - stats.wins_resignation
+  const otherWins = stats.wins - stats.wins_checkmate - stats.wins_resignation - (stats.wins_timeout ?? 0)
   return (
     <div className="profile">
       <div className="profile-head">
@@ -177,7 +177,7 @@ function Profile({ session }: { session: Session }) {
         </div>
       </div>
       <div className="stat-grid">
-        <Stat label="Wygrane" value={stats.wins} detail={`szach-mat ${stats.wins_checkmate} · poddanie ${stats.wins_resignation}${otherWins > 0 ? ` · inne ${otherWins}` : ''}`} />
+        <Stat label="Wygrane" value={stats.wins} detail={`szach-mat ${stats.wins_checkmate} · poddanie ${stats.wins_resignation} · na czas ${stats.wins_timeout ?? 0}${otherWins > 0 ? ` · inne ${otherWins}` : ''}`} />
         <Stat label="Przegrane" value={stats.losses} />
         <Stat label="Remisy" value={stats.draws} />
         <Stat label="Opuszczone partie" value={stats.left_disconnection + stats.left_abandonment} detail={`rozłączenie ${stats.left_disconnection} · porzucenie ${stats.left_abandonment}`} />

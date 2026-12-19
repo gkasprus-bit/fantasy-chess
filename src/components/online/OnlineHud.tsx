@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Color } from 'chess.js'
 import { supabase } from '../../online/supabase'
 import { DISCONNECT_MS, type Match } from '../../online/match'
+import { OnlineClocks } from './OnlineClocks'
 
 const REASON: Record<string, string> = {
   checkmate: 'szach-mat',
@@ -38,7 +39,9 @@ export function OnlineHud({
   error,
   opponentSilentMs,
   raceNote,
+  opponentName,
   onClaim,
+  onFlag,
   onMenu,
   onAgain,
 }: {
@@ -48,7 +51,10 @@ export function OnlineHud({
   opponentSilentMs: number
   /** Shown for a while at the start when the server had to give the player another race */
   raceNote: string | null
+  opponentName: string
   onClaim: () => void
+  /** A clock reached zero */
+  onFlag: () => void
   onMenu: () => void
   onAgain: () => void
 }) {
@@ -84,6 +90,7 @@ export function OnlineHud({
   const canClaim = opponentSilentMs >= DISCONNECT_MS
   return (
     <div className="online-bar">
+      <OnlineClocks match={match} myColor={myColor} opponentName={opponentName} onFlag={onFlag} />
       {raceNote && showNote && <div className="warn">{raceNote}</div>}
       {error && <div className="warn">{error}</div>}
       {silent && (

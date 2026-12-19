@@ -1417,3 +1417,45 @@ body,
   font-size: 30px;
   line-height: 1;
 }
+
+/* Chess clocks of an online game */
+.clocks {
+  display: flex;
+  gap: 10px;
+}
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 4px 12px;
+  background: rgba(20, 12, 6, 0.85);
+  border: 1px solid #6e5a3a;
+  border-radius: 6px;
+  color: #a89a84;
+}
+.clock.running {
+  color: #f3e2b8;
+  border-color: #c99a45;
+  box-shadow: 0 0 10px rgba(201, 154, 69, 0.55);
+}
+.clock.low {
+  color: #ff8a70;
+  border-color: #e76624;
+  box-shadow: 0 0 10px rgba(231, 102, 36, 0.7);
+}
+.clock-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.clock-time {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.clock-note {
+  font-size: 10px;
+}

@@ -195,7 +195,9 @@ export default function App() {
               ? `Przeciwnik też wybrał rasę ${RACES[online.chosenRace].name}, więc grasz rasą ${RACES[settings.races[online.color]].name}.`
               : null
           }
+          opponentName={opponentName ?? 'Przeciwnik'}
           onClaim={onlineMatch.claim}
+          onFlag={onlineMatch.flag}
           onMenu={() => setScreen('menu')}
           onAgain={() => setScreen('lobby')}
         />

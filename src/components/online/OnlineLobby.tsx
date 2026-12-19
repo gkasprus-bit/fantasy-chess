@@ -5,6 +5,8 @@ import { findActiveMatch, matchAction, useMatchUpdates, type Match } from '../..
 import { RACES, type RaceId } from '../../game/races'
 
 const RACE_ORDER: RaceId[] = ['dwarves', 'undead', 'elves', 'orcs']
+/** Thinking time per player for a game with a friend, in minutes (quick games: always 10) */
+const TIME_CHOICES = [5, 10, 15]
 
 /**
  * The online lobby: choose your race, then a quick game (any opponent with a different race),
@@ -24,6 +26,7 @@ export function OnlineLobby({
   // A random race to start with, so two friends don't both keep the same default one
   const [race, setRace] = useState<RaceId>(() => RACE_ORDER[Math.floor(Math.random() * RACE_ORDER.length)])
   const [code, setCode] = useState('')
+  const [minutes, setMinutes] = useState(10)
   const [waiting, setWaiting] = useState<Match | null>(null)
   const [running, setRunning] = useState<Match | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -101,10 +104,11 @@ export function OnlineLobby({
           <>
             <p className="panel-note">Wyślij znajomemu ten kod:</p>
             <div className="invite-code">{waiting.code}</div>
+            <p className="panel-note small">Czas: {Math.round(waiting.time_ms / 60_000)} min na gracza</p>
             <p className="panel-note small">Znajomy wybiera „Online” → swoją rasę (inną niż Twoja) → „Dołącz” i wpisuje kod.</p>
           </>
         ) : (
-          <p className="panel-note">Szukam przeciwnika…</p>
+          <p className="panel-note">Szukam przeciwnika… (10 min na gracza)</p>
         )}
         <div className="spinner" aria-hidden />
         <button className="menu-btn small" onClick={cancel}>
@@ -131,11 +135,19 @@ export function OnlineLobby({
             </button>
           ))}
         </div>
+        <h3 className="section-title">Czas na gracza (gra ze znajomym)</h3>
+        <div className="race-pick">
+          {TIME_CHOICES.map((t) => (
+            <button key={t} className={t === minutes ? 'active' : ''} onClick={() => setMinutes(t)}>
+              {t} min
+            </button>
+          ))}
+        </div>
         <div className="lobby-actions">
           <button className="menu-btn small primary" disabled={busy} onClick={() => run({ action: 'quick', race })}>
-            Szybka gra
+            Szybka gra (10 min)
           </button>
-          <button className="menu-btn small" disabled={busy} onClick={() => run({ action: 'create', race })}>
+          <button className="menu-btn small" disabled={busy} onClick={() => run({ action: 'create', race, time: minutes * 60_000 })}>
             Gra ze znajomym
           </button>
         </div>
