@@ -266,6 +266,18 @@ export function compose(c: BaseAudioContext, theme: MusicTheme, out: AudioNode, 
 /** The music now playing: its volume knob and the timer that keeps writing notes */
 let current: { theme: MusicTheme; gain: GainNode; timer: number } | null = null
 const VOLUME = 0.85
+/** The player's music volume from the settings (0 – 1) */
+let playerVolume = 0.6
+
+/** Sets the loudness of the music (0 – 1) */
+export function setMusicVolume(v: number) {
+  playerVolume = v
+  const c = audio()
+  if (c && current) {
+    current.gain.gain.cancelScheduledValues(c.currentTime)
+    current.gain.gain.setTargetAtTime(VOLUME * v * 1.6, c.currentTime, 0.1)
+  }
+}
 
 /** Starts (or switches to) a theme with a soft cross-fade; null = silence */
 export function playMusic(theme: MusicTheme | null) {
@@ -284,7 +296,8 @@ export function playMusic(theme: MusicTheme | null) {
   if (!theme) return
   const gain = c.createGain()
   gain.gain.setValueAtTime(0, c.currentTime)
-  gain.gain.linearRampToValueAtTime(VOLUME, c.currentTime + 3)
+  // 0.6 on the slider (the default) = the loudness measured and checked by Claude
+  gain.gain.linearRampToValueAtTime(VOLUME * playerVolume * 1.6, c.currentTime + 3)
   // Mostly the direct sound, plus some echo of the hall
   const dry = c.createGain()
   dry.gain.value = 0.7

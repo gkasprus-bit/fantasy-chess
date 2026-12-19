@@ -88,3 +88,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Udostępnij (share)** | Przycisk telefonu, który otwiera listę aplikacji (Messenger, WhatsApp, SMS…), żeby wysłać komuś link. |
 | **Muzyka generowana (proceduralna)** | Muzyka, której nie ma w pliku: program „gra” ją na bieżąco według zasad (tonacja, akordy, rytm), trochę losując nuty. |
 | **Pogłos (reverb)** | Echo dużego pomieszczenia dodane do dźwięku, żeby brzmiał jak w sali, a nie „płasko”. |
+| **Elo (ranking szachowy)** | Liczba opisująca siłę gracza: początkujący ok. 400–800, gracz klubowy 1500–1800, arcymistrz ponad 2500. Różnica 400 punktów = silniejszy wygrywa ok. 90% partii. |
+| **Półruch** | Jeden ruch jednej strony (pełny ruch to ruch białych i odpowiedź czarnych). |

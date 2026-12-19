@@ -800,8 +800,9 @@ body,
 /* ---------- Profile and ranking (online) ---------- */
 .menu-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 54px;
+  gap: 1.6vh 54px;
   margin-top: 0.6vh;
 }
 .online-screen {
@@ -1162,7 +1163,7 @@ body,
   }
   .menu-row,
   .panel-actions {
-    gap: 40px;
+    gap: 14px 40px;
   }
   .panel {
     padding: 14px 14px 18px;
@@ -1503,4 +1504,52 @@ body,
   border: 1px solid #c99a45;
   border-radius: 999px;
   cursor: pointer;
+}
+
+/* Settings (main menu and the window during a game) */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.setting-name {
+  font: 600 14px 'Cinzel', serif;
+  color: #f3e2b8;
+}
+.choice {
+  display: flex;
+  gap: 6px;
+}
+.choice button {
+  flex: 1;
+  font: 600 13px 'Cinzel', serif;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #8a6a32;
+  border-radius: 6px;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+.choice button.active {
+  color: #f6d68a;
+  border-color: #e3b860;
+  background: rgba(227, 184, 96, 0.16);
+  box-shadow: 0 0 10px rgba(227, 184, 96, 0.3);
+}
+.volume {
+  width: 100%;
+  accent-color: #e3b860;
+}
+.volume:disabled {
+  opacity: 0.4;
+}
+.game-over .panel .settings {
+  text-align: left;
 }

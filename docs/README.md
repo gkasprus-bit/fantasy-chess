@@ -25,6 +25,7 @@ bez tłumaczenia wszystkiego od nowa.
 | [16-postacie-orkowie.md](16-postacie-orkowie.md) | Orkowie: projekty postaci, plan ataków, **zasady stylu dla wszystkich ras** |
 - [17-konta-profile-ranking.md](17-konta-profile-ranking.md): konta, profile, ranking (serwer Supabase) i jak go podłączyć
 - [18-gra-online.md](18-gra-online.md): gra online (szybka gra, kod dla znajomego, sędzia na serwerze)
+- [19-poziomy-komputera.md](19-poziomy-komputera.md): jak silny jest komputer na każdym poziomie (testy i wnioski)
 | [12-licencje-i-zrodla.md](12-licencje-i-zrodla.md) | Skąd są tekstury, modele i dźwięki, jakie licencje |
 | [dziennik.md](dziennik.md) | Co zrobiliśmy i kiedy, krótki zapis każdej sesji |
 

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Color, Square } from 'chess.js'
-import { playCheck, unlockAudio } from './game/sound'
-import { playMusic } from './game/music'
+import { playCheck, setSoundVolume, unlockAudio } from './game/sound'
+import { playMusic, setMusicVolume } from './game/music'
+import { useSettings } from './game/settings'
+import { SettingsPanel } from './components/SettingsPanel'
 import { Scene } from './components/Scene'
 import { MainMenu, RaceSelect, type GameSettings } from './components/Menu'
-import { useChessGame, type AnimSpeed, type GameStatus, type PromotionPiece } from './game/useChessGame'
+import { useChessGame, type GameStatus, type PromotionPiece } from './game/useChessGame'
 import { PromotionPicker } from './components/PromotionPicker'
 import { RACES, type RaceId } from './game/races'
 import { arenaFor } from './game/arenas'
@@ -17,7 +19,6 @@ import { OnlineHud, useNickname } from './components/online/OnlineHud'
 import { useOnlineMatch, type Match } from './online/match'
 import { FpsCounter } from './components/FpsCounter'
 import { Welcome } from './components/Welcome'
-import { defaultQuality, type Quality } from './game/quality'
 
 function statusText(s: GameStatus, computer: Color | null, online: Color | null): string {
   if (online) {
@@ -43,17 +44,15 @@ function statusText(s: GameStatus, computer: Color | null, online: Color | null)
   return `Ruch: ${side}`
 }
 
-const SPEED_LABEL: Record<AnimSpeed, string> = { normal: 'Animacje: normalne', fast: 'Animacje: szybkie', off: 'Animacje: wyłączone' }
-const NEXT_SPEED: Record<AnimSpeed, AnimSpeed> = { normal: 'fast', fast: 'off', off: 'normal' }
 
 export default function App() {
-  const [animSpeed, setAnimSpeed] = useState<AnimSpeed>('normal')
-  // Sound and music switches are remembered on the device
-  const [sound, setSound] = useState(() => localStorage.getItem('fc-sound') !== 'off')
-  const [music, setMusic] = useState(() => localStorage.getItem('fc-music') !== 'off')
-  useEffect(() => localStorage.setItem('fc-sound', sound ? 'on' : 'off'), [sound])
-  useEffect(() => localStorage.setItem('fc-music', music ? 'on' : 'off'), [music])
-  const [quality, setQuality] = useState<Quality>(defaultQuality)
+  // The player's settings (sound, music, animations, graphics...), remembered on the device
+  const [prefs, setPrefs] = useSettings()
+  const { sound, music, quality, anim: animSpeed } = prefs
+  useEffect(() => setSoundVolume(prefs.soundVolume), [prefs.soundVolume])
+  useEffect(() => setMusicVolume(prefs.musicVolume), [prefs.musicVolume])
+  // The settings window during a game
+  const [showPrefs, setShowPrefs] = useState(false)
   // Browsers allow sound only after the first tap on the page.
   useEffect(() => {
     window.addEventListener('pointerdown', unlockAudio, { once: true })
@@ -72,7 +71,7 @@ export default function App() {
     level: 'medium',
     humanColor: 'w',
   })
-  const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby'>(invite ? 'lobby' : 'menu')
+  const [screen, setScreen] = useState<'menu' | 'races' | 'game' | 'profile' | 'ranking' | 'lobby' | 'settings'>(invite ? 'lobby' : 'menu')
   const vsComputer = settings.mode === 'computer'
   // Online: which match, who I am and which colour I play (known when the match starts)
   const [online, setOnline] = useState<{ id: string; me: string; color: Color; chosenRace: RaceId } | null>(null)
@@ -138,6 +137,20 @@ export default function App() {
   // With an invitation waiting, "Wstecz" after logging in goes back to the lobby
   if (screen === 'profile') return <AccountScreen onBack={() => setScreen(invite ? 'lobby' : 'menu')} />
   if (screen === 'ranking') return <RankingScreen onBack={() => setScreen('menu')} />
+  if (screen === 'settings')
+    return (
+      <div className="online-screen">
+        <div className="panel">
+          <h2 className="panel-title">Ustawienia</h2>
+          <SettingsPanel settings={prefs} onChange={setPrefs} />
+          <div className="panel-actions">
+            <button className="menu-btn small" onClick={() => setScreen('menu')}>
+              Wstecz
+            </button>
+          </div>
+        </div>
+      </div>
+    )
 
   if (screen === 'menu') {
     return (
@@ -150,7 +163,8 @@ export default function App() {
         onProfile={() => setScreen('profile')}
         onRanking={() => setScreen('ranking')}
         music={music}
-        onToggleMusic={() => setMusic(!music)}
+        onToggleMusic={() => setPrefs({ music: !music })}
+        onSettings={() => setScreen('settings')}
       />
     )
   }
@@ -178,7 +192,7 @@ export default function App() {
       <Scene game={game} races={settings.races} sound={sound} quality={quality} viewSide={humanColor ?? 'w'} />
       {game.promotion && <PromotionPicker race={settings.races[game.promotion.color]} onChoose={game.choosePromotion} />}
       <Welcome key={match} onDone={game.beginEntrance} />
-      <FpsCounter />
+      {prefs.showFps && <FpsCounter />}
       <div className="hud">
         <button
           className="btn"
@@ -217,19 +231,23 @@ export default function App() {
         )}
       </div>
       <div className="corner">
-        <button className="btn small" onClick={() => setSound(!sound)}>
-          {sound ? 'Dźwięk: wł.' : 'Dźwięk: wył.'}
-        </button>
-        <button className="btn small" onClick={() => setMusic(!music)}>
-          {music ? 'Muzyka: wł.' : 'Muzyka: wył.'}
-        </button>
-        <button className="btn small" onClick={() => setAnimSpeed(NEXT_SPEED[animSpeed])}>
-          {SPEED_LABEL[animSpeed]}
-        </button>
-        <button className="btn small" onClick={() => setQuality(quality === 'high' ? 'low' : 'high')}>
-          {quality === 'high' ? 'Grafika: wysoka' : 'Grafika: niska'}
+        <button className="btn small" onClick={() => setShowPrefs(true)}>
+          ⚙ Ustawienia
         </button>
       </div>
+      {showPrefs && (
+        <div className="game-over" onClick={() => setShowPrefs(false)}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <h2 className="panel-title">Ustawienia</h2>
+            <SettingsPanel settings={prefs} onChange={setPrefs} />
+            <div className="panel-actions">
+              <button className="menu-btn small primary" onClick={() => setShowPrefs(false)}>
+                Gotowe
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {isOnline && (
         <OnlineHud
           match={onlineMatch.match}

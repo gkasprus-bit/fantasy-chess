@@ -76,7 +76,8 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Przeciwnik komputerowy (2026-12-17): **własny silnik** zamiast Stockfisha (licencja GPL blokowałaby App Store)
 - [x] Poziomy trudności: łatwy, średni, trudny
 - [x] Gra czarnymi przeciwko komputerowi (2026-12-19: przycisk „Grasz: białymi / czarnymi”)
-- [ ] Ocena siły poziomów przez autora (czy „trudny” nie jest za łatwy / za trudny)
+- [x] Ocena siły poziomów (2026-12-19, testy Claude'a: `19-poziomy-komputera.md`)
+- [ ] Autor gra na każdym poziomie i mówi, czy pasują (ew. poziom pośredni)
 
 ## Konta, profile i ranking
 
@@ -93,7 +94,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Dźwięk szacha (2026-12-19: róg bojowy; przy macie róg i gong)
 - [x] Muzyka w tle (2026-12-19: osobny motyw menu i każdej areny, przycisk Muzyka)
 - [x] Menu główne (obraz władców ras) i wybór rasy (portale)
-- [ ] Ustawienia w menu
+- [x] Ustawienia w menu (2026-12-19: muzyka, dźwięki z suwakami głośności, animacje, grafika, licznik FPS)
 
 ## Etap 6: Prawdziwa aplikacja w sklepie
 

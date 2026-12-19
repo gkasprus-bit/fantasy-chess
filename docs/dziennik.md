@@ -4,6 +4,16 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-19 (noc): ustawienia w menu i ocena poziomów komputera
+
+- **Ustawienia:** nowy przycisk „Ustawienia” w menu głównym i jeden przycisk „⚙ Ustawienia” w grze (zamiast
+  czterech w rogu). W środku: muzyka i dźwięki (wł./wył. + suwak głośności), animacje (normalne / szybkie /
+  wyłączone), grafika (wysoka / niska), licznik FPS (domyślnie wyłączony). Wszystko zapamiętywane na urządzeniu
+  (`src/game/settings.ts`, `src/components/SettingsPanel.tsx`). Na telefonie „Ustawienia” w drugim rzędzie menu.
+- **Ocena poziomów:** partie między poziomami i zadania taktyczne, wyniki w `19-poziomy-komputera.md`.
+  Każdy poziom wygrywa z niższym 100% partii; Średni nie widzi matów w 2, Trudny rozwiązuje wszystko.
+- Próba pomiaru prawdziwego rankingu Stockfishem (tylko do testów) — uruchomienie zablokowane przez zabezpieczenia.
+
 ## 2026-12-19 (noc): dźwięk szacha i muzyka
 
 - **Szach:** po ruchu, który daje szacha, dwa krótkie sygnały rogu bojowego. **Szach-mat:** długi, niski róg i gong.
@@ -159,8 +169,8 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 - Meshy API: `narzedzia/meshy.mjs` (klucz w `.env.local`, poza gitem). **Zostały 33 kredyty.**
 
 **Do zrobienia (aktualna lista z 2026-12-19, kolejność do decyzji autora; wygląd na koniec):**
-- Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ocena siły poziomów komputera,
-  ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), ~~dźwięk szacha~~, ~~muzyka~~ (zrobione), ustawienia w menu,
+- Rozgrywka: ~~promocja pionka z wyborem figury~~, ~~gra czarnymi z komputerem~~ (zrobione), ~~ocena siły poziomów komputera~~ (zrobione, `19-poziomy-komputera.md`),
+  ~~zegar szachowy online~~ (zrobione), ~~propozycja remisu~~, ~~zaproszenie przez link~~ (zrobione), ~~dźwięk szacha~~, ~~muzyka~~ (zrobione), ~~ustawienia w menu~~ (zrobione),
   test na żywo: odebranie zwycięstwa po rozłączeniu i wyjście z partii online przez Menu.
 - Grafika (na koniec): areny orków i mrocznych elfów, lepsza panorama kopalni, wygląd poczekalni online i okien,
   animacje pionka i skoczka nieumarłych, szkielet dzika orków, broń elfów, styl elfów bliżej WoW

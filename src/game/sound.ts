@@ -6,6 +6,30 @@ import type { EffectKind } from './effects'
  */
 
 let ctx: AudioContext | null = null
+/** All sound effects go through these two volume knobs (straight, and into the hall echo) */
+let fxDry: GainNode | null = null
+let fxWet: GainNode | null = null
+let fxVolume = 0.8
+
+/** Sets the loudness of the sound effects (0 – 1) */
+export function setSoundVolume(v: number) {
+  fxVolume = v
+  if (fxDry) fxDry.gain.value = v
+  if (fxWet) fxWet.gain.value = v * 0.6
+}
+
+/** Where sound effects are played into */
+function fxOut(c: AudioContext): { dry: GainNode; wet: GainNode } {
+  if (!fxDry || !fxWet) {
+    fxDry = c.createGain()
+    fxDry.gain.value = fxVolume
+    fxDry.connect(c.destination)
+    fxWet = c.createGain()
+    fxWet.gain.value = fxVolume * 0.6
+    fxWet.connect(hallReverb(c))
+  }
+  return { dry: fxDry, wet: fxWet }
+}
 let noise: AudioBuffer | null = null
 
 /** The one sound engine of the game (shared with the music) */
@@ -119,7 +143,7 @@ function step(c: AudioContext, out: AudioNode, level = 1) {
 export function playSound(kind: EffectKind) {
   const c = audio()
   if (!c) return
-  const out = c.destination
+  const out = fxOut(c).dry
   switch (kind) {
     case 'sparks':
       return clang(c, out)
@@ -206,10 +230,9 @@ function gong(c: AudioContext, out: AudioNode, at: number) {
 /** The output for big sounds: straight to the speakers plus the echo of a hall */
 function hall(c: AudioContext): AudioNode {
   const g = c.createGain()
-  g.connect(c.destination)
-  const wet = c.createGain()
-  wet.gain.value = 0.6
-  g.connect(wet).connect(hallReverb(c))
+  const { dry, wet } = fxOut(c)
+  g.connect(dry)
+  g.connect(wet)
   return g
 }
 

@@ -23,12 +23,14 @@ export function MainMenu({
   onRanking,
   music,
   onToggleMusic,
+  onSettings,
 }: {
   onPlay: (mode: GameMode) => void
   onProfile: () => void
   onRanking: () => void
   music: boolean
   onToggleMusic: () => void
+  onSettings: () => void
 }) {
   return (
     <div className="main-menu">
@@ -53,6 +55,9 @@ export function MainMenu({
           </button>
           <button className="menu-btn small" onClick={onRanking}>
             Ranking
+          </button>
+          <button className="menu-btn small" onClick={onSettings}>
+            Ustawienia
           </button>
         </div>
       </div>
