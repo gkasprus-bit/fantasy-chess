@@ -8,14 +8,10 @@ import {
   CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
-  DoubleSide,
-  type Mesh,
-  PlaneGeometry,
   type PointLight,
   type Points,
   SphereGeometry,
   SRGBColorSpace,
-  type Texture,
   TorusGeometry,
 } from 'three'
 import { SQUARE } from '../../game/coords'
@@ -25,7 +21,7 @@ import { clanMark, OrcTents, type TentSpot } from './OrcTent'
 import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
-import { Flame, Glowing, Painted, Scatter, type Spot } from './painted'
+import { Flame, Glowing, HangingCloth, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
 import { dot } from '../Effects'
 
@@ -144,29 +140,6 @@ function clothTexture() {
   return tex
 }
 const useClanCloth = () => useMemo(clothTexture, [])
-
-/** A cloth hanging from its upper edge (at `position`) and moving in the wind */
-function HangingCloth({ map, size, position, seed }: { map: Texture; size: [number, number]; position: V3; seed: number }) {
-  const [w, h] = size
-  const geometry = useMemo(() => new PlaneGeometry(w, h, 6, 8).translate(0, -h / 2, 0), [w, h])
-  const mesh = useRef<Mesh>(null)
-  useFrame(({ clock }) => {
-    if (!mesh.current) return
-    const p = geometry.attributes.position as BufferAttribute
-    const t = clock.elapsedTime * TIME_SCALE
-    for (let i = 0; i < p.count; i++) {
-      const down = -p.getY(i) / h
-      p.setZ(i, (Math.sin(down * 4 - t * 2.2 + seed) * 0.16 + Math.sin(p.getX(i) * 5 + t * 1.6 + seed) * 0.07 + 0.08) * down)
-    }
-    p.needsUpdate = true
-    geometry.computeVertexNormals()
-  })
-  return (
-    <mesh ref={mesh} geometry={geometry} position={position} castShadow raycast={() => null}>
-      <meshStandardMaterial map={map} alphaTest={0.5} side={DoubleSide} roughness={0.95} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.06} />
-    </mesh>
-  )
-}
 
 /**
  * A gate in the palisade: two leaning log towers with horned platforms and watch fires, a heavy beam

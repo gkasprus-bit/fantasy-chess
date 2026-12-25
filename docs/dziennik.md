@@ -4,6 +4,20 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: więcej ozdób i światła u nieumarłych i mrocznych elfów
+
+- Autor: te dwie areny wydawały się puste i ciemne. Wszystko nowe zrobione w kodzie (bez Meshy, bez kredytów).
+- **Cmentarz** (`GraveyardProps.tsx`): dwa kamienne posągi kostuch z kosami, studnia dusz z zielonym ogniem, wiszące
+  latarnie, otwarte trumny, wielkie żebra, stosy kości ze świecami, ruiny łuków, świecące grzyby, kępy trawy, mgła.
+  Jaśniejsza ziemia i mocniejszy księżyc.
+- **Zamek elfów** (`ElfProps.tsx`): nowa posadzka z fioletowych płyt ze srebrem (stara była prawie czarna), dwa posągi
+  strażników z mieczami, fontanna ze świecącą wodą, drzewa z fioletowymi liśćmi, srebrne lampy, kryształy, rabaty ze
+  świecącymi kwiatami, sztandary z półksiężycem. Dużo mocniejsze światło.
+- **Plamy światła** pod lampami to namalowane krążki (`GlowPools` w `painted.tsx`), a nie prawdziwe lampy. Prawdziwe
+  lampy mocno obciążają telefon, więc nowych nie dodawać bez potrzeby.
+- Sprawdzone na komputerze: wejście armii na obu arenach, ruchy i bicie na wszystkich czterech w oknie wielkości
+  telefonu, płynność ponad 100 FPS. **Na prawdziwym telefonie nie mierzone.**
+
 ## 2026-12-25: wszystkie areny w stylu nowych namiotów
 
 - Autor: „wyszło zajebiście, teraz dostosuj każdy model tak jak ten”. Przebudowane wszystkie rzeczy zrobione w kodzie

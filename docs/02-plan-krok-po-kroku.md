@@ -56,6 +56,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
   - [x] Cmentarz: armie wychodzą z dwóch krypt (zamiast wchodzić z boków)
   - [ ] Cmentarz: ocena autora, ewentualnie namalowane niebo
   - [x] Wszystkie areny w jednym, „rzeźbionym i malowanym” stylu (2026-12-25)
+  - [x] Cmentarz i zamek elfów: więcej ozdób i światła (2026-12-25)
 - [x] Nowe zasady ras: zakaz tej samej rasy po obu stronach, bez przyciemniania,
       arena rasy, która zaczyna (patrz [01-wizja-gry.md](01-wizja-gry.md))
 - [x] Docelowe modele: 6 postaci × liczba ras (4 rasy = 24 modele)

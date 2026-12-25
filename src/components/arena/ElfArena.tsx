@@ -15,16 +15,15 @@ import {
   type PointLight,
   type Points,
   type ShaderMaterial,
-  type Texture,
 } from 'three'
 import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE, PORTALS } from '../../game/choreography'
 import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
-import { usePbr } from './pbr'
 import { Flame, Glowing, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
+import { crescent, ElfProps, floorTexture, GEM, NIGHT, PALE, SILVER, THORN } from './ElfProps'
 import { dot } from '../Effects'
 
 /**
@@ -41,15 +40,6 @@ const FLOOR = PORTALS.ground
 const TERRACE = 17
 
 const VIOLET = '#b366ff'
-
-/** Glossy marble: the photo's colour and bumps, tinted */
-const marble = (m: { map: Texture; normalMap: Texture }, color: string, roughness = 0.3) => ({
-  map: m.map,
-  normalMap: m.normalMap,
-  color,
-  roughness,
-  envMapIntensity: 1,
-})
 
 /** A glowing violet crystal that slowly turns and bobs, with its light */
 function Crystal({ position, size = 1, light = 12 }: { position: [number, number, number]; size?: number; light?: number }) {
@@ -73,18 +63,6 @@ function Crystal({ position, size = 1, light = 12 }: { position: [number, number
       {light > 0 && <pointLight ref={lamp} color={VIOLET} intensity={light} distance={12} decay={1.6} />}
     </group>
   )
-}
-
-/** Painted colours: night marble, pale marble, silver */
-const NIGHT: [string, string] = ['#2a2044', '#6a5a94']
-const PALE: [string, string] = ['#8a80ac', '#e4def4']
-const SILVER: [string, string] = ['#6a6a90', '#e6e8fa']
-const THORN: [string, string, string] = ['#4a4470', '#a8a8cc', '#f0f2ff']
-const GEM: [string, string] = ['#5a1cb0', '#dca8ff']
-
-/** A silver crescent moon standing upright, points up, about `r` wide */
-function crescent(s: Sculpt, at: V3, r: number) {
-  for (const e of [-1, 1]) s.horn(v3(at[0], at[1] - r, at[2]), v3(at[0] + e * r * 1.35, at[1] - r, at[2]), v3(at[0] + e * r * 0.62, at[1] + r * 0.75, at[2]), r * 0.24, { rings: 8, sides: 6, colors: THORN, ridges: false })
 }
 
 /**
@@ -254,7 +232,7 @@ function Swirl({ x }: { x: number }) {
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * TIME_SCALE
     if (swirl.current) swirl.current.uniforms.time.value = t
-    if (lamp.current) lamp.current.intensity = 22 * (0.85 + 0.15 * Math.sin(t * 3 + x))
+    if (lamp.current) lamp.current.intensity = 30 * (0.85 + 0.15 * Math.sin(t * 3 + x))
   })
   const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
   return (
@@ -286,7 +264,7 @@ function Swirl({ x }: { x: number }) {
           />
         </mesh>
       </group>
-      <pointLight ref={lamp} position={[0, PORTALS.plinth + 1.4, 1]} color={VIOLET} intensity={22} distance={10} decay={1.6} />
+      <pointLight ref={lamp} position={[0, PORTALS.plinth + 1.4, 1]} color={VIOLET} intensity={30} distance={14} decay={1.6} />
     </group>
   )
 }
@@ -294,7 +272,7 @@ function Swirl({ x }: { x: number }) {
 /** Tiny violet lights drifting over the terrace */
 function Motes() {
   const points = useRef<Points>(null)
-  const count = 80
+  const count = 130
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
@@ -327,18 +305,18 @@ function Motes() {
 }
 
 export function ElfArena() {
-  const floor = usePbr('Marble006', [10, 10])
+  const floor = useMemo(() => floorTexture(TERRACE / 4.25), [])
   return (
     <>
       <color attach="background" args={['#07060f']} />
-      <fog attach="fog" args={['#1a1430', 30, 80]} />
+      <fog attach="fog" args={['#3a2c68', 34, 90]} />
 
-      <ambientLight intensity={0.5} color="#c8c0ff" />
-      <hemisphereLight args={['#8a80d0', '#1a1024', 0.9]} />
+      <ambientLight intensity={0.85} color="#d4ccff" />
+      <hemisphereLight args={['#b0a6ec', '#4a3478', 1.5]} />
       {/* Moonlight: silver-blue, from the moon's side */}
       <directionalLight
         position={[9, 16, -14]}
-        intensity={2.3}
+        intensity={3}
         color="#d6dcff"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -355,14 +333,15 @@ export function ElfArena() {
 
       {/* The painted city of the dark elves under the moon (author, ChatGPT) */}
       <SkyPanorama url={asset('/arenas/zamek-panorama.jpg')} horizonRow={0.66} copies={4} offset={0.5} horizonDrop={4} brightness={0.95} topColor="#0a0820" bottomColor="#6a52a0" />
-      {/* The terrace: big black marble slabs */}
+      {/* The terrace: violet marble tiles with silver inlays */}
       <mesh position={[0, FLOOR - 0.25, 0]} receiveShadow raycast={() => null}>
         <boxGeometry args={[2 * TERRACE, 0.5, 2 * TERRACE]} />
-        <meshStandardMaterial {...marble(floor, '#9a8cc0', 0.6)} envMapIntensity={0.5} />
+        <meshStandardMaterial map={floor} roughness={0.55} envMapIntensity={0.5} />
       </mesh>
       <Balustrade />
       <Columns />
       <Portals />
+      <ElfProps />
       <Motes />
     </>
   )

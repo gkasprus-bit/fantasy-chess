@@ -26,6 +26,7 @@ import { asset } from '../../assetUrl'
 import { usePbr } from './pbr'
 import { Flame, Glowing, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
+import { DARK, free, GraveyardProps, STONE, TAKEN } from './GraveyardProps'
 import { dot } from '../Effects'
 
 /**
@@ -40,9 +41,6 @@ const SLAB = HALF + 0.6
 /** Height of the ground (the altar raises the board above it) */
 const GROUND = -0.62
 
-/** Old stone, dark below and pale above, in three moods */
-const STONE: [string, string] = ['#3a4346', '#8d9a98']
-const DARK: [string, string] = ['#232b30', '#5f6c70']
 const MOSS = new Color('#3f6a34')
 
 /** Gravestone paint: mossy at the ground, worn pale at the top */
@@ -131,19 +129,6 @@ function graveGeometries(): BufferGeometry[] {
   return out
 }
 
-/** Is a spot free for a grave (not on the altar, the paths or too close to the board)? */
-function free(x: number, z: number) {
-  if (Math.hypot(x, z) < SLAB + 3.4) return false
-  for (const color of ['w', 'b'] as const) {
-    const cx = CRYPTS.x[color]
-    // Not on a crypt, its path to the altar or the ramp
-    if (Math.abs(x - cx) < 5 && Math.abs(z - CRYPTS.z) < 4.2) return false
-    if (Math.abs(x - cx) < 1.8 && z > CRYPTS.z && z < ENTRANCE.laneZ[color] + 1.8) return false
-    if (Math.sign(x) === ENTRANCE.side[color] && Math.abs(z - ENTRANCE.laneZ[color]) < 1.8 && Math.abs(x) < CRYPTS.rampFoot + 1.5) return false
-  }
-  return true
-}
-
 /** Crooked graves scattered around, one draw for each kind */
 function Graves() {
   const kinds = useMemo(graveGeometries, [])
@@ -155,7 +140,7 @@ function Graves() {
       const r = SLAB + 3.4 + rand(i * 3 + 1) * 21
       const at: V3 = [Math.cos(a) * r, GROUND - 0.05, Math.sin(a) * r]
       if (!free(at[0], at[2]) || all.some((o) => Math.hypot(o[0] - at[0], o[2] - at[2]) < 1.9)) continue
-      if (TREES.some(([x, z]) => Math.hypot(x - at[0], z - at[2]) < 1.8)) continue
+      if ([...TREES, ...TAKEN].some(([x, z]) => Math.hypot(x - at[0], z - at[2]) < 2)) continue
       all.push(at)
       const k = rand(i * 19)
       out[k < 0.36 ? 0 : k < 0.62 ? 1 : k < 0.88 ? 2 : 3].push({
@@ -330,7 +315,7 @@ function Crypts() {
           {[-3.1, 3.1].map((x) => (
             <Flame key={x} position={[x, CRYPTS.plinth + 1.05, CRYPTS.plinthFront - 0.45]} size={1.1} kind="ghost" />
           ))}
-          <pointLight position={[0, 1.8, 3]} color="#55ff99" intensity={14} distance={10} decay={1.6} />
+          <pointLight position={[0, 1.8, 3]} color="#55ff99" intensity={24} distance={14} decay={1.6} />
         </group>
       ))}
     </>
@@ -380,10 +365,10 @@ function GhostLight({ position, seed }: { position: [number, number, number]; se
   useFrame(({ clock }) => {
     if (!lamp.current) return
     const t = clock.elapsedTime * TIME_SCALE
-    lamp.current.intensity = 9 * (0.7 + 0.2 * Math.sin(t * 3 + seed) + 0.1 * Math.sin(t * 11 + seed * 2))
+    lamp.current.intensity = 20 * (0.8 + 0.12 * Math.sin(t * 3 + seed) + 0.1 * Math.sin(t * 11 + seed * 2))
     lamp.current.position.y = position[1] + Math.sin(t * 0.8 + seed) * 0.4
   })
-  return <pointLight ref={lamp} position={position} color="#5dff9a" distance={12} decay={1.6} intensity={9} />
+  return <pointLight ref={lamp} position={position} color="#5dff9a" distance={16} decay={1.5} intensity={20} />
 }
 
 /** Glowing green wisps drifting slowly over the graves. */
@@ -453,15 +438,15 @@ export function GraveyardArena() {
   return (
     <>
       <color attach="background" args={['#060a14']} />
-      <fog attach="fog" args={['#0f2a2c', 16, 62]} />
+      <fog attach="fog" args={['#1a4644', 22, 70]} />
 
-      <ambientLight intensity={0.55} color="#9fb4d8" />
-      <hemisphereLight args={['#4a5f8a', '#0d1a12', 1.0]} />
+      <ambientLight intensity={0.95} color="#a9c4dc" />
+      <hemisphereLight args={['#7f9cc8', '#2c5a44', 1.7]} />
       {/* Moonlight: cold, from the moon's side, casting long shadows */}
       <directionalLight
         position={[-12, 18, -14]}
-        intensity={2.4}
-        color="#b8c8ff"
+        intensity={3.3}
+        color="#c4d4ff"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-8 * SQUARE}
@@ -472,7 +457,7 @@ export function GraveyardArena() {
       {/* A warm light from the candles on the altar, so the pieces aren't only blue-green */}
       <pointLight position={[0, 4, 3]} color="#ffb070" intensity={40} distance={20} decay={1.5} />
       {/* A pale beam of moonlight straight onto the board, so the battle stays easy to see */}
-      <spotLight position={[0, 15, 2]} angle={0.62} penumbra={0.95} intensity={75} distance={30} decay={1.2} color="#e2e8ff" />
+      <spotLight position={[0, 15, 2]} angle={0.62} penumbra={0.95} intensity={52} distance={30} decay={1.2} color="#e2e8ff" />
       <Environment resolution={256} environmentIntensity={0.45}>
         <Lightformer form="rect" intensity={1.6} color="#a8b8ff" position={[-6, 8, -8]} scale={[12, 6, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#4dff9a" position={[0, -2, 8]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
@@ -486,7 +471,7 @@ export function GraveyardArena() {
           normalMap={ground.normalMap}
           alphaMap={groundFade}
           transparent
-          color="#3a4632"
+          color="#b4cc9c"
           roughness={1}
           envMapIntensity={0.25}
         />
@@ -497,6 +482,7 @@ export function GraveyardArena() {
       <Fence />
       <GhostLight position={[-11, GROUND + 1.2, -6]} seed={1} />
       <GhostLight position={[12, GROUND + 1.2, 7]} seed={2} />
+      <GraveyardProps />
       <Wisps />
     </>
   )

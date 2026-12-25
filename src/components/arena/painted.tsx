@@ -1,8 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
+  AdditiveBlending,
   CanvasTexture,
   Color,
+  DoubleSide,
   Euler,
   InstancedMesh,
   Matrix4,
@@ -11,7 +13,9 @@ import {
   ShaderMaterial,
   SRGBColorSpace,
   Vector3,
+  type BufferAttribute,
   type BufferGeometry,
+  type Mesh,
   type Texture,
 } from 'three'
 import { TIME_SCALE } from '../../game/time'
@@ -236,4 +240,64 @@ export function Flame({ position, size = 1, kind = 'fire' }: { position: V3; siz
     material.uniforms.time.value = clock.elapsedTime * TIME_SCALE
   })
   return <mesh geometry={flameShape} material={material} position={position} scale={[size * 0.8, size, 1]} raycast={noRay} frustumCulled={false} renderOrder={2} />
+}
+
+/** A cloth hanging from its upper edge (at `position`) and moving in the wind */
+export function HangingCloth({ map, size, position, seed }: { map: Texture; size: [number, number]; position: V3; seed: number }) {
+  const [w, h] = size
+  const geometry = useMemo(() => new PlaneGeometry(w, h, 6, 8).translate(0, -h / 2, 0), [w, h])
+  const mesh = useRef<Mesh>(null)
+  useFrame(({ clock }) => {
+    if (!mesh.current) return
+    const p = geometry.attributes.position as BufferAttribute
+    const t = clock.elapsedTime * TIME_SCALE
+    for (let i = 0; i < p.count; i++) {
+      const down = -p.getY(i) / h
+      p.setZ(i, (Math.sin(down * 4 - t * 2.2 + seed) * 0.16 + Math.sin(p.getX(i) * 5 + t * 1.6 + seed) * 0.07 + 0.08) * down)
+    }
+    p.needsUpdate = true
+    geometry.computeVertexNormals()
+  })
+  return (
+    <mesh ref={mesh} geometry={geometry} position={position} castShadow raycast={() => null}>
+      <meshStandardMaterial map={map} alphaTest={0.5} side={DoubleSide} roughness={0.95} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.06} />
+    </mesh>
+  )
+}
+
+let poolPicture: Texture | null = null
+/** A very soft round glow (fades out slowly, so no edge shows on the ground) */
+function poolTexture() {
+  if (poolPicture) return poolPicture
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const g = canvas.getContext('2d')!
+  const glow = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  for (let i = 0; i <= 10; i++) glow.addColorStop(i / 10, `rgba(255,255,255,${(1 - i / 10) ** 2.4})`)
+  g.fillStyle = glow
+  g.fillRect(0, 0, 128, 128)
+  poolPicture = new CanvasTexture(canvas)
+  return poolPicture
+}
+
+/**
+ * Soft pools of light on the ground under lamps and glowing things ([x, z, width] each). Not real lights,
+ * so there can be many of them without slowing phones down.
+ */
+export function GlowPools({ spots, y, color }: { spots: V3[]; y: number; color: V3 }) {
+  const mesh = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const m = mesh.current
+    if (!m) return
+    const flat = new Quaternion().setFromEuler(new Euler(-Math.PI / 2, 0, 0))
+    spots.forEach(([x, z, w], i) => m.setMatrixAt(i, new Matrix4().compose(new Vector3(x, y, z), flat, new Vector3(w, w, 1))))
+    m.instanceMatrix.needsUpdate = true
+    m.computeBoundingSphere()
+  }, [spots, y])
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, spots.length]} raycast={noRay}>
+      <planeGeometry />
+      <meshBasicMaterial map={poolTexture()} color={color} transparent blending={AdditiveBlending} depthWrite={false} />
+    </instancedMesh>
+  )
 }
