@@ -217,7 +217,7 @@ function solidsGeometry(): BufferGeometry {
   /** A thick coil of rope around something standing at `at` */
   const coil = (at: Vector3, dir: Vector3, r: number, turns: number, thick = 0.035) => {
     for (let i = 0; i < turns; i++) {
-      const g = new TorusGeometry(r, thick, 5, 12)
+      const g = new TorusGeometry(r, thick, 4, 10)
       g.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), dir))
       const p = at.clone().addScaledVector(dir, i * thick * 1.7)
       g.translate(p.x, p.y, p.z)
@@ -305,6 +305,40 @@ function solidsGeometry(): BufferGeometry {
     add(smooth, (v) => new Color('#4c4350').lerp(new Color('#9a8c94'), Math.min(1, Math.max(0, v.y / 0.25))))
   }
   return mergeGeometries(parts)
+}
+
+/** The clan's black mark, `s` = its size (1 = about 270 points tall) */
+export function clanMark(g: CanvasRenderingContext2D, cx: number, cy: number, s: number) {
+  const diamond = (rx: number, ry: number) => {
+    g.beginPath()
+    g.moveTo(cx, cy - ry * s)
+    g.lineTo(cx + rx * s, cy)
+    g.lineTo(cx, cy + ry * s)
+    g.lineTo(cx - rx * s, cy)
+    g.closePath()
+  }
+  g.strokeStyle = 'rgba(28,6,10,0.88)'
+  g.fillStyle = 'rgba(28,6,10,0.88)'
+  g.lineWidth = 15 * s
+  diamond(50, 78)
+  g.stroke()
+  diamond(15, 24)
+  g.fill()
+  for (const [dx, dy] of [
+    [0, -1],
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+  ]) {
+    const bx = cx + dx * 66 * s
+    const by = cy + dy * 96 * s
+    g.beginPath()
+    g.moveTo(bx - dy * 13 * s, by - dx * 13 * s)
+    g.lineTo(bx + dy * 13 * s, by + dx * 13 * s)
+    g.lineTo(bx + dx * 30 * s, by + dy * 40 * s)
+    g.closePath()
+    g.fill()
+  }
 }
 
 /** The canvas "painted by hand": warm reds with long soft strokes, light ridges, big stitches, patches and a trimmed hem */
@@ -448,41 +482,7 @@ function canvasTexture() {
   patch(pw * 7.4, roofBottom - 210, 56, '#5a3420', 25)
 
   // The clan's black mark on the panels beside the doorway and at the back: a diamond with an eye and spikes
-  for (const p of [1, 3, 5, 8]) {
-    const cx = (p + 0.5) * pw
-    const cy = roofBottom - (p === 5 ? 290 : 190)
-    const s = p === 5 ? 0.6 : 1
-    const diamond = (rx: number, ry: number) => {
-      g.beginPath()
-      g.moveTo(cx, cy - ry * s)
-      g.lineTo(cx + rx * s, cy)
-      g.lineTo(cx, cy + ry * s)
-      g.lineTo(cx - rx * s, cy)
-      g.closePath()
-    }
-    g.strokeStyle = 'rgba(28,6,10,0.88)'
-    g.fillStyle = 'rgba(28,6,10,0.88)'
-    g.lineWidth = 15 * s
-    diamond(50, 78)
-    g.stroke()
-    diamond(15, 24)
-    g.fill()
-    for (const [dx, dy] of [
-      [0, -1],
-      [0, 1],
-      [-1, 0],
-      [1, 0],
-    ]) {
-      const bx = cx + dx * 66 * s
-      const by = cy + dy * 96 * s
-      g.beginPath()
-      g.moveTo(bx - dy * 13 * s, by - dx * 13 * s)
-      g.lineTo(bx + dy * 13 * s, by + dx * 13 * s)
-      g.lineTo(bx + dx * 30 * s, by + dy * 40 * s)
-      g.closePath()
-      g.fill()
-    }
-  }
+  for (const p of [1, 3, 5, 8]) clanMark(g, (p + 0.5) * pw, roofBottom - (p === 5 ? 290 : 190), p === 5 ? 0.6 : 1)
 
   // The hem: dark red tongues with a golden band where it is sewn to the roof
   const hem = g.createLinearGradient(0, roofBottom, 0, wallTop)

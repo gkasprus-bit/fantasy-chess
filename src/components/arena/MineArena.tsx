@@ -1,18 +1,20 @@
 import { asset } from '../../assetUrl'
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
+import { Environment, Lightformer } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
+  ConeGeometry,
   DoubleSide,
   Group,
   InstancedMesh,
-  Object3D,
   Matrix4,
   PointLight,
   Points,
   Quaternion,
+  SphereGeometry,
+  TorusGeometry,
   Vector3,
 } from 'three'
 import { SQUARE } from '../../game/coords'
@@ -22,6 +24,8 @@ import { Backdrop } from './Backdrop'
 import { usePbr } from './pbr'
 import { makeRock } from './rock'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { Glowing, Painted } from './painted'
+import { alongRim, rand, Sculpt, v3 } from './sculpt'
 import { dot } from '../Effects'
 
 /**
@@ -64,8 +68,8 @@ function Chain({ from, to }: { from: [number, number, number]; to: [number, numb
 
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]} castShadow>
-      <torusGeometry args={[0.26, 0.085, 10, 16]} />
-      <meshStandardMaterial normalMap={rust.normalMap} roughnessMap={rust.roughnessMap} color="#7a5642" metalness={0.55} />
+      <torusGeometry args={[0.28, 0.105, 6, 12]} />
+      <meshStandardMaterial normalMap={rust.normalMap} roughnessMap={rust.roughnessMap} color="#94705a" metalness={0.5} />
     </instancedMesh>
   )
 }
@@ -132,96 +136,76 @@ function Particles({ kind }: { kind: 'dust' | 'embers' }) {
   )
 }
 
+const GOLD: [string, string] = ['#7a4a1c', '#e8b04a']
+const IRON: [string, string] = ['#3a322f', '#9a8576']
+const GRANITE: [string, string] = ['#54483f', '#a08e7c']
+
+/** A cluster of pointed crystals growing around `dir` */
+function crystals(glow: Sculpt, at: Vector3, dir: Vector3, size: number, colors: [string, string], seed: number) {
+  for (let i = 0; i < 6; i++) {
+    const d = dir.clone().add(v3((rand(seed + i) - 0.5) * 1.3, (rand(seed + i + 0.3) - 0.5) * 0.9, (rand(seed + i + 0.6) - 0.5) * 1.3))
+    const k = i === 0 ? 1 : 0.4 + rand(seed + i + 0.8) * 0.45
+    glow.crystal(at, i === 0 ? dir : d, size * k * 1.15, size * k * 0.19, colors)
+  }
+}
+const TEAL: [string, string] = ['#0a4a5c', '#3fd4d0']
+const AMETHYST: [string, string] = ['#30106a', '#a562f0']
+
 /**
- * Many copies of one small shape (rivets, rings), drawn in one go instead of one by one.
- * `spots` are positions; `rotation` is the same for all copies.
+ * The dwarves' stonework on the hanging rock: a border of cut blocks with golden inlays (open where the
+ * bridges come in), forged anchors holding the chains, lantern pillars at the bridges, and crystals.
  */
-export function Copies({ spots, rotation = [0, 0, 0], children }: { spots: [number, number, number][]; rotation?: [number, number, number]; children: ReactNode }) {
-  const mesh = useRef<InstancedMesh>(null)
-  useLayoutEffect(() => {
-    const m = mesh.current
-    if (!m) return
-    const o = new Object3D()
-    spots.forEach((p, i) => {
-      o.position.set(...p)
-      o.rotation.set(...rotation)
-      o.updateMatrix()
-      m.setMatrixAt(i, o.matrix)
+function stoneworkGeometries(corners: { x: number; z: number }[]) {
+  const s = new Sculpt()
+  const glow = new Sculpt()
+  alongRim(0.55, 1.3, (x, z, length, along, i) => {
+    const flat = along === 'x'
+    s.block(flat ? [length - 0.03, 0.27, 0.54] : [0.54, 0.27, length - 0.03], [x, 0.11, z], i % 2 ? '#8a7a6a' : '#786a5e', { bevel: 0.06, crooked: 0.01 })
+    // A golden diamond on every other block, a golden bar on the rest
+    if (i % 2) s.block([0.24, 0.05, 0.24], [x, 0.245, z], GOLD, { grain: 'metal', turn: [0, Math.PI / 4, 0], bevel: 0.02, crooked: 0 })
+    else s.block(flat ? [length * 0.55, 0.05, 0.1] : [0.1, 0.05, length * 0.55], [x, 0.245, z], GOLD, { grain: 'metal', bevel: 0.02, crooked: 0 })
+  })
+  // Chain anchors: a granite foot, an iron plate with golden corners and fat rivets, a thick ring
+  for (const { x, z } of corners)
+    s.within([x, 0, z], 0, 1, () => {
+      s.block([1.12, 0.34, 1.12], [0, 0.14, 0], GRANITE, { bevel: 0.08 })
+      s.block([0.86, 0.2, 0.86], [0, 0.36, 0], IRON, { grain: 'metal', bevel: 0.06, crooked: 0.01 })
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) {
+          s.block([0.28, 0.24, 0.28], [a * 0.36, 0.37, b * 0.36], GOLD, { grain: 'metal', bevel: 0.05, crooked: 0.01 })
+          s.add(new SphereGeometry(0.085, 7, 5), '#ffd98a', 'plain', [a * 0.36, 0.49, b * 0.36])
+        }
+      s.add(new TorusGeometry(0.28, 0.1, 7, 14), IRON, 'metal', [0, 0.52, 0], [Math.PI / 2, 0, 0])
     })
-    m.instanceMatrix.needsUpdate = true
-  }, [spots, rotation])
-  return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, spots.length]} raycast={() => null}>
-      {children}
-    </instancedMesh>
-  )
+  // Lantern pillars on both sides of each bridge: stepped stone, golden bands, a glowing lamp under a little roof
+  for (const color of ['w', 'b'] as const)
+    for (const e of [-1, 1])
+      s.within([ENTRANCE.side[color] * (SLAB + 0.4), 0, ENTRANCE.laneZ[color] + e * (BRIDGE_WIDTH / 2 + 0.22)], 0, 1, () => {
+        s.block([0.52, 0.26, 0.52], [0, 0.1, 0], GRANITE, { bevel: 0.05 })
+        s.block([0.34, 0.7, 0.34], [0, 0.55, 0], GRANITE, { bevel: 0.05 })
+        s.block([0.42, 0.1, 0.42], [0, 0.42, 0], GOLD, { grain: 'metal', bevel: 0.03, crooked: 0 })
+        s.block([0.48, 0.12, 0.48], [0, 0.95, 0], GOLD, { grain: 'metal', bevel: 0.03, crooked: 0 })
+        for (const a of [-1, 1]) for (const b of [-1, 1]) s.bar(v3(a * 0.16, 1, b * 0.16), v3(a * 0.16, 1.32, b * 0.16), 0.03, 0.03, '#9a8576', 5, 'metal')
+        s.block([0.5, 0.1, 0.5], [0, 1.36, 0], IRON, { grain: 'metal', bevel: 0.03, crooked: 0 })
+        s.add(new ConeGeometry(0.3, 0.26, 4), GOLD, 'metal', [0, 1.53, 0], [0, Math.PI / 4, 0])
+        glow.within([ENTRANCE.side[color] * (SLAB + 0.4), 0, ENTRANCE.laneZ[color] + e * (BRIDGE_WIDTH / 2 + 0.22)], 0, 1, () => glow.block([0.24, 0.3, 0.24], [0, 1.16, 0], ['#ff8a24', '#ffd884'], { grain: 'plain', wear: 1, bevel: 0.05 }))
+      })
+  // Crystals growing out of the rock's sides
+  const out = SLAB + 0.12
+  ;[
+    [-4.2, 1],
+    [-0.6, 1],
+    [3.6, 1],
+    [-2.4, -1],
+    [2.8, -1],
+  ].forEach(([x, e], i) => crystals(glow, v3(x, -0.3, e * out), v3(0.15, 0.75, e * 0.8), 0.7 + rand(i) * 0.3, i % 2 ? AMETHYST : TEAL, i * 10))
+  ;[
+    [0.5, 1],
+    [3.2, -1],
+    [-3.6, -1],
+  ].forEach(([z, e], i) => crystals(glow, v3(e * out, -0.3, z), v3(e * 0.8, 0.75, 0.15), 0.7 + rand(i + 9) * 0.3, i % 2 ? TEAL : AMETHYST, i * 10 + 70))
+  return { stone: s.build(), glow: glow.build() }
 }
-
-/**
- * The raised stone border around the carved board, with an opening on each side where a
- * bridge comes in (so the marching pieces don't walk through it).
- */
-export function CarvedRim() {
-  const maps = usePbr('Rock030', [2, 0.3])
-  const width = 0.55
-  const inner = HALF + 0.03
-  const mid = inner + width / 2
-  const gap = 1.9
-  const parts = useMemo(() => {
-    const out: { x: number; z: number; w: number; d: number }[] = []
-    // Front and back: whole bars (corners included)
-    for (const sz of [-1, 1]) out.push({ x: 0, z: sz * mid, w: 2 * (inner + width), d: width })
-    // Left and right: split around the bridge opening
-    for (const color of ['w', 'b'] as const) {
-      const sx = ENTRANCE.side[color]
-      const lane = ENTRANCE.laneZ[color]
-      const pieces: [number, number][] = [
-        [-inner, lane - gap / 2],
-        [lane + gap / 2, inner],
-      ]
-      for (const [from, to] of pieces) if (to - from > 0.05) out.push({ x: sx * mid, z: (from + to) / 2, w: width, d: to - from })
-    }
-    return out
-  }, [inner, mid])
-  return (
-    <>
-      {parts.map((p, i) => (
-        <RoundedBox key={i} args={[p.w, 0.26, p.d]} radius={0.06} smoothness={2} position={[p.x, 0.12, p.z]} castShadow receiveShadow>
-          <meshStandardMaterial {...maps} color="#8c7d70" roughness={1} />
-        </RoundedBox>
-      ))}
-    </>
-  )
-}
-
-/** Iron anchors set into the rock's corners, where the chains hold it (with rivets and a ring on top). */
-function CornerBlocks({ corners }: { corners: { x: number; z: number }[] }) {
-  const iron = usePbr('Metal064', [1, 1])
-  const rivets = useMemo(
-    () => corners.flatMap(({ x, z }) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * 0.3, 0.33, z + b * 0.3] as [number, number, number]))),
-    [corners],
-  )
-  const rings = useMemo(() => corners.map(({ x, z }) => [x, 0.42, z] as [number, number, number]), [corners])
-  return (
-    <>
-      {corners.map(({ x, z }, i) => (
-        <mesh key={i} position={[x, 0.18, z]} castShadow receiveShadow>
-          <boxGeometry args={[0.85, 0.3, 0.85]} />
-          <meshStandardMaterial normalMap={iron.normalMap} roughnessMap={iron.roughnessMap} color="#76594a" metalness={0.65} />
-        </mesh>
-      ))}
-      <Copies spots={rivets}>
-        <sphereGeometry args={[0.09, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#5e463a" metalness={0.85} roughness={0.4} />
-      </Copies>
-      <Copies spots={rings} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.3, 0.1, 10, 18]} />
-        <meshStandardMaterial color="#6e5446" metalness={0.8} roughness={0.5} />
-      </Copies>
-    </>
-  )
-}
-
 
 /** The depth under the board: a glow far below and layers of glowing mist, so the abyss looks deep. */
 function Abyss() {
@@ -274,23 +258,9 @@ function Bridge({ side, z }: { side: number; z: number }) {
     return merged
   }, [side, z])
   return (
-    <group>
-      <mesh geometry={slabs} receiveShadow>
-        <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#9a8877" flatShading roughness={1} envMapIntensity={0.5} side={DoubleSide} />
-      </mesh>
-      {/* Two small stone pillars with glowing lanterns where the bridge meets the board */}
-      {[-1, 1].map((e) => (
-        <group key={e} position={[side * (SLAB + 0.35), 0, z + e * (BRIDGE_WIDTH / 2 + 0.05)]}>
-          <RoundedBox args={[0.26, 0.85, 0.26]} radius={0.05} smoothness={2} position={[0, 0.42, 0]} castShadow>
-            <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#8c7d70" roughness={1} />
-          </RoundedBox>
-          <mesh position={[0, 0.95, 0]}>
-            <boxGeometry args={[0.18, 0.22, 0.18]} />
-            <meshStandardMaterial color="#ffb45a" emissive="#ff9a35" emissiveIntensity={3} toneMapped={false} />
-          </mesh>
-        </group>
-      ))}
-    </group>
+    <mesh geometry={slabs} receiveShadow>
+      <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#9a8877" flatShading roughness={1} envMapIntensity={0.5} side={DoubleSide} />
+    </mesh>
   )
 }
 
@@ -319,6 +289,7 @@ export function MinePlatform() {
       })),
     [corner],
   )
+  const work = useMemo(() => stoneworkGeometries(chains), [chains])
 
   return (
     <>
@@ -327,10 +298,10 @@ export function MinePlatform() {
         {/* Fully matt rock, drawn from both sides (some faces of the generated shape face inwards) */}
         <meshStandardMaterial map={rockMaps.map} normalMap={rockMaps.normalMap} color="#9a8877" flatShading roughness={1} metalness={0} envMapIntensity={0.5} side={DoubleSide} />
       </mesh>
-      <CarvedRim />
-      <CornerBlocks corners={chains} />
+      <Painted geometry={work.stone} />
+      <Glowing geometry={work.glow} strength={1} />
       {chains.map((c, i) => (
-        <Chain key={i} from={[c.x, 0.42, c.z]} to={c.to} />
+        <Chain key={i} from={[c.x, 0.5, c.z]} to={c.to} />
       ))}
       {/* The bridges the armies march in over: White's on the left, Black's on the right */}
       <Bridge side={ENTRANCE.side.w} z={ENTRANCE.laneZ.w} />
@@ -349,7 +320,13 @@ function FloatingRocks() {
         { seed: 23, half: 0.6, depth: 1.0, pos: [11, -0.6, -6.5] },
         { seed: 37, half: 1.2, depth: 1.9, pos: [9.5, -3.5, 5.5] },
         { seed: 41, half: 0.5, depth: 0.8, pos: [-8.5, 0.8, 7.5] },
-      ].map((r) => ({ ...r, geometry: makeRock(r.seed, r.half, r.depth, 20) })),
+      ].map((r, i) => {
+        // Each rock carries a cluster of crystals
+        const glow = new Sculpt()
+        crystals(glow, v3(r.half * 0.2, -0.05, 0), v3(0.15, 1, 0.1), r.half * 1.1, i % 2 ? AMETHYST : TEAL, r.seed)
+        crystals(glow, v3(-r.half * 0.75, -0.2, r.half * 0.3), v3(-1, 0.5, 0.4), r.half * 0.7, i % 2 ? AMETHYST : TEAL, r.seed + 7)
+        return { ...r, geometry: makeRock(r.seed, r.half, r.depth, 20), crystals: glow.build() }
+      }),
     [],
   )
   const group = useRef<Group>(null)
@@ -365,9 +342,12 @@ function FloatingRocks() {
   return (
     <group ref={group}>
       {rocks.map((r, i) => (
-        <mesh key={i} geometry={r.geometry} position={r.pos as [number, number, number]}>
-          <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#8f8174" flatShading roughness={1} envMapIntensity={0.3} side={DoubleSide} />
-        </mesh>
+        <group key={i} position={r.pos as [number, number, number]}>
+          <mesh geometry={r.geometry}>
+            <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#8f8174" flatShading roughness={1} envMapIntensity={0.3} side={DoubleSide} />
+          </mesh>
+          <Glowing geometry={r.crystals} strength={1} />
+        </group>
       ))}
     </group>
   )
@@ -406,7 +386,6 @@ export function MineArena() {
       <Backdrop url={asset('/arenas/kopalnia-panorama.jpg')} radius={34} y={-12} brightness={0.85} />
       <Abyss />
       <FloatingRocks />
-
 
       {/* Lights of the lanterns and crystals in the picture, so they also light the board */}
       <LanternLight position={[-9, 2, -6]} seed={1} />

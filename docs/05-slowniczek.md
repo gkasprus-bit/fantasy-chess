@@ -96,3 +96,5 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Roszada** | Ruch króla o dwa pola w stronę wieży, a wieża przeskakuje obok niego. W grze: kliknij króla, potem pole docelowe króla albo swoją wieżę. |
 | **Przeciąganie (drag)** | Przytrzymanie figury palcem i przesunięcie jej na inne pole. Puszczenie na dozwolonym polu wykonuje ruch. |
 | **Pamięć przeglądarki (localStorage)** | Mały schowek strony na telefonie. Zostaje po zamknięciu strony. Trzymamy w nim ustawienia i niedokończoną partię offline. |
+| **Trójkąty (w grafice 3D)** | Każdy model 3D składa się z małych trójkątów. Im ich więcej, tym ładniej, ale tym ciężej dla telefonu. |
+| **FPS (klatki na sekundę)** | Ile razy na sekundę gra rysuje obraz. 60 to pełna płynność, poniżej 30 widać przycinanie. |

@@ -4,6 +4,23 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: wszystkie areny w stylu nowych namiotów
+
+- Autor: „wyszło zajebiście, teraz dostosuj każdy model tak jak ten”. Przebudowane wszystkie rzeczy zrobione w kodzie
+  na czterech arenach (bez Meshy, bez kredytów). Figury (modele z Meshy) się nie zmieniły.
+- **Obóz orków:** palisada z grubych pali z linami i czaszkami, bramy-wieże z ogniem i rogatą czaszką, rzeźbione totemy,
+  wiszące sztandary ze znakiem klanu, ogniska, skrzynie, beczki, stojaki z bronią, podest z bali z kłami.
+- **Cmentarz:** cztery rodzaje grobów, powykręcane drzewa z latarniami, krypty z bloków z dachem z łupku i zielonym ogniem,
+  płot ze słupami, ołtarz ze schodami i świecami, ścieżki z płyt.
+- **Kopalnia:** obramowanie ze złotymi wstawkami, kute kotwice łańcuchów, latarnie przy mostach, kryształy.
+- **Zamek elfów:** kolumny z kolcami i kryształem, portale z cierniami i klejnotami, balustrada z półksiężycami,
+  misy z fioletowym ogniem, dywany.
+- **Wspólne narzędzia:** `src/components/arena/sculpt.ts` (bryły: bale, bloki, rogi, czaszki, kamienie, kryształy) i
+  `painted.tsx` (malowana tekstura, rysunkowy ogień, wiele kopii naraz). Nowe rzeczy na arenach budować tymi narzędziami.
+- Sprawdzone: wejście armii na każdej arenie, ruchy i bicie w oknie wielkości telefonu, płynność na komputerze 56–60 FPS.
+  Najcięższa jest arena orków. **Na prawdziwym telefonie nie mierzone.**
+- Program `gh` (wysyłanie na GitHuba) przeniesiony na stałe do `~/.local/bin/gh`.
+
 ## 2026-12-25: nowe namioty orków
 
 - Autor: namioty „za bardzo kwadratowe”, mają być bardziej w stylu dużych gier fantasy. Zrobione od nowa w kodzie
