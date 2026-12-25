@@ -15,7 +15,7 @@ niebo jest **namalowane w kodzie** (`paintedSky`: kolory, poświata, gwiazdy, sy
 ## Zamek mrocznych elfów (`src/components/arena/ElfArena.tsx`)
 - Plansza z **białego i fioletowo-czarnego kamienia** (połysk), na podwyższeniu z czarnego marmuru
   ze srebrną obwódką, **kryształowe kosze** w rogach.
-- Taras z czarnego marmuru z **balustradą**, 6 smukłych **kolumn ze świecącymi kryształami**, za tarasem
+- Taras z fioletowych płyt ze srebrem (od 2026-12-25; posągi, fontanna, drzewa i lampy są w `ElfProps.tsx`) z **balustradą**, 6 smukłych **kolumn ze świecącymi kryształami**, za tarasem
   **wieże zamku** z fioletowymi oknami, latające fioletowe iskierki. Noc z dużym księżycem.
 - Armie **wyłaniają się z dwóch portali** (srebrny pierścień z wirującym fioletowym światłem): figura rośnie z niczego.
 - Muzyka: chór, harfa i flet (`castle`).
