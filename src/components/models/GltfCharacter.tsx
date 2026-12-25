@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import { AnimationClip, Box3, Color, Group, LoopOnce, LoopRepeat, Mesh, MeshStandardMaterial, Object3D, Vector3, VectorKeyframeTrack } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -7,7 +8,9 @@ import type { Attachment as AttachmentSpec } from '../../game/models'
 import { Attachment } from './Attachment'
 import { limitBrightness } from './limitBrightness'
 import { retargetClips } from './retarget'
-import { TIME_SCALE } from '../../game/time'
+import { addWounds, noWounds } from './wounds'
+import type { Blood } from '../../game/races'
+import { now as gameNow, TIME_SCALE } from '../../game/time'
 
 /**
  * How animation clip names are recognised (names differ between Meshy, Mixamo, etc.).
@@ -92,6 +95,9 @@ type Props = {
   onSupported?: (phases: Set<Phase>) => void
   /** Another character's file to take the missing animations from (same kind of skeleton) */
   borrow?: string
+  /** The moment (game time) the figure is struck: from then on blood stains spread over its body */
+  hurtAt?: number
+  blood?: Blood
 }
 
 /**
@@ -99,7 +105,7 @@ type Props = {
  * skeleton, so every piece can play its own animation. The model is scaled to the
  * given height and stood on the ground, centred on its square.
  */
-export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, attachments, onSupported, borrow }: Props) {
+export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, attachments, onSupported, borrow, hurtAt, blood }: Props) {
   const { scene, animations: own } = useGLTF(url)
   // The donor file (the same file again if nothing is borrowed: loaded once, costs nothing)
   const donor = useGLTF(borrow ?? url)
@@ -116,6 +122,15 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
   }, [own, borrow, donor, scene, url])
   useMemo(() => removeRootMotion(animations, scene), [animations, scene])
 
+  const wounds = useMemo(noWounds, [])
+  useFrame(() => {
+    const t = hurtAt === undefined ? 0 : Math.min(1, Math.max(0, (gameNow() - hurtAt) / 450))
+    wounds.amount.value = 1 - (1 - t) ** 2
+    if (!t || !blood) return
+    wounds.color.value.set(blood.color)
+    wounds.glow.value = blood.glow
+  })
+
   const { object, scale, offset, modelHeight, boneScales } = useMemo(() => {
     const object = cloneSkinned(scene)
     const tintColor = tint ? new Color(tint) : null
@@ -129,6 +144,7 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
         const material = mesh.material.clone()
         if (tintColor) material.color.multiply(tintColor)
         limitBrightness(material)
+        addWounds(material, mesh.geometry, wounds)
         mesh.material = material
       }
     })
@@ -146,7 +162,7 @@ export function GltfCharacter({ url, height, phase, phaseSeconds, speed, tint, a
       if (bone) boneScales.set(spec.bone, bone.getWorldScale(new Vector3()).x)
     }
     return { object, scale, offset, modelHeight: size.y, boneScales }
-  }, [scene, height, tint, attachments])
+  }, [scene, height, tint, attachments, wounds])
 
   const { actions, names, mixer } = useAnimations(animations, root)
   mixer.timeScale = TIME_SCALE

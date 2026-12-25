@@ -81,6 +81,7 @@ Wszystko zrobione w kodzie, **bez plików z internetu** (w 100% nasze):
 |---|---|---|
 | początek ataku | | świst zamachu |
 | trafienie | błysk i iskry (zawsze na wierzchu) | metaliczny brzęk |
+| trafienie (od 2026-12-25) | krew: krople, ślady na ciele, kałuża | mokry plusk |
 | ofiara upada | pył przy ziemi | głuche tąpnięcie |
 | ofiara znika | obłok | „puf” |
 | wejście na pole | | krok |

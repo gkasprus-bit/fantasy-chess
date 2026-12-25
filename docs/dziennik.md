@@ -4,6 +4,21 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: trafione postacie krwawią
+
+- Autor: postacie mają krwawić, gdy dostają obrażenia. Zrobione w kodzie (bez Meshy, bez kredytów), dla wszystkich figur:
+  - krople tryskają z rany w stronę, w którą poszedł cios, potem jeszcze trzy słabsze razy, gdy postać pada;
+  - na ciele pojawiają się krwawe ślady (`src/components/models/wounds.ts`);
+  - na planszy zostają plamy i kałuża, znikają po ok. 5 sekundach (`src/components/Blood.tsx`);
+  - cichy, mokry dźwięk przy trafieniu.
+- **Kolory** (`blood` w `src/game/races.ts`, wyjątki w `models.ts`): krasnoludy, orkowie i elfy ciemnoczerwona, nieumarli
+  zielona maź, golem krasnoludów roztopiona skała, obsydianowy strażnik elfów fioletowa magia.
+- Ofiara leży 0,25 s dłużej, a atakujący czeka obok, zanim wejdzie na pole. Iskier jest mniej, żeby nie zasłaniały krwi.
+- Przy animacjach wyłączonych krew też jest (krótki rozbryzg i plama).
+- Sprawdzone na komputerze: bicie w walce wręcz i z łuku, golemy, animacje wyłączone, okno wielkości telefonu; podczas
+  bicia ponad 110 FPS. **Na prawdziwym telefonie nie mierzone.**
+- **Do pamiętania przy wydaniu:** krew podnosi kategorię wiekową w sklepach (ankieta wiekowa). Można dodać wyłącznik krwi.
+
 ## 2026-12-25: więcej ozdób i światła u nieumarłych i mrocznych elfów
 
 - Autor: te dwie areny wydawały się puste i ciemne. Wszystko nowe zrobione w kodzie (bez Meshy, bez kredytów).

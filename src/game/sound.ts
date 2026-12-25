@@ -140,6 +140,27 @@ function step(c: AudioContext, out: AudioNode, level = 1) {
   osc.stop(c.currentTime + 0.1)
 }
 
+/** A wet splash: a short low squelch and a few drops hitting the stone */
+function splash(c: AudioContext, out: AudioNode) {
+  const src = noiseSource(c, 0.3)
+  const lp = filter(c, 'lowpass', 1500, 4)
+  lp.frequency.exponentialRampToValueAtTime(260, c.currentTime + 0.2)
+  src.connect(lp).connect(envelope(c, 0.3, 0.008, 0.2, out))
+  for (let i = 0; i < 4; i++) {
+    const at = c.currentTime + 0.28 + i * 0.07 + Math.random() * 0.05
+    const osc = c.createOscillator()
+    const g = c.createGain()
+    osc.frequency.setValueAtTime(420 + Math.random() * 300, at)
+    osc.frequency.exponentialRampToValueAtTime(900 + Math.random() * 400, at + 0.04)
+    g.gain.setValueAtTime(0.0001, c.currentTime)
+    g.gain.setValueAtTime(0.035, at)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05)
+    osc.connect(g).connect(out)
+    osc.start(at)
+    osc.stop(at + 0.06)
+  }
+}
+
 export function playSound(kind: EffectKind) {
   const c = audio()
   if (!c) return
@@ -157,6 +178,8 @@ export function playSound(kind: EffectKind) {
       return step(c, out)
     case 'landing':
       return step(c, out, 2)
+    case 'blood':
+      return splash(c, out)
   }
 }
 

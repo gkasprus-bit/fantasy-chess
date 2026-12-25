@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
-import { characterModel } from '../game/models'
+import { bloodOf, characterModel } from '../game/models'
 import { isActive, poseAt, type Phase } from '../game/choreography'
 import { now as gameNow, TIME_SCALE } from '../game/time'
 import { DwarfPawn } from './models/DwarfPawn'
@@ -131,7 +131,7 @@ export function Piece({ piece, race, lifted, onClick, onPointerDown }: Props) {
         {model ? (
           // While the GLB file loads, the dwarf built from shapes stands in.
           <Suspense fallback={<DwarfPawn color={piece.color} />}>
-            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} speed={anim.speed} tint={team.tint} attachments={model.attachments} onSupported={onSupported} borrow={model.borrow} />
+            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} speed={anim.speed} tint={team.tint} attachments={model.attachments} onSupported={onSupported} borrow={model.borrow} hurtAt={piece.dying?.hit} blood={bloodOf(race.id, piece.type)} />
           </Suspense>
         ) : (
           <group position={[0, -0.1, 0]}>

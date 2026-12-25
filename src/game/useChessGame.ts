@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js'
 import { planCapture, planEntrance, planMove, type Dying, type EntranceStyle, type Motion } from './choreography'
 import { now as gameNow, TIME_SCALE } from './time'
-import { effectsForMotion, instantCaptureEffects, type EffectEvent } from './effects'
-import { characterModel } from './models'
+import { effectsForMotion, instantCaptureEffects, type EffectEvent, type Victim } from './effects'
+import { bloodOf, characterModel } from './models'
 import type { RaceId } from './races'
 
 /** One piece on the board. The id stays the same for the whole game, so the 3D figure can walk between squares. */
@@ -161,11 +161,13 @@ export function useChessGame(
         const id = result.victimId
         timers.current.push(window.setTimeout(() => setPieces((cur) => cur.filter((p) => p.id !== id)), result.duration / TIME_SCALE))
       }
+      const foe = racesRef.current?.[move.color === 'w' ? 'b' : 'w']
+      const victim: Victim | undefined = move.captured && foe ? { height: characterModel(foe, move.captured)?.height ?? 1, blood: bloodOf(foe, move.captured) } : undefined
       const newEffects =
         result.duration > 0
-          ? result.pieces.flatMap((p) => (p.motion && p.motion.start === now ? effectsForMotion(p.motion) : []))
+          ? result.pieces.flatMap((p) => (p.motion && p.motion.start === now ? effectsForMotion(p.motion, victim) : []))
           : move.captured
-            ? instantCaptureEffects(move.to, now)
+            ? instantCaptureEffects(move.to, now, victim)
             : []
       setEffects((prev) => [...prev.filter((e) => e.at > now - 3000), ...newEffects])
       setLastMove({ from: move.from, to: move.to })

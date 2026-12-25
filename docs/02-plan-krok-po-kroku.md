@@ -73,6 +73,7 @@ Cel: gra pilnuje zasad, zanim zajmiemy się wyglądem.
 - [x] Prawdziwe animacje krasnoluda z Meshy: spoczynek, chód, atak, śmierć (brak „trafienia”)
 - [x] Usunięte podstawki i okręgi; czarne postacie są przyciemnione
 - [x] Iskry, pył i dźwięki przy biciu (2026-12-15), przycisk „Dźwięk: wł./wył.”
+- [x] Trafione postacie krwawią (2026-12-25)
 
 ## Etap 4: Gra z komputerem
 

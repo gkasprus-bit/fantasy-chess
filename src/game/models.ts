@@ -1,6 +1,6 @@
 import { asset } from '../assetUrl'
 import type { PieceSymbol } from 'chess.js'
-import type { RaceId } from './races'
+import { RACES, type Blood, type RaceId } from './races'
 
 /** An item (weapon, shield) held by a character, attached to one of its bones. */
 export type Attachment = {
@@ -32,6 +32,8 @@ export type CharacterModel = {
    * walk: it borrows standing, attacking, getting hit and dying). See components/models/retarget.ts.
    */
   borrow?: string
+  /** Bleeds something else than the rest of its race (stone golems) */
+  blood?: Blood
 }
 
 const DWARF_AXE = asset('/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb')
@@ -85,6 +87,8 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     r: {
       url: asset('/models/Meshy_AI_Dwarf_Rook_Golem_Rigged_20261215_animate.glb'),
       height: 1.05,
+      // Living stone: molten rock instead of blood
+      blood: { color: '#ff5a10', glow: 1.2 },
       // Standing, getting hit and dying: from the orc rook
       borrow: asset('/models/orki-wieza.glb'),
     },
@@ -148,13 +152,16 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       attachments: [{ url: ELF_BOW, bone: 'mixamorigLeftHand', size: 0.75, grip: [0, 0, 0], position: [0, 8, 3], rotation: [90, 90, 0] }],
     },
     // Made by Claude through the Meshy API, each with its own kind of attack (several variants)
-    r: { url: asset('/models/elfy-wieza.glb'), height: 1.0 },
+    // The rook is a living obsidian statue: liquid magic instead of blood
+    r: { url: asset('/models/elfy-wieza.glb'), height: 1.0, blood: { color: '#a030ff', glow: 1 } },
     n: { url: asset('/models/elfy-skoczek.glb'), height: 1.05 },
     b: { url: asset('/models/elfy-goniec.glb'), height: 1.05 },
     q: { url: asset('/models/elfy-hetman.glb'), height: 1.15 },
     k: { url: asset('/models/elfy-krol.glb'), height: 1.3 },
   },
 }
+
+export const bloodOf = (race: RaceId, type: PieceSymbol): Blood => characterModel(race, type)?.blood ?? RACES[race].blood
 
 export function characterModel(race: RaceId, type: PieceSymbol): CharacterModel | undefined {
   return CHARACTER_MODELS[race]?.[type]

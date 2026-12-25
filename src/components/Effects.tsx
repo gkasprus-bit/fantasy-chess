@@ -4,6 +4,7 @@ import { AdditiveBlending, BufferAttribute, CanvasTexture, Group, NormalBlending
 import type { EffectEvent, EffectKind } from '../game/effects'
 import { playSound } from '../game/sound'
 import { now as gameNow, TIME_SCALE } from '../game/time'
+import { bleedEnd, BloodSplash, type Bleed } from './Blood'
 
 /** How each particle effect looks and behaves. */
 type BurstStyle = {
@@ -22,9 +23,11 @@ type BurstStyle = {
 }
 
 const STYLES: Partial<Record<EffectKind, BurstStyle>> = {
-  sparks: { count: 60, life: 0.6, color: '#ffd27a', additive: true, speed: [0.7, 1.9], lift: 0.8, gravity: -4, size: [0.2, 0.07], opacity: 1 },
+  sparks: { count: 34, life: 0.6, color: '#ffd27a', additive: true, speed: [0.7, 1.9], lift: 0.8, gravity: -4, size: [0.2, 0.07], opacity: 1 },
   dust: { count: 34, life: 1.2, color: '#c9b597', additive: false, speed: [0.5, 1.1], lift: 0.35, gravity: 0, size: [0.4, 0.85], opacity: 0.8 },
   poof: { count: 44, life: 1.4, color: '#e2d7c2', additive: false, speed: [0.3, 0.8], lift: 1.3, gravity: 0.3, size: [0.45, 0.95], opacity: 0.85 },
+  // A fine mist around the wound (its colour comes from the figure's blood)
+  blood: { count: 20, life: 0.5, color: '#a30a0a', additive: false, speed: [0.3, 1.2], lift: 0.5, gravity: -1.5, size: [0.16, 0.42], opacity: 0.6 },
   landing: { count: 16, life: 0.8, color: '#b8a184', additive: false, speed: [0.3, 0.8], lift: 0.15, gravity: 0, size: [0.18, 0.4], opacity: 0.55 },
 }
 
@@ -166,6 +169,7 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
   const fired = useRef(new Set<number>())
   const [bursts, setBursts] = useState<Burst[]>([])
   const [flights, setFlights] = useState<Flight[]>([])
+  const [bleeds, setBleeds] = useState<Bleed[]>([])
 
   useFrame(() => {
     const now = gameNow()
@@ -173,6 +177,7 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
     if (!due.length) return
     const fresh: Burst[] = []
     const launched: Flight[] = []
+    const wounded: Bleed[] = []
     for (const e of due) {
       fired.current.add(e.id)
       // Skip effects that are long overdue (e.g. the tab was in the background).
@@ -180,16 +185,22 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
       if (sound) playSound(e.kind)
       if (e.kind === 'arrow' && e.to && e.until) launched.push({ id: e.id, from: [e.x, e.y, e.z], to: e.to, at: e.at, until: e.until })
       const style = STYLES[e.kind]
-      if (style) fresh.push({ id: e.id, style, x: e.x, y: e.y, z: e.z, born: now })
+      if (e.kind === 'blood' && e.blood && e.dir && e.until) wounded.push({ id: e.id, x: e.x, y: e.y, z: e.z, dir: e.dir, blood: e.blood, born: e.at, until: e.until })
+      if (style) fresh.push({ id: e.id, style: e.blood ? { ...style, color: e.blood.color } : style, x: e.x, y: e.y, z: e.z, born: now })
     }
     setBursts((prev) => [...prev.filter((b) => now - b.born < b.style.life * 1000), ...fresh])
     setFlights((prev) => [...prev.filter((f) => now < f.until + 200), ...launched])
+    setBleeds((prev) => [...prev.filter((b) => now < bleedEnd(b)), ...wounded])
   })
 
   return (
     <>
       {bursts.map((b) => (
         <BurstPoints key={b.id} burst={b} />
+      ))}
+      <BloodSplash />
+      {bleeds.map((b) => (
+        <BloodSplash key={b.id} bleed={b} />
       ))}
       {flights.map((f) => (
         <Arrow key={f.id} flight={f} />

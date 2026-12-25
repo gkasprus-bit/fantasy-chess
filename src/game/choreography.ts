@@ -28,7 +28,7 @@ const TIMING = {
   /** From the start of the attack to the blow landing */
   hitAfter: 1.2,
   /** From the blow to the body starting to vanish */
-  vanishAfterHit: 0.85,
+  vanishAfterHit: 1.1,
   /** How long the body takes to vanish */
   vanish: 0.4,
   /** Pause between the attack and stepping onto the square */
@@ -134,8 +134,8 @@ export function planCapture(
   const attackEnd = approachEnd + (ranged ? TIMING.shot : TIMING.attack) * s
   const vanishStart = hit + TIMING.vanishAfterHit * s
   const vanishEnd = vanishStart + TIMING.vanish * s
-  // An archer would walk through the falling victim, so it waits until the body starts to vanish.
-  const stepStart = Math.max(attackEnd, ranged ? vanishStart : 0) + TIMING.pause * s
+  // Nobody walks through the falling victim: the attacker waits until the body is (almost) starting to vanish.
+  const stepStart = Math.max(attackEnd, vanishStart - (ranged ? 0 : 0.35 * s)) + TIMING.pause * s
   const stepEnd = stepStart + walkMs(Math.hypot(tx - px, tz - pz), factor)
   const times: CaptureTimes = { approachEnd, release, hit, attackEnd, stepStart, stepEnd, vanishStart, vanishEnd }
   return {
