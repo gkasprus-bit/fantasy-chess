@@ -216,6 +216,8 @@ Export: one GLB file with the model, the skeleton and all animations.
 
 ## Broń (Text to 3D, bez rigu, tekstura 1024, potem Remesh ok. 1 500)
 
+> **Już niepotrzebne (2026-12-25):** broń jest zrobiona w kodzie, patrz [22-bron-obrazenia-styl.md](22-bron-obrazenia-styl.md).
+
 Wieża i koń skoczka walczą bez broni.
 
 - **Pionek:** krótka zakrzywiona szabla

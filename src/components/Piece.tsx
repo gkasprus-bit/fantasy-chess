@@ -1,9 +1,10 @@
-import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { PieceState } from '../game/useChessGame'
 import { squareToPosition } from '../game/coords'
 import { TEAM, type Race } from '../game/races'
+import { ARMAMENTS, strikeOf } from '../game/weapons'
 import { bloodOf, characterModel } from '../game/models'
 import { isActive, poseAt, type Phase } from '../game/choreography'
 import { now as gameNow, TIME_SCALE } from '../game/time'
@@ -44,6 +45,11 @@ export function Piece({ piece, race, lifted, onClick, onPointerDown }: Props) {
   const material = <meshStandardMaterial color={team.main} metalness={0.2} roughness={0.5} />
   const accent = <meshStandardMaterial color={race.accent} metalness={0.8} roughness={0.3} />
   const model = characterModel(race.id, piece.type)
+
+  const own = strikeOf(race.id, piece.type)
+  // When its attack begins, lands (or the arrow or spell flies off) and ends
+  const attack = piece.motion?.kind === 'capture' ? piece.motion.times : null
+  const blow = useMemo(() => (attack ? { start: attack.approachEnd, hit: attack.release, end: attack.attackEnd } : undefined), [attack])
 
   const ref = useRef<Group>(null)
   const body = useRef<Group>(null)
@@ -99,6 +105,14 @@ export function Piece({ piece, race, lifted, onClick, onPointerDown }: Props) {
         b.position.y = Math.abs(step) * 0.09 * h
         b.rotation.x += step * 0.09
         b.rotation.z = Math.sin(t * Math.PI * 2.25) * 0.05
+      } else if (pose.phase === 'attack' && blow) {
+        // Crouches back, then leaps at the enemy and lands with the blow
+        const back = Math.min(1, Math.max(0, (now - blow.start) / ((blow.hit - blow.start) * 0.7)))
+        const leap = Math.min(1, Math.max(0, (now - blow.hit + (blow.hit - blow.start) * 0.24) / ((blow.hit - blow.start) * 0.28)))
+        const home = Math.min(1, Math.max(0, (now - blow.hit) / (blow.end - blow.hit)))
+        b.position.z = (-0.14 * back * (1 - leap) + 0.24 * leap) * (1 - home)
+        b.position.y = Math.sin(Math.PI * leap) * 0.24 * h
+        b.rotation.x = -0.3 * back * (1 - leap) + 0.22 * leap * (1 - home)
       } else {
         b.position.y = (Math.sin(t * 2.2 + x) * 0.5 + 0.5) * 0.015 * h
         b.rotation.z = 0
@@ -131,7 +145,7 @@ export function Piece({ piece, race, lifted, onClick, onPointerDown }: Props) {
         {model ? (
           // While the GLB file loads, the dwarf built from shapes stands in.
           <Suspense fallback={<DwarfPawn color={piece.color} />}>
-            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} speed={anim.speed} tint={team.tint} attachments={model.attachments} onSupported={onSupported} borrow={model.borrow} hurtAt={piece.dying?.hit} blood={bloodOf(race.id, piece.type)} />
+            <GltfCharacter url={model.url} height={model.height} phase={anim.phase} phaseSeconds={anim.seconds} speed={anim.speed} tint={team.tint} weapons={ARMAMENTS[race.id][piece.type].weapons} chunky={model.chunky} blow={blow} trailColor={own.damage === 'magic' ? undefined : own.color} onSupported={onSupported} borrow={model.borrow} hurtAt={piece.dying?.hit} strike={piece.dying?.strike} blood={bloodOf(race.id, piece.type)} />
           </Suspense>
         ) : (
           <group position={[0, -0.1, 0]}>

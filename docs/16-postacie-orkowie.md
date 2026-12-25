@@ -22,7 +22,7 @@ wojenne malunki w kolorze ochry i czerwieni, zbroje z kutego brązu, kości, gru
 
 | Figura | Postać | Znak szachowy | Ataki (plan, warianty losowane) |
 |---|---|---|---|
-| Pionek | **Wojownik stepów** z czerwoną opaską | najmniejszy | ciosy toporem (topór do zrobienia) |
+| Pionek | **Wojownik stepów** z czerwoną opaską | najmniejszy | ciosy tasakiem |
 | Wieża | **Nosiciel wieży**: olbrzymi ork z drewnianą wieżyczką na plecach | wieżyczka z palisadą | uderzenie w ziemię, kopnięcie, cios łokciem |
 | Skoczek | **Jeździec na dziku** | wielki dzik w zbroi | skok na wroga (ruchy zwierzęce) |
 | Goniec | **Wróżbita kości** | wysokie nakrycie głowy z czaszki dzika i piór | zaklęcia (inne niż u elfów) |

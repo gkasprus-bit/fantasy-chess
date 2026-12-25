@@ -5,6 +5,7 @@ import type { EffectEvent, EffectKind } from '../game/effects'
 import { playSound } from '../game/sound'
 import { now as gameNow, TIME_SCALE } from '../game/time'
 import { bleedEnd, BloodSplash, type Bleed } from './Blood'
+import { BoltFlight, StrikeFlash, StrikeWarmUp, type Bolt, type Hit } from './Strikes'
 
 /** How each particle effect looks and behaves. */
 type BurstStyle = {
@@ -23,7 +24,13 @@ type BurstStyle = {
 }
 
 const STYLES: Partial<Record<EffectKind, BurstStyle>> = {
-  sparks: { count: 34, life: 0.6, color: '#ffd27a', additive: true, speed: [0.7, 1.9], lift: 0.8, gravity: -4, size: [0.2, 0.07], opacity: 1 },
+  // Blows: sparks off the blade, dust and grit, a few splinters, coloured embers (colours of magic come from the spell)
+  slash: { count: 22, life: 0.5, color: '#ffd27a', additive: true, speed: [0.8, 2.1], lift: 0.7, gravity: -4, size: [0.16, 0.05], opacity: 1 },
+  crush: { count: 30, life: 0.9, color: '#cdbb9f', additive: false, speed: [0.6, 1.5], lift: 0.5, gravity: -0.4, size: [0.25, 0.65], opacity: 0.75 },
+  pierce: { count: 12, life: 0.4, color: '#ffe6b0', additive: true, speed: [0.6, 1.6], lift: 0.6, gravity: -4, size: [0.13, 0.05], opacity: 1 },
+  magic: { count: 46, life: 0.95, color: '#b45cff', additive: true, speed: [0.5, 1.7], lift: 1, gravity: 0.6, size: [0.24, 0.05], opacity: 1 },
+  // Light gathering at the head of a mage's staff
+  charge: { count: 26, life: 0.75, color: '#b45cff', additive: true, speed: [0.1, 0.45], lift: 0.8, gravity: 0.5, size: [0.2, 0.06], opacity: 0.9 },
   dust: { count: 34, life: 1.2, color: '#c9b597', additive: false, speed: [0.5, 1.1], lift: 0.35, gravity: 0, size: [0.4, 0.85], opacity: 0.8 },
   poof: { count: 44, life: 1.4, color: '#e2d7c2', additive: false, speed: [0.3, 0.8], lift: 1.3, gravity: 0.3, size: [0.45, 0.95], opacity: 0.85 },
   // A fine mist around the wound (its colour comes from the figure's blood)
@@ -161,6 +168,19 @@ function Arrow({ flight }: { flight: Flight }) {
   )
 }
 
+/** One invisible dot, so the graphics card has the particles ready before the first blow (no stutter) */
+function BurstWarmUp() {
+  const spot = useMemo(() => new Float32Array([0, -0.5, 0]), [])
+  return (
+    <points frustumCulled={false} raycast={() => null}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[spot, 3]} />
+      </bufferGeometry>
+      <pointsMaterial map={dot()} size={0.001} sizeAttenuation transparent opacity={0} depthWrite={false} />
+    </points>
+  )
+}
+
 /**
  * Plays each effect at its moment: shows the particles and makes the sound.
  * Events come from the game (see game/effects.ts).
@@ -170,6 +190,8 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
   const [bursts, setBursts] = useState<Burst[]>([])
   const [flights, setFlights] = useState<Flight[]>([])
   const [bleeds, setBleeds] = useState<Bleed[]>([])
+  const [hits, setHits] = useState<Hit[]>([])
+  const [bolts, setBolts] = useState<Bolt[]>([])
 
   useFrame(() => {
     const now = gameNow()
@@ -178,18 +200,25 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
     const fresh: Burst[] = []
     const launched: Flight[] = []
     const wounded: Bleed[] = []
+    const landed: Hit[] = []
+    const cast: Bolt[] = []
     for (const e of due) {
       fired.current.add(e.id)
       // Skip effects that are long overdue (e.g. the tab was in the background).
       if (now - e.at > 500) continue
-      if (sound) playSound(e.kind)
+      if (sound) playSound(e.kind, e.strike?.power)
       if (e.kind === 'arrow' && e.to && e.until) launched.push({ id: e.id, from: [e.x, e.y, e.z], to: e.to, at: e.at, until: e.until })
+      if (e.kind === 'bolt' && e.to && e.until && e.strike) cast.push({ id: e.id, from: [e.x, e.y, e.z], to: e.to, at: e.at, until: e.until, color: e.strike.color })
+      if (e.strike && e.dir && e.kind === e.strike.damage) landed.push({ id: e.id, x: e.x, y: e.y, z: e.z, dir: e.dir, strike: e.strike, born: e.at })
       const style = STYLES[e.kind]
-      if (e.kind === 'blood' && e.blood && e.dir && e.until) wounded.push({ id: e.id, x: e.x, y: e.y, z: e.z, dir: e.dir, blood: e.blood, born: e.at, until: e.until })
-      if (style) fresh.push({ id: e.id, style: e.blood ? { ...style, color: e.blood.color } : style, x: e.x, y: e.y, z: e.z, born: now })
+      const color = e.blood?.color ?? (e.kind === 'magic' || e.kind === 'charge' ? e.strike?.color : undefined)
+      if (e.kind === 'blood' && e.blood && e.dir && e.until) wounded.push({ id: e.id, x: e.x, y: e.y, z: e.z, dir: e.dir, blood: e.blood, born: e.at, until: e.until, strike: e.strike })
+      if (style) fresh.push({ id: e.id, style: color ? { ...style, color } : style, x: e.x, y: e.y, z: e.z, born: now })
     }
     setBursts((prev) => [...prev.filter((b) => now - b.born < b.style.life * 1000), ...fresh])
     setFlights((prev) => [...prev.filter((f) => now < f.until + 200), ...launched])
+    setHits((prev) => [...prev.filter((h) => now - h.born < 2100), ...landed])
+    setBolts((prev) => [...prev.filter((b) => now < b.until + 200), ...cast])
     setBleeds((prev) => [...prev.filter((b) => now < bleedEnd(b)), ...wounded])
   })
 
@@ -199,6 +228,14 @@ export function Effects({ events, sound }: { events: EffectEvent[]; sound: boole
         <BurstPoints key={b.id} burst={b} />
       ))}
       <BloodSplash />
+      <StrikeWarmUp />
+      <BurstWarmUp />
+      {hits.map((h) => (
+        <StrikeFlash key={h.id} hit={h} />
+      ))}
+      {bolts.map((b) => (
+        <BoltFlight key={b.id} bolt={b} />
+      ))}
       {bleeds.map((b) => (
         <BloodSplash key={b.id} bleed={b} />
       ))}

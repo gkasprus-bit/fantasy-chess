@@ -172,6 +172,8 @@ Export: one GLB file with the model, the skeleton and all animations.
 
 ## Broń do zrobienia potem (Text to 3D, bez rigu, tekstura 1024, Remesh ok. 1 500)
 
+> **Już niepotrzebne (2026-12-25):** broń jest zrobiona w kodzie, patrz [22-bron-obrazenia-styl.md](22-bron-obrazenia-styl.md).
+
 - **Hetman:** młot bojowy (war hammer)
 - **Król:** ciężki młot lub berło
 - **Goniec:** kostur z runicznym kamieniem (rune staff)

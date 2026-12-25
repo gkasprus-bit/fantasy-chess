@@ -27,7 +27,7 @@ import { rand, type V3 } from './sculpt'
 
 let brush: Texture | null = null
 /** The shared brush-stroke picture, light greys that multiply the painted colours: wood, stone, metal, plain */
-function brushTexture(): Texture {
+export function brushTexture(): Texture {
   if (brush) return brush
   const S = 1024
   const C = S / 2

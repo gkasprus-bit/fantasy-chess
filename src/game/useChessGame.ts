@@ -4,6 +4,7 @@ import { planCapture, planEntrance, planMove, type Dying, type EntranceStyle, ty
 import { now as gameNow, TIME_SCALE } from './time'
 import { effectsForMotion, instantCaptureEffects, type EffectEvent, type Victim } from './effects'
 import { bloodOf, characterModel } from './models'
+import { strikeOf, type Strike } from './weapons'
 import type { RaceId } from './races'
 
 /** One piece on the board. The id stays the same for the whole game, so the 3D figure can walk between squares. */
@@ -50,7 +51,7 @@ function initialPieces(chess: Chess): PieceState[] {
  * With animations on, the moving pieces get a motion and the captured piece stays
  * on the board (marked as dying) until its death is over.
  */
-function applyMove(pieces: PieceState[], move: Move, now: number, factor: number, ranged: boolean): { pieces: PieceState[]; victimId: string | null; duration: number } {
+function applyMove(pieces: PieceState[], move: Move, now: number, factor: number, ranged: boolean, strike?: Strike): { pieces: PieceState[]; victimId: string | null; duration: number } {
   const capturedSquare: Square | null = move.flags.includes('e')
     ? ((move.to[0] + move.from[1]) as Square)
     : move.captured
@@ -67,7 +68,7 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
   const animate = factor > 0
   const victimId = capturedSquare ? (pieces.find((p) => p.square === capturedSquare && !p.dying)?.id ?? null) : null
   const mover = pieces.find((p) => p.square === move.from && !p.dying)
-  const capture = animate && capturedSquare ? planCapture(move.from, move.to, capturedSquare, now, factor, ranged) : null
+  const capture = animate && capturedSquare ? planCapture(move.from, move.to, capturedSquare, now, factor, ranged, strike) : null
   const moverMotion: Motion | undefined = !animate ? undefined : capture ? capture.motion : planMove(move.from, move.to, mover?.type === 'n', now, factor)
   const rookMotion: Motion | undefined = animate && rookMove ? planMove(rookMove[0], rookMove[1], false, now, factor) : undefined
 
@@ -84,7 +85,6 @@ function applyMove(pieces: PieceState[], move: Move, now: number, factor: number
   return { pieces: next, victimId: animate ? victimId : null, duration: end - now }
 }
 
-/** The races playing, so archers (models marked `ranged`) can shoot instead of walking up. */
 /**
  * @param humanColor In a game against the computer: the only side the player may move by tapping.
  *                   null = both sides (two people on one phone).
@@ -152,8 +152,12 @@ export function useChessGame(
       const move = chessRef.current.move({ from, to, promotion })
       const now = gameNow()
       const race = racesRef.current?.[move.color]
-      const ranged = !!race && !!characterModel(race, move.piece)?.ranged
-      const result = applyMove(piecesRef.current, move, now, SPEED_FACTOR[speedRef.current], ranged)
+      // A pawn that gets promoted already fights as what it becomes (that's the figure on the screen)
+      const fighter = move.promotion ?? move.piece
+      const strike = race && strikeOf(race, fighter)
+      // Archers shoot and mages throw spells from where they stand
+      const ranged = !!race && (!!characterModel(race, fighter)?.ranged || strike?.damage === 'magic')
+      const result = applyMove(piecesRef.current, move, now, SPEED_FACTOR[speedRef.current], ranged, strike)
       piecesRef.current = result.pieces
       setPieces(result.pieces)
       busyUntil.current = now + result.duration
@@ -165,9 +169,9 @@ export function useChessGame(
       const victim: Victim | undefined = move.captured && foe ? { height: characterModel(foe, move.captured)?.height ?? 1, blood: bloodOf(foe, move.captured) } : undefined
       const newEffects =
         result.duration > 0
-          ? result.pieces.flatMap((p) => (p.motion && p.motion.start === now ? effectsForMotion(p.motion, victim) : []))
+          ? result.pieces.flatMap((p) => (p.motion && p.motion.start === now ? effectsForMotion(p.motion, victim, strike) : []))
           : move.captured
-            ? instantCaptureEffects(move.to, now, victim)
+            ? instantCaptureEffects(move.to, now, victim, strike)
             : []
       setEffects((prev) => [...prev.filter((e) => e.at > now - 3000), ...newEffects])
       setLastMove({ from: move.from, to: move.to })

@@ -290,6 +290,11 @@ export class Sculpt {
     return this.add(g, (p, n) => mix(a, b, 0.15 + (p.y / length) * 0.85).multiplyScalar(0.3 + 0.95 * rand(Math.round(Math.atan2(n.z, n.x) * 3) * 1.7 + 5)), 'plain', [at.x, at.y, at.z], new Quaternion().setFromUnitVectors(UP, d))
   }
 
+  /** Nothing added yet? */
+  get empty() {
+    return this.parts.length === 0
+  }
+
   build(): BufferGeometry {
     const g = mergeGeometries(this.parts)
     this.parts.forEach((p) => p.dispose())

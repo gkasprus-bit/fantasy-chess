@@ -98,3 +98,6 @@ Trudne słowa wytłumaczone po ludzku. Dopisujemy nowe, gdy się pojawią.
 | **Pamięć przeglądarki (localStorage)** | Mały schowek strony na telefonie. Zostaje po zamknięciu strony. Trzymamy w nim ustawienia i niedokończoną partię offline. |
 | **Trójkąty (w grafice 3D)** | Każdy model 3D składa się z małych trójkątów. Im ich więcej, tym ładniej, ale tym ciężej dla telefonu. |
 | **FPS (klatki na sekundę)** | Ile razy na sekundę gra rysuje obraz. 60 to pełna płynność, poniżej 30 widać przycinanie. |
+| **Obrażenia (rodzaj ciosu)** | Co cios robi ofierze: cięcie, zmiażdżenie, przebicie albo magia. W naszej grze zmienia tylko wygląd i dźwięk bicia, nie zasady szachów. |
+| **Kość (w modelu 3D)** | Niewidoczna część szkieletu postaci, np. dłoń. Broń przyczepiona do kości dłoni rusza się razem z ręką. |
+| **Shader** | Mały program karty graficznej, który decyduje o kolorze każdego punktu na ekranie. Nim robimy rany, błyski i wspólny styl postaci. |

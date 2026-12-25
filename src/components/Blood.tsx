@@ -3,12 +3,23 @@ import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, Euler, InstancedMesh, Matrix4, MeshLambertMaterial, Quaternion, SRGBColorSpace, Vector3, type Texture } from 'three'
 import { SQUARE } from '../game/coords'
 import type { Blood } from '../game/races'
+import type { Damage, Strike } from '../game/weapons'
 import { now as gameNow } from '../game/time'
 
 /** One wounded figure: where it bleeds, which way the blow pushed the blood, and until when */
-export type Bleed = { id: number; x: number; y: number; z: number; dir: [number, number]; blood: Blood; born: number; until: number }
+export type Bleed = { id: number; x: number; y: number; z: number; dir: [number, number]; blood: Blood; born: number; until: number; strike?: Strike }
 
-const DROPS = 96
+/**
+ * How each kind of blow makes blood fly. drops: how much of it (power 1), spread: how wide the fan (1 = half a circle),
+ * force and lift: how far and how high, size: of the drops, pool: under the body, back: part that squirts back at the attacker
+ */
+const SPLATTER: Record<Damage, { drops: number; spread: number; force: number; lift: number; size: number; pool: number; back: number }> = {
+  slash: { drops: 90, spread: 1.15, force: 1.1, lift: 1, size: 1, pool: 1, back: 0.1 },
+  crush: { drops: 74, spread: 2.1, force: 0.75, lift: 0.75, size: 1.35, pool: 1.05, back: 0.3 },
+  pierce: { drops: 62, spread: 0.32, force: 1.35, lift: 0.8, size: 0.9, pool: 0.75, back: 0.3 },
+  magic: { drops: 20, spread: 2.2, force: 0.8, lift: 1.1, size: 0.8, pool: 0.4, back: 0.2 },
+}
+const DROPS = 135
 const POOLS = 3
 /** Board surface, just above the square markings */
 const GROUND = 0.145
@@ -71,21 +82,23 @@ type Drop = { born: number; from: Vector3; speed: Vector3; size: number; lands: 
 function makeDrops(b: Bleed): Drop[] {
   const seconds = Math.max(0.15, (b.until - b.born) / 1000)
   const along = Math.atan2(b.dir[1], b.dir[0])
-  return Array.from({ length: DROPS }, (_, i) => {
+  const style = SPLATTER[b.strike?.damage ?? 'slash']
+  const count = Math.min(DROPS, Math.round(style.drops * (b.strike?.power ?? 1)))
+  return Array.from({ length: count }, (_, i) => {
     // Most of it bursts out with the blow, the rest comes in three weaker spurts while the figure falls
-    const burst = i < DROPS * 0.6
+    const burst = i < count * 0.6
     const spurt = 1 + (i % 3)
     const born = burst ? between(0, 0.07) : (spurt / 4) * seconds * 0.8 + between(0, 0.08)
     const fallen = Math.min(1, born / seconds) ** 1.5
     const from = new Vector3(b.x + b.dir[0] * fallen * 0.25, GROUND + (b.y - GROUND) * (1 - fallen * 0.75), b.z + b.dir[1] * fallen * 0.25)
     // Pushed the way the blow went, with some splashing to the sides and back
-    const angle = along + (Math.random() + Math.random() - 1) * (i % 5 === 0 ? Math.PI : 1)
-    const force = burst ? between(0.5, 2.3) : between(0.3, 1) * (1 - spurt * 0.15)
-    const speed = new Vector3(Math.cos(angle) * force, burst ? between(0.5, 2.6) : between(0.7, 1.7), Math.sin(angle) * force)
+    const angle = along + (Math.random() + Math.random() - 1) * style.spread + (Math.random() < style.back ? Math.PI : 0)
+    const force = burst ? between(0.5, 2.3) * style.force : between(0.3, 1) * (1 - spurt * 0.15)
+    const speed = new Vector3(Math.cos(angle) * force, (burst ? between(0.5, 2.6) : between(0.7, 1.7)) * style.lift, Math.sin(angle) * force)
     const lands = (speed.y + Math.sqrt(speed.y ** 2 + 2 * GRAVITY * (from.y - GROUND))) / GRAVITY
     const at = new Vector3(from.x + speed.x * lands, GROUND, from.z + speed.z * lands)
     // Many fine drops, a few heavy ones
-    const size = (0.009 + 0.024 * Math.random() ** 2.5) * (burst ? 1 : 0.9)
+    const size = (0.009 + 0.024 * Math.random() ** 2.5) * (burst ? 1 : 0.9) * style.size
     const width = 0.03 + size * between(4, 8)
     return {
       born, from, speed, size, lands, at,
@@ -141,9 +154,14 @@ export function BloodSplash({ bleed }: { bleed?: Bleed }) {
     })
     // The pool spreads quickly at first, then ever slower
     const length = Math.max(300, bleed.until - bleed.born) / 1000
+    const wide = SPLATTER[bleed.strike?.damage ?? 'slash'].pool * Math.sqrt(bleed.strike?.power ?? 1)
+    for (let i = list.length; i < DROPS; i++) {
+      d.setMatrixAt(i, HIDDEN)
+      f.setMatrixAt(i, HIDDEN)
+    }
     pools.forEach((o, i) => {
       const t = Math.max(0, age - length * (0.35 + i * 0.12)) / (length * 1.4)
-      const grow = 1 - Math.exp(-3 * t)
+      const grow = (1 - Math.exp(-3 * t)) * wide
       p.set(bleed.x + bleed.dir[0] * o.ahead - bleed.dir[1] * o.side, GROUND, bleed.z + bleed.dir[1] * o.ahead + bleed.dir[0] * o.side)
       f.setMatrixAt(DROPS + i, m.compose(p, o.turn, s.set(o.size * grow, o.size * grow, 1)))
     })

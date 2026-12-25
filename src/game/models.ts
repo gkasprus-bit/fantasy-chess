@@ -2,27 +2,9 @@ import { asset } from '../assetUrl'
 import type { PieceSymbol } from 'chess.js'
 import { RACES, type Blood, type RaceId } from './races'
 
-/** An item (weapon, shield) held by a character, attached to one of its bones. */
-export type Attachment = {
-  url: string
-  /** Bone name in the model (Mixamo skeleton names, without the ":") */
-  bone: string
-  /** Size of the item's longest side, as a fraction of the character's height */
-  size: number
-  /** The point of the item that sits in the hand, in the item file's own units */
-  grip: [number, number, number]
-  /** Where the grip goes, relative to the bone (in the skeleton's units: centimetres) */
-  position: [number, number, number]
-  /** Turn of the item relative to the bone, in degrees */
-  rotation: [number, number, number]
-  /** Extra turn around the bone's length (roughly "left/right" for a hanging hand), in degrees */
-  turn?: number
-}
-
 export type CharacterModel = {
   url: string
   height: number
-  attachments?: Attachment[]
   /** Archer: captures by shooting from its square instead of walking up to the victim */
   ranged?: boolean
   /** Extra turn (degrees) while shooting, for animations that aim sideways (bow arm towards the target) */
@@ -32,14 +14,11 @@ export type CharacterModel = {
    * walk: it borrows standing, attacking, getting hit and dying). See components/models/retarget.ts.
    */
   borrow?: string
+  /** Slim figure: gets a bigger head and hands, to match the stocky dwarves and orcs */
+  chunky?: boolean
   /** Bleeds something else than the rest of its race (stone golems) */
   blood?: Blood
 }
-
-const DWARF_AXE = asset('/models/Meshy_AI_DwarvenAxeRemesh1500_20261215_texture_remesh_tri.glb')
-const DWARF_SHIELD = asset('/models/Meshy_AI_Stylized_Shield_Low_Poly_20261215_texture_remesh_tri.glb')
-const ELF_BOW = asset('/models/elfy-luk.glb')
-const DWARF_KING_SWORD = asset('/models/Meshy_AI_DwarfTwoHandedSwordRemesh_20261215_texture_remesh_tri.glb')
 
 /**
  * Real 3D character models (GLB files in public/models/).
@@ -52,17 +31,10 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
       height: 0.85,
       // Getting hit: from the orc pawn
       borrow: asset('/models/orki-pionek.glb'),
-      attachments: [
-        { url: DWARF_AXE, bone: 'mixamorigRightHand', size: 0.5, grip: [0, -0.45, 0], position: [0, 9, 2], rotation: [90, 90, 0], turn: -45 },
-        { url: DWARF_SHIELD, bone: 'mixamorigLeftForeArm', size: 0.4, grip: [0, 0, 0], position: [-9, 12, 0], rotation: [0, 0, 0], turn: 90 },
-      ],
     },
     k: {
       url: asset('/models/Meshy_AI_DwarfKingRigged_20261215_animate.glb'),
       height: 1.25,
-      attachments: [
-        { url: DWARF_KING_SWORD, bone: 'mixamorigRightHand', size: 0.95, grip: [0, 0.72, 0], position: [0, 12.5, 2], rotation: [-90, 90, 0], turn: -45 },
-      ],
     },
     q: {
       url: asset('/models/Meshy_AI_Dwarf_Chess_Queen_Rigged_20261215_animate.glb'),
@@ -116,18 +88,21 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     b: {
       url: asset('/models/Meshy_AI_undead_bishop_rigged_20261216_animate.glb'),
       height: 1.05,
+      chunky: true,
       // Standing, spells, getting hit and dying: from the dark elf bishop
       borrow: asset('/models/elfy-goniec.glb'),
     },
     q: {
       url: asset('/models/Meshy_AI_undead_queen_rigged_20261216_animate.glb'),
       height: 1.15,
+      chunky: true,
       // Standing, blade attacks, getting hit and dying: from the orc queen
       borrow: asset('/models/orki-hetman.glb'),
     },
     k: {
       url: asset('/models/Meshy_AI_undead_skeleton_king_rigged_20261216_animate.glb'),
       height: 1.3,
+      chunky: true,
       // Standing, hammer blows, getting hit and dying: from the orc king
       borrow: asset('/models/orki-krol.glb'),
     },
@@ -147,17 +122,17 @@ export const CHARACTER_MODELS: Partial<Record<RaceId, Partial<Record<PieceSymbol
     p: {
       url: asset('/models/elfy-pionek.glb'),
       height: 0.85,
+      chunky: true,
       ranged: true,
       aimTurn: -90,
-      attachments: [{ url: ELF_BOW, bone: 'mixamorigLeftHand', size: 0.75, grip: [0, 0, 0], position: [0, 8, 3], rotation: [90, 90, 0] }],
     },
     // Made by Claude through the Meshy API, each with its own kind of attack (several variants)
     // The rook is a living obsidian statue: liquid magic instead of blood
-    r: { url: asset('/models/elfy-wieza.glb'), height: 1.0, blood: { color: '#a030ff', glow: 1 } },
+    r: { url: asset('/models/elfy-wieza.glb'), height: 1.0, chunky: true, blood: { color: '#a030ff', glow: 1 } },
     n: { url: asset('/models/elfy-skoczek.glb'), height: 1.05 },
-    b: { url: asset('/models/elfy-goniec.glb'), height: 1.05 },
-    q: { url: asset('/models/elfy-hetman.glb'), height: 1.15 },
-    k: { url: asset('/models/elfy-krol.glb'), height: 1.3 },
+    b: { url: asset('/models/elfy-goniec.glb'), height: 1.05, chunky: true },
+    q: { url: asset('/models/elfy-hetman.glb'), height: 1.15, chunky: true },
+    k: { url: asset('/models/elfy-krol.glb'), height: 1.3, chunky: true },
   },
 }
 

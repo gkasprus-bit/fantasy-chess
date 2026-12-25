@@ -1,5 +1,6 @@
 import type { Color, Square } from 'chess.js'
 import { SQUARE, squareToPosition } from './coords'
+import { KNOCK_BACK, type Strike } from './weapons'
 
 /**
  * "Choreography": where a piece stands, which way it looks and what it is doing
@@ -33,7 +34,7 @@ const TIMING = {
   vanish: 0.4,
   /** Pause between the attack and stepping onto the square */
   pause: 0.1,
-  /** Archers: turning to face the target before shooting */
+  /** Archers and mages: turning to face the target before shooting */
   aim: 0.25,
   /** Archers: the whole shot (drawing, aiming, letting go) takes longer than a sword blow */
   shot: 2.2,
@@ -41,8 +42,9 @@ const TIMING = {
   release: 0.68,
 }
 
-/** Arrow speed in board units per second */
+/** Speed of arrows and of magic bolts in board units per second */
 export const ARROW_SPEED = 9
+export const BOLT_SPEED = 6.5
 
 /** Exact moments of a capture. */
 export type CaptureTimes = {
@@ -87,7 +89,7 @@ export type Motion =
     }
 
 /** A captured piece playing its death before it disappears. */
-export type Dying = { attackerFrom: Square; hit: number; vanishStart: number; vanishEnd: number }
+export type Dying = { attackerFrom: Square; hit: number; vanishStart: number; vanishEnd: number; strike?: Strike }
 
 const dist = (a: Square, b: Square) => {
   const [ax, az] = squareToPosition(a)
@@ -97,11 +99,11 @@ const dist = (a: Square, b: Square) => {
 const walkMs = (distance: number, factor: number) => Math.max(TIMING.minWalk, distance / WALK_SPEED) * 1000 * factor
 
 /** Where the attacker stops to strike: just in front of the victim. */
-export function strikePoint(from: Square, victim: Square): [number, number] {
+export function strikePoint(from: Square, victim: Square, distance = STRIKE_DISTANCE): [number, number] {
   const [fx, fz] = squareToPosition(from)
   const [vx, vz] = squareToPosition(victim)
   const len = Math.hypot(vx - fx, vz - fz) || 1
-  return [vx - ((vx - fx) / len) * STRIKE_DISTANCE, vz - ((vz - fz) / len) * STRIKE_DISTANCE]
+  return [vx - ((vx - fx) / len) * distance, vz - ((vz - fz) / len) * distance]
 }
 
 /** Plans an ordinary move. `factor` is the animation-speed setting (1 = normal, smaller = faster). */
@@ -113,7 +115,7 @@ export function planMove(from: Square, to: Square, hop: boolean, start: number, 
 /**
  * Plans a capture for the attacker and the victim.
  * Melee: walk up to the victim, strike, step onto the square.
- * Ranged (archers): turn, shoot from where it stands, wait for the victim to fall, then walk over.
+ * Ranged (archers and mages): turn, shoot from where it stands, wait for the victim to fall, then walk over.
  */
 export function planCapture(
   from: Square,
@@ -122,15 +124,16 @@ export function planCapture(
   start: number,
   factor: number,
   ranged = false,
+  strike?: Strike,
 ): { motion: Motion; dying: Dying } {
   const [fx, fz] = squareToPosition(from)
   const [tx, tz] = squareToPosition(to)
   const [vx, vz] = squareToPosition(victim)
-  const [px, pz] = ranged ? [fx, fz] : strikePoint(from, victim)
+  const [px, pz] = ranged ? [fx, fz] : strikePoint(from, victim, strike?.reach)
   const s = 1000 * factor
   const approachEnd = ranged ? start + TIMING.aim * s : start + walkMs(Math.hypot(px - fx, pz - fz), factor)
   const release = ranged ? approachEnd + TIMING.shot * TIMING.release * s : approachEnd + TIMING.hitAfter * s
-  const hit = ranged ? release + (Math.hypot(vx - px, vz - pz) / ARROW_SPEED) * 1000 * factor : release
+  const hit = ranged ? release + (Math.hypot(vx - px, vz - pz) / (strike?.damage === 'magic' ? BOLT_SPEED : ARROW_SPEED)) * 1000 * factor : release
   const attackEnd = approachEnd + (ranged ? TIMING.shot : TIMING.attack) * s
   const vanishStart = hit + TIMING.vanishAfterHit * s
   const vanishEnd = vanishStart + TIMING.vanish * s
@@ -140,7 +143,7 @@ export function planCapture(
   const times: CaptureTimes = { approachEnd, release, hit, attackEnd, stepStart, stepEnd, vanishStart, vanishEnd }
   return {
     motion: { kind: 'capture', from, to, victim, start, end: Math.max(stepEnd, vanishEnd), times, strike: [px, pz], ranged },
-    dying: { attackerFrom: from, hit, vanishStart, vanishEnd },
+    dying: { attackerFrom: from, hit, vanishStart, vanishEnd, strike },
   }
 }
 
@@ -364,8 +367,12 @@ export function poseAt(square: Square, motion: Motion | undefined, dying: Dying 
     const fallT = progress(now, dying.hit, dying.vanishStart)
     const vanish = progress(now, dying.vanishStart, dying.vanishEnd)
     const isHit = fallT < 0.15
+    // Thrown back by the blow: fast at first, then sliding to a stop
+    const push = dying.strike ? KNOCK_BACK[dying.strike.damage] * dying.strike.power * (1 - (1 - Math.min(1, fallT * 2.5)) ** 3) : 0
     return {
       ...rest,
+      x: sx - Math.sin(faceAttacker) * push,
+      z: sz - Math.cos(faceAttacker) * push,
       yaw: faceAttacker,
       phase: isHit ? 'hit' : 'death',
       fall: ease(fallT),

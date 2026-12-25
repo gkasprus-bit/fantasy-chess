@@ -89,9 +89,9 @@ function filter(c: AudioContext, type: BiquadFilterType, freq: number, q = 1): B
   return f
 }
 
-function clang(c: AudioContext, out: AudioNode) {
+function clang(c: AudioContext, out: AudioNode, pitch = 480) {
   // Several "bell" tones that don't fit a musical scale sound like struck metal.
-  const base = 480 + Math.random() * 80
+  const base = pitch * (1 + Math.random() * 0.16)
   for (const [ratio, level, decay] of [[1, 0.22, 0.7], [2.71, 0.12, 0.45], [4.13, 0.08, 0.3], [6.9, 0.05, 0.2]]) {
     const osc = c.createOscillator()
     osc.type = 'triangle'
@@ -103,6 +103,75 @@ function clang(c: AudioContext, out: AudioNode) {
   const hiss = noiseSource(c, 0.08)
   const hp = filter(c, 'highpass', 3000)
   hiss.connect(hp).connect(envelope(c, 0.25, 0.002, 0.06, out))
+}
+
+/** A blade: a high ringing scrape that slides down into the cut */
+function cut(c: AudioContext, out: AudioNode, power: number) {
+  clang(c, out, 760 - power * 180)
+  const src = noiseSource(c, 0.3)
+  const bp = filter(c, 'bandpass', 6500, 3)
+  bp.frequency.exponentialRampToValueAtTime(900, c.currentTime + 0.2)
+  src.connect(bp).connect(envelope(c, 0.5, 0.004, 0.22, out))
+}
+
+/** Something heavy: a deep boom, a crack and rattling bits of stone */
+function smash(c: AudioContext, out: AudioNode, power: number) {
+  const osc = c.createOscillator()
+  osc.frequency.setValueAtTime(150 / power, c.currentTime)
+  osc.frequency.exponentialRampToValueAtTime(34, c.currentTime + 0.4)
+  osc.connect(envelope(c, 0.85, 0.004, 0.5, out))
+  osc.start()
+  osc.stop(c.currentTime + 0.6)
+  noiseSource(c, 0.12).connect(filter(c, 'lowpass', 2400)).connect(envelope(c, 0.6, 0.002, 0.1, out))
+  noiseSource(c, 0.5).connect(filter(c, 'bandpass', 420, 0.8)).connect(envelope(c, 0.35, 0.02, 0.4, out))
+  for (let i = 0; i < 5; i++) tick(c, out, 0.15 + i * 0.08 + Math.random() * 0.06, 900 + Math.random() * 1300, 0.07)
+}
+
+/** One short click, a moment from now */
+function tick(c: AudioContext, out: AudioNode, wait: number, pitch: number, level: number) {
+  const at = c.currentTime + wait
+  const osc = c.createOscillator()
+  const g = c.createGain()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(pitch, at)
+  osc.frequency.exponentialRampToValueAtTime(pitch * 0.6, at + 0.04)
+  g.gain.setValueAtTime(0.0001, c.currentTime)
+  g.gain.setValueAtTime(level, at)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05)
+  osc.connect(g).connect(out)
+  osc.start(at)
+  osc.stop(at + 0.06)
+}
+
+/** A point going in: a quick hiss and a dull knock */
+function stab(c: AudioContext, out: AudioNode) {
+  const src = noiseSource(c, 0.12)
+  const hp = filter(c, 'highpass', 2500)
+  src.connect(hp).connect(envelope(c, 0.4, 0.002, 0.07, out))
+  const osc = c.createOscillator()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(320, c.currentTime)
+  osc.frequency.exponentialRampToValueAtTime(80, c.currentTime + 0.1)
+  osc.connect(envelope(c, 0.6, 0.002, 0.14, out))
+  osc.start()
+  osc.stop(c.currentTime + 0.2)
+}
+
+/** A gliding tone with a shimmer: spells being gathered, thrown (rising) and bursting (falling) */
+function spell(c: AudioContext, out: AudioNode, from: number, to: number, seconds: number, level: number) {
+  for (const [ratio, part] of [[1, 1], [1.5, 0.5], [2.02, 0.35], [3.01, 0.2]]) {
+    const osc = c.createOscillator()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(from * ratio, c.currentTime)
+    osc.frequency.exponentialRampToValueAtTime(to * ratio, c.currentTime + seconds)
+    osc.connect(envelope(c, level * part, seconds * 0.25, seconds * 0.75, out))
+    osc.start()
+    osc.stop(c.currentTime + seconds + 0.05)
+  }
+  const src = noiseSource(c, Math.min(1, seconds))
+  const bp = filter(c, 'bandpass', from * 6, 4)
+  bp.frequency.exponentialRampToValueAtTime(to * 6, c.currentTime + seconds)
+  src.connect(bp).connect(envelope(c, level * 1.4, seconds * 0.2, seconds * 0.7, out))
 }
 
 function whoosh(c: AudioContext, out: AudioNode) {
@@ -161,13 +230,27 @@ function splash(c: AudioContext, out: AudioNode) {
   }
 }
 
-export function playSound(kind: EffectKind) {
+/** `power`: how strong the blow is (about 0.8 for a pawn, 1.5 for a king): stronger ones are louder and deeper */
+export function playSound(kind: EffectKind, power = 1) {
   const c = audio()
   if (!c) return
-  const out = fxOut(c).dry
+  const out = c.createGain()
+  out.gain.value = 0.55 + 0.45 * power
+  out.connect(fxOut(c).dry)
   switch (kind) {
-    case 'sparks':
-      return clang(c, out)
+    case 'slash':
+      return cut(c, out, power)
+    case 'crush':
+      return smash(c, out, power)
+    case 'pierce':
+      return stab(c, out)
+    case 'charge':
+      return spell(c, out, 180, 520, 0.8, 0.07)
+    case 'bolt':
+      return spell(c, out, 420, 1100, 0.4, 0.12)
+    case 'magic':
+      smash(c, out, power * 0.8)
+      return spell(c, out, 900, 140, 0.8, 0.16)
     case 'whoosh':
       return whoosh(c, out)
     case 'dust':

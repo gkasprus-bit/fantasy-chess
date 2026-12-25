@@ -4,6 +4,19 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: broń dla każdej postaci, atak dopasowany do obrażeń, jeden styl
+
+- Autor: każdy typ postaci ma mieć swoją broń, atak ma pasować do obrażeń, a postacie mają wyglądać na narysowane
+  w jednym stylu. Zrobione w kodzie, bez kredytów. Pełny opis: [22-bron-obrazenia-styl.md](22-bron-obrazenia-styl.md).
+- **Broń:** 24 zestawy, wszystkie „wyrzeźbione” w tym samym stylu co areny. Zastąpiły też starą broń z Meshy.
+- **Obrażenia:** cięcie, zmiażdżenie, przebicie i magia. Każde ma inny błysk, ranę, krew, dźwięk i odrzut ofiary.
+  Im ważniejsza figura, tym mocniejszy cios. Broń trafia dokładnie w chwili, gdy pojawia się rana.
+- **Gońcy** rzucają zaklęcia z daleka (pocisk w kolorze rasy). Dzik orków i pionek nieumarłych skaczą na wroga.
+- **Styl:** wspólna jasność, kolory i światło dla wszystkich modeli; elfy i nieumarli mają większe głowy i dłonie.
+- Sprawdzone na komputerze: 24 postacie w spoczynku, ataku i upadku, bicia każdego rodzaju, animacje szybkie i wyłączone,
+  wejście armii, okno wielkości telefonu. Płynność jak przed zmianami, bez szarpnięcia przy pierwszym ciosie.
+  **Na prawdziwym telefonie nie mierzone, a dźwięków Claude nie może usłyszeć, więc musi je ocenić autor.**
+
 ## 2026-12-25: szachownice, drogi, wyjścia armii i podłoże
 
 - Autor: dopracować ścieżki, miejsca, z których wychodzą armie, szachownicę i całe otoczenie. Zrobione w kodzie.

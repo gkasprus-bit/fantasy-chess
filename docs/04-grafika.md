@@ -44,6 +44,8 @@ topór i tarcza mają po **1 500 ścian** (~10 MB każdy, tekstury wciąż 4096)
 
 ## Jak broń jest przypięta do postaci
 
+> **Nieaktualne od 2026-12-25.** Broń jest teraz robiona w kodzie, patrz [22-bron-obrazenia-styl.md](22-bron-obrazenia-styl.md).
+
 - W `src/game/models.ts` każda postać może mieć listę przedmiotów (`attachments`):
   plik, **kość** szkieletu (np. `mixamorigRightHand`), wielkość, punkt chwytu, przesunięcie i obrót.
 - Przedmiot jest „dzieckiem” kości, więc rusza się razem z ręką w każdej animacji.

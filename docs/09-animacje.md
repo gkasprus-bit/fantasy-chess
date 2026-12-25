@@ -80,7 +80,7 @@ Wszystko zrobione w kodzie, **bez plików z internetu** (w 100% nasze):
 | Moment bicia | Efekt | Dźwięk |
 |---|---|---|
 | początek ataku | | świst zamachu |
-| trafienie | błysk i iskry (zawsze na wierzchu) | metaliczny brzęk |
+| trafienie (od 2026-12-25) | zależy od broni, patrz [22-bron-obrazenia-styl.md](22-bron-obrazenia-styl.md) | inny dla każdego rodzaju ciosu |
 | trafienie (od 2026-12-25) | krew: krople, ślady na ciele, kałuża | mokry plusk |
 | ofiara upada | pył przy ziemi | głuche tąpnięcie |
 | ofiara znika | obłok | „puf” |
@@ -100,7 +100,7 @@ Pliki: `src/game/effects.ts` (kiedy i gdzie), `src/components/Effects.tsx` (czą
   ruch o 1 pole trwa ok. 1,1 s, dłuższe ruchy dłużej. Skoczek zawsze skacze 0,9 s.
 - **Kroki zgrane z tempem**: szybkość animacji chodu liczona z prędkości i wzrostu postaci.
 - Bicie: podejście (zależnie od odległości), atak 1,55 s, trafienie po 1,2 s ataku,
-  ofiara znika 0,85 s po trafieniu, zwycięzca wchodzi na pole.
+  ofiara znika 1,1 s po trafieniu, zwycięzca wchodzi na pole.
 
 ## Plan
 

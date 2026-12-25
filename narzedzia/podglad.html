@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <body style="margin: 0; background: #334">
+    <div id="root" style="width: 100vw; height: 100vh"></div>
+    <script>
+      // The page's own clock: it only moves when a script says so (see podglad.tsx)
+      window.__clock = 0
+      performance.now = () => window.__clock
+    </script>
+    <script type="module" src="./podglad.tsx"></script>
+  </body>
+</html>
