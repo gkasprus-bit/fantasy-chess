@@ -13,7 +13,6 @@ import {
   type PointLight,
   type Points,
   Shape,
-  ShapeGeometry,
   SphereGeometry,
   TorusGeometry,
   type Vector3,
@@ -23,8 +22,9 @@ import { TIME_SCALE } from '../../game/time'
 import { CRYPTS, ENTRANCE } from '../../game/choreography'
 import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
-import { usePbr } from './pbr'
-import { Flame, Glowing, Painted, Scatter, type Spot } from './painted'
+import { GRAVE_TURF, groundPicture } from './ground'
+import { graveRoads } from './Roads'
+import { DoorGlow, Flame, Glowing, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
 import { DARK, free, GraveyardProps, STONE, TAKEN } from './GraveyardProps'
 import { dot } from '../Effects'
@@ -281,6 +281,13 @@ function cryptGeometry(): BufferGeometry {
   // Spikes on the ridge and stone thorns on the corners
   for (const z of [2.3, 0.6, -1.1]) s.horn(v3(0, top + 6.4, z), v3(0, top + 7, z), v3(0, top + (z > 2 ? 7.9 : 7.3), z), 0.2, { sides: 5, colors: ['#4a5862', '#8d9aa0', '#c4d0cc'] })
   for (const e of [-1, 1]) s.horn(v3(e * 3.2, top + 4.35, 2.1), v3(e * 4, top + 4.3, 2.4), v3(e * 3.9, top + 5.4, 2.5), 0.24, { sides: 6, colors: ['#4a5862', '#8d9aa0', '#c4d0cc'] })
+  // Heavy stone doors standing ajar, iron bands across them
+  for (const e of [-1, 1])
+    s.within([e * 0.98, top, 1.86], [0, -e * 0.42, 0], 1, () => {
+      s.block([0.15, 2.05, 0.8], [0, 1.03, 0.42], ['#3f4a4a', '#86938c'], { bevel: 0.04, crooked: 0.02 })
+      for (const y of [0.45, 1.55]) s.block([0.2, 0.13, 0.82], [0, y, 0.42], DARK, { grain: 'metal', bevel: 0.03, crooked: 0.01 })
+      s.add(new TorusGeometry(0.12, 0.03, 5, 9), '#a08c52', 'metal', [-e * 0.11, 1, 0.66], [0, Math.PI / 2, 0])
+    })
   // Fire bowls beside the steps
   for (const e of [-1, 1]) {
     s.block([0.6, 0.9, 0.6], [e * 3.1, top + 0.4, CRYPTS.plinthFront - 0.45], STONE, { crooked: 0.03 })
@@ -289,29 +296,16 @@ function cryptGeometry(): BufferGeometry {
   return s.build()
 }
 
-/** The green mist in the doorway: an arched pane, brightest at the ground */
-function mistGeometry(): BufferGeometry {
-  const o = new Shape()
-  o.moveTo(-0.82, 0)
-  o.lineTo(-0.82, 1.75)
-  o.absarc(0, 1.75, 0.82, Math.PI, 0, true)
-  o.lineTo(0.82, 0)
-  const s = new Sculpt()
-  s.add(new ShapeGeometry(o, 10), ['#3fe08c', '#04351f'], 'plain')
-  return s.build()
-}
-
 const CRYPT_SPOTS: Spot[] = [{ at: [CRYPTS.x.w, GROUND, CRYPTS.z] }, { at: [CRYPTS.x.b, GROUND, CRYPTS.z] }]
 
 function Crypts() {
   const stone = useMemo(cryptGeometry, [])
-  const mist = useMemo(mistGeometry, [])
   return (
     <>
       <Scatter geometry={stone} spots={CRYPT_SPOTS} />
       {CRYPT_SPOTS.map(({ at }) => (
         <group key={at[0]} position={at}>
-          <Glowing geometry={mist} position={[0, CRYPTS.plinth, 1.62]} strength={1.3} />
+          <DoorGlow size={[1.64, 2.57]} position={[0, CRYPTS.plinth, 1.62]} colors={['#021c12', '#1fae66', '#b4ffd6']} arch />
           {[-3.1, 3.1].map((x) => (
             <Flame key={x} position={[x, CRYPTS.plinth + 1.05, CRYPTS.plinthFront - 0.45]} size={1.1} kind="ghost" />
           ))}
@@ -433,7 +427,7 @@ function groundFadeTexture(): CanvasTexture {
 }
 
 export function GraveyardArena() {
-  const ground = usePbr('Ground068', [18, 18])
+  const ground = useMemo(() => groundPicture(GRAVE_TURF, 15), [])
   const groundFade = useMemo(groundFadeTexture, [])
   return (
     <>
@@ -467,11 +461,9 @@ export function GraveyardArena() {
       <mesh position={[0, GROUND, 0]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
         <circleGeometry args={[GROUND_RADIUS, 64]} />
         <meshStandardMaterial
-          map={ground.map}
-          normalMap={ground.normalMap}
+          map={ground}
           alphaMap={groundFade}
           transparent
-          color="#b4cc9c"
           roughness={1}
           envMapIntensity={0.25}
         />
@@ -534,21 +526,10 @@ function altarGeometry(): BufferGeometry {
       }
       s.skull([-0.26, 0.24, 0.12], 0.34, { turn: -0.4, colors: ['#7a7458', '#dcd6b8'] })
     })
-  // Paths of worn flagstones, and ramps built of slabs
+  // Paths of worn flagstones (Roads.tsx), and ramps built of slabs
+  graveRoads(s)
   for (const color of ['w', 'b'] as const) {
-    const cx = CRYPTS.x[color]
     const lane = ENTRANCE.laneZ[color]
-    const from = CRYPTS.z + CRYPTS.plinthFront
-    const n = Math.round((lane + 1 - from) / 0.85)
-    for (let i = 0; i < n; i++) {
-      const z = from + 0.45 + i * 0.85
-      const split = -0.25 + rand(i + cx) * 0.5
-      for (const [a, b] of [
-        [-1, split],
-        [split, 1],
-      ])
-        s.block([b - a - 0.05, 0.16, 0.8], [cx + (a + b) / 2, GROUND - 0.035, z], ['#5a6766', '#6c7976', '#4d595a'][Math.floor(rand(i * 5 + a) * 3)], { crooked: 0.035, bevel: 0.04, turn: [0, (rand(i + b) - 0.5) * 0.06, 0] })
-    }
     const side = ENTRANCE.side[color]
     const run = v3(side * (CRYPTS.rampFoot - ENTRANCE.edge + 0.1), GROUND - 0.04, 0)
     const m = Math.round(run.length() / 0.6)

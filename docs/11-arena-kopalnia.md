@@ -116,3 +116,11 @@ Plansza to kawał skały unoszący się nad otchłanią, na 4 łańcuchach (`Min
 - kamienne obramowanie (`CarvedRim`) z przerwami tam, gdzie wchodzą mosty,
 - małe odłamki skał obok (`FloatingRocks`),
 - mosty z lewitujących kamiennych płyt (`Bridge`), kamienne słupki z latarenkami przy planszy.
+
+## Brama, most i nowe pola (2026-12-25)
+
+Zastępuje wcześniejsze mosty ze skał i pola ze zdjęć kamienia:
+- **Brama krasnoludów** po każdej stronie (`src/components/arena/MineGate.tsx`): kamienny budynek na wiszącej skale,
+  złoty młot nad drzwiami, w środku blask kuźni. Armia czeka w środku i wychodzi po kolei (`MINE_GATE`).
+- **Kamienny most** ze złotymi wstawkami, słupkami i łańcuchami.
+- **Pola** malowane w kodzie (`tiles.ts`): piaskowiec i łupek ze złotymi ćwiekami.

@@ -151,14 +151,24 @@ export const ENTRANCE = {
   /** The bridges are on the left (White) and right (Black), between the first two ranks of each side */
   laneZ: { w: 3 * SQUARE, b: -3 * SQUARE } as Record<Color, number>,
   side: { w: -1, b: 1 } as Record<Color, number>,
-  /** Gap between pieces in the marching column */
-  spacing: 1.0,
-  /** Marching pace (faster than a normal step, it's a parade, not a duel) */
-  speed: 2.3,
 }
 
 /**
- * How an army comes onto the board: over a bridge (mine), out of a crypt (graveyard), through a gate
+ * The dwarves' mine: each army marches out of a gatehouse hanging over the abyss and over a stone bridge.
+ * `x` is the distance of the gate's doorstep from the board's centre (on the army's own side).
+ */
+export const MINE_GATE = {
+  x: 15,
+  /** How far behind the doorstep the pieces wait, hidden in the dark hall */
+  inside: 1.7,
+  /** Seconds between one piece and the next coming out */
+  gap: 0.42,
+  /** Marching pace (faster than a normal step, it's a parade, not a duel) */
+  speed: 2.8,
+}
+
+/**
+ * How an army comes onto the board: out of a gatehouse and over a bridge (mine), out of a crypt (graveyard), through a gate
  * in the palisade (orc war camp) or out of a magic portal (dark elves' castle).
  */
 export type EntranceStyle = 'bridges' | 'crypts' | 'gates' | 'portals'
@@ -245,9 +255,8 @@ const pathLength = (path: [number, number, number][]) =>
   path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0)
 
 /**
- * The entrance before a match. With bridges each army stands in a column on its bridge, then
- * marches onto the board along the lane between its first two ranks. With crypts the pieces
- * wait hidden inside and come out of the door one after another. Every piece turns off at its
+ * The entrance before a match. The pieces wait hidden inside their door (gatehouse, crypt, gate,
+ * portal), come out one after another and march to the lane between their first two ranks. Every piece turns off at its
  * own file; the ones with the farthest squares lead, so nobody walks through anyone standing.
  */
 export function planEntrance(
@@ -259,7 +268,7 @@ export function planEntrance(
   // `start` may be Infinity: the armies then wait until the entrance is started.
   const out = new Map<string, Motion>()
   const door = style === 'bridges' ? null : DOORS[style]
-  const speed = (door ? door.speed : ENTRANCE.speed) / factor
+  const speed = (door ?? MINE_GATE).speed / factor
   for (const color of ['w', 'b'] as Color[]) {
     const side = ENTRANCE.side[color]
     const lane = ENTRANCE.laneZ[color]
@@ -277,14 +286,9 @@ export function planEntrance(
         [x, lane, 0],
         [x, z, 0],
       ]
-      let path: [number, number, number][]
-      let begin = start
-      if (door) {
-        path = [...doorPath(color, door), ...onBoard]
-        begin = start + i * door.gap * 1000 * factor
-      } else {
-        path = [[side * (ENTRANCE.edge + (i + 1) * ENTRANCE.spacing), lane, 0], [side * ENTRANCE.edge, lane, 0], ...onBoard]
-      }
+      const way: [number, number, number][] = door ? doorPath(color, door) : [[side * (MINE_GATE.x + MINE_GATE.inside), lane, 0], [side * ENTRANCE.edge, lane, 0]]
+      const path = [...way, ...onBoard]
+      const begin = start + i * (door ?? MINE_GATE).gap * 1000 * factor
       out.set(p.id, { kind: 'enter', from: p.square, to: p.square, path, start: begin, end: begin + (pathLength(path) / speed) * 1000, speed, appear: style === 'portals' })
     })
   }

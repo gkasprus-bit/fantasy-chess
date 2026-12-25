@@ -11,6 +11,7 @@ import {
   SRGBColorSpace,
   TorusGeometry,
   type BufferAttribute,
+  type Group,
   type Mesh,
   type PointLight,
   type Points,
@@ -23,6 +24,7 @@ import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
 import { Flame, Glowing, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
+import { ElfRoads } from './Roads'
 import { crescent, ElfProps, floorTexture, GEM, NIGHT, PALE, SILVER, THORN } from './ElfProps'
 import { dot } from '../Effects'
 
@@ -228,13 +230,25 @@ function Portals() {
 /** The swirling violet light inside a portal */
 function Swirl({ x }: { x: number }) {
   const swirl = useRef<ShaderMaterial>(null)
+  const ring = useRef<Group>(null)
   const lamp = useRef<PointLight>(null)
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * TIME_SCALE
     if (swirl.current) swirl.current.uniforms.time.value = t
+    if (ring.current) ring.current.rotation.z = t * 0.12 * Math.sign(x)
     if (lamp.current) lamp.current.intensity = 30 * (0.85 + 0.15 * Math.sin(t * 3 + x))
   })
   const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
+  // A ring of crystal shards circling slowly behind the portal
+  const shards = useMemo(() => {
+    const s = new Sculpt()
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2
+      const r = 2.95 + (i % 2) * 0.28
+      s.add(new OctahedronGeometry(0.15 + rand(i) * 0.12, 0).scale(0.55, 1.5, 0.55), GEM, 'plain', [Math.cos(a) * r, Math.sin(a) * r, -0.35], [0, 0, a - Math.PI / 2])
+    }
+    return s.build()
+  }, [])
   return (
     <group position={[x, FLOOR, PORTALS.z]}>
       <group position={[0, PORTALS.plinth + 1.45, 0]}>
@@ -263,6 +277,9 @@ function Swirl({ x }: { x: number }) {
             `}
           />
         </mesh>
+        <group ref={ring}>
+          <Glowing geometry={shards} strength={1.3} />
+        </group>
       </group>
       <pointLight ref={lamp} position={[0, PORTALS.plinth + 1.4, 1]} color={VIOLET} intensity={30} distance={14} decay={1.6} />
     </group>
@@ -325,7 +342,7 @@ export function ElfArena() {
         shadow-camera-top={8 * SQUARE}
         shadow-camera-bottom={-8 * SQUARE}
       />
-      <spotLight position={[0, 15, 3]} angle={0.62} penumbra={0.95} intensity={75} distance={30} decay={1.2} color="#f0ecff" />
+      <spotLight position={[0, 15, 3]} angle={0.62} penumbra={0.95} intensity={50} distance={30} decay={1.2} color="#f0ecff" />
       <Environment resolution={256} environmentIntensity={0.6}>
         <Lightformer form="rect" intensity={1.6} color="#b8b0ff" position={[6, 8, -8]} scale={[12, 6, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#b366ff" position={[0, -2, 8]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
@@ -487,6 +504,7 @@ export function ElfPlatform() {
       </mesh>
       <Painted geometry={stone} />
       <Glowing geometry={glow} strength={1.5} />
+      <ElfRoads />
       {CORNERS.map(([x, z]) => (
         <VioletFire key={`${x}${z}`} position={[x, 0.46, z]} />
       ))}

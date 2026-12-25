@@ -4,6 +4,24 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: szachownice, drogi, wyjścia armii i podłoże
+
+- Autor: dopracować ścieżki, miejsca, z których wychodzą armie, szachownicę i całe otoczenie. Zrobione w kodzie.
+- **Szachownice** (`src/components/arena/tiles.ts`, `Board.tsx`): każda arena ma własną, malowaną: deski z gwoździami
+  (orkowie), popękane płyty nagrobne z mchem (nieumarli), kamień ze złotymi ćwiekami (krasnoludy), marmur ze srebrną
+  linią (elfy). Pola mają zaokrąglone brzegi. W rogach pól są **litery i cyfry**, czytelne z obu stron.
+  Podświetlenie barwi pole, ale zostawia widoczne pęknięcia i słoje. Mocniejsze kolory podświetleń i kropek ruchu.
+- **Drogi** (`Roads.tsx`): orkowie z bali z pochodniami, cmentarz z płyt i krzywych krawężników z czaszkami, elfy ze
+  srebrnymi krawężnikami i kryształami przy dywanach.
+- **Wyjścia:** orkowie z ognistego przejścia w bramie, nieumarli z zielonej mgły za uchylonymi drzwiami krypty, wokół
+  portali elfów krążą odłamki kryształów (`DoorGlow` w `painted.tsx`).
+- **Kopalnia** (`MineGate.tsx`): zamiast skał w powietrzu jest kamienny most i **brama krasnoludów** z blaskiem kuźni.
+  Armia wychodzi z bramy po kolei (ustawienia: `MINE_GATE` w `choreography.ts`).
+- **Podłoże** obozu i cmentarza malowane w kodzie (`ground.ts`) zamiast zdjęcia ziemi. Obóz orków i kopalnia jaśniejsze.
+  Skrzynie orków nie stoją już na drodze.
+- Sprawdzone na komputerze: wejście armii na 4 arenach, ruchy i bicie w oknie wielkości telefonu, podświetlenia, szach-mat.
+  Płynność taka sama jak przed zmianami (porównane obok siebie). **Na prawdziwym telefonie nie mierzone.**
+
 ## 2026-12-25: trafione postacie krwawią
 
 - Autor: postacie mają krwawić, gdy dostają obrażenia. Zrobione w kodzie (bez Meshy, bez kredytów), dla wszystkich figur:

@@ -21,9 +21,9 @@ import { SQUARE } from '../../game/coords'
 import { TIME_SCALE } from '../../game/time'
 import { ENTRANCE } from '../../game/choreography'
 import { Backdrop } from './Backdrop'
+import { MineRoads } from './MineGate'
 import { usePbr } from './pbr'
 import { makeRock } from './rock'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Glowing, Painted } from './painted'
 import { alongRim, rand, Sculpt, v3 } from './sculpt'
 import { dot } from '../Effects'
@@ -207,6 +207,9 @@ function stoneworkGeometries(corners: { x: number; z: number }[]) {
   return { stone: s.build(), glow: glow.build() }
 }
 
+/** Width of the bridges the armies march in over (see MineGate.tsx) */
+const BRIDGE_WIDTH = 1.7
+
 /** The depth under the board: a glow far below and layers of glowing mist, so the abyss looks deep. */
 function Abyss() {
   return (
@@ -225,42 +228,6 @@ function Abyss() {
         </sprite>
       ))}
     </>
-  )
-}
-
-/** Length of each bridge, from the board's edge out into the cavern */
-const BRIDGE_LENGTH = 24
-const BRIDGE_WIDTH = 1.7
-
-/**
- * A bridge of floating stone slabs from the rock's edge out into the cavern (the armies march in
- * over it). Each slab is a small chunk of rock with a flat top, like the board's rock; all slabs of
- * a bridge are glued into one shape so they cost a single draw.
- * `side` is -1 for the left (White) bridge, 1 for the right (Black) one; `z` is where along the edge it starts.
- */
-function Bridge({ side, z }: { side: number; z: number }) {
-  const maps = usePbr('Rock030', [1, 1])
-  const slabs = useMemo(() => {
-    const step = 1.85
-    const parts = []
-    const m = new Matrix4()
-    const r = new Matrix4()
-    for (let i = 0, d = 0.9; d < BRIDGE_LENGTH; i++, d += step) {
-      const seed = 101 + i * 7 + (side > 0 ? 50 : 0)
-      const wobble = Math.sin(seed * 12.9898) * 0.08
-      const rock = makeRock(seed, BRIDGE_WIDTH / 2, 1.1 + Math.abs(Math.sin(seed * 3.1)) * 0.9, 16)
-      m.makeTranslation(side * (SLAB + d), 0.08, z).multiply(r.makeRotationY(wobble))
-      rock.applyMatrix4(m)
-      parts.push(rock)
-    }
-    const merged = mergeGeometries(parts)!
-    parts.forEach((g) => g.dispose())
-    return merged
-  }, [side, z])
-  return (
-    <mesh geometry={slabs} receiveShadow>
-      <meshStandardMaterial map={maps.map} normalMap={maps.normalMap} color="#9a8877" flatShading roughness={1} envMapIntensity={0.5} side={DoubleSide} />
-    </mesh>
   )
 }
 
@@ -303,9 +270,8 @@ export function MinePlatform() {
       {chains.map((c, i) => (
         <Chain key={i} from={[c.x, 0.5, c.z]} to={c.to} />
       ))}
-      {/* The bridges the armies march in over: White's on the left, Black's on the right */}
-      <Bridge side={ENTRANCE.side.w} z={ENTRANCE.laneZ.w} />
-      <Bridge side={ENTRANCE.side.b} z={ENTRANCE.laneZ.b} />
+      {/* The gatehouses and bridges the armies march in over: White's on the left, Black's on the right */}
+      <MineRoads />
     </>
   )
 }
@@ -361,8 +327,8 @@ export function MineArena() {
       <color attach="background" args={['#03191d']} />
       <fog attach="fog" args={['#07333a', 30, 75]} />
 
-      <ambientLight intensity={0.5} color="#cfe8ff" />
-      <hemisphereLight args={['#ffd9a8', '#1a6670', 0.8]} />
+      <ambientLight intensity={0.75} color="#cfe8ff" />
+      <hemisphereLight args={['#ffd9a8', '#2a8a94', 1.2]} />
       <directionalLight
         position={[4, 14, 7]}
         intensity={2.8}

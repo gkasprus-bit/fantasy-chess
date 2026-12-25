@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Square } from 'chess.js'
-import { BoxGeometry, BufferAttribute, Color, InstancedMesh, Matrix4, Object3D, type BufferGeometry } from 'three'
+import { BoxGeometry, BufferAttribute, Color, InstancedMesh, Matrix4, Object3D, PlaneGeometry, type BufferGeometry } from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ALL_SQUARES, FILES, SQUARE, isDarkSquare, squareToPosition } from '../game/coords'
-import { usePbr } from './arena/pbr'
+import { rand } from './arena/sculpt'
+import { glyphPicture, tilePicture, type TileStyle } from './arena/tiles'
 
 type Props = {
   selected: Square | null
@@ -20,33 +22,28 @@ export const TAP_SLOP = 10
 /** Name of the invisible surface that catches taps (dragging looks for it) */
 export const BOARD_CATCH = 'board-catch'
 
-export type BoardStyle = 'wood' | 'stone' | 'plank' | 'marble'
+export type BoardStyle = 'wood' | TileStyle
 
-/** Square colours per style. Stone squares are tinted on top of a painted stone texture. */
-const COLORS: Record<BoardStyle, { light: string; dark: string; lastLight: string; lastDark: string; selected: string; check: string }> = {
-  wood: { light: '#d9b98a', dark: '#6b4a2f', lastLight: '#d6c86a', lastDark: '#8a7a2a', selected: '#5f9e4a', check: '#b8332a' },
-  stone: { light: '#d8c7aa', dark: '#5e5964', lastLight: '#ffd98a', lastDark: '#c8a860', selected: '#a6e890', check: '#ff6a58' },
+/**
+ * Square colours per style. The painted styles carry their own colours in the picture (arena/tiles.ts), so for
+ * them only the highlights are used; `ink` is the colour of the letters and digits on light and dark squares.
+ */
+const COLORS: Record<BoardStyle, { light: string; dark: string; lastLight: string; lastDark: string; selected: string; check: string; ink: [string, string] }> = {
+  wood: { light: '#d9b98a', dark: '#6b4a2f', lastLight: '#d6c86a', lastDark: '#8a7a2a', selected: '#5f9e4a', check: '#b8332a', ink: ['#5a3c22', '#d9b98a'] },
+  stone: { light: '', dark: '', lastLight: '#ffc94a', lastDark: '#c08a28', selected: '#7fdc62', check: '#ff4a38', ink: ['#6e4a26', '#e0b058'] },
+  grave: { light: '', dark: '', lastLight: '#e8c22c', lastDark: '#a08a1c', selected: '#34c45e', check: '#ff4a38', ink: ['#3e4c48', '#a8bcb6'] },
   // Orc war camp: rough pale planks and charred dark ones
-  plank: { light: '#e0b98a', dark: '#5a3a26', lastLight: '#ffd27a', lastDark: '#a8783a', selected: '#9fd870', check: '#ff5a40' },
-  // Dark elves: white marble with silver veins and black marble with a violet sheen
-  marble: { light: '#f4f0fa', dark: '#3a3050', lastLight: '#f0d0ff', lastDark: '#8a62c0', selected: '#c4a0ff', check: '#ff5a7a' },
+  plank: { light: '', dark: '', lastLight: '#ffb83a', lastDark: '#b87420', selected: '#8fd850', check: '#ff3a24', ink: ['#5a2c14', '#d89a5c'] },
+  // Dark elves: white marble and midnight marble with silver inlays
+  marble: { light: '', dark: '', lastLight: '#c05cf4', lastDark: '#a040e8', selected: '#2fcf9c', check: '#ff4a70', ink: ['#5e4896', '#cfc2f4'] },
 }
 
 /**
  * Speed: the board is drawn as a few big shapes instead of 128 small ones.
- * All planks are glued into one shape, all stone slabs into another (each part keeps its own
- * piece of the texture). A square's colour (highlights) is stored in its corners' colours.
+ * All squares are glued into one shape (each keeps its own piece of the painted picture).
+ * A square's colour (highlights) is stored in its corners' colours.
  */
 type Part = { geometry: BufferGeometry; ranges: { square: Square; start: number; count: number }[] }
-
-/** A box, moved into place, with its texture coordinates scaled and shifted. */
-function box(w: number, h: number, d: number, matrix: Matrix4, repeat: [number, number], offset: [number, number]) {
-  const g = new BoxGeometry(w, h, d)
-  const uv = g.getAttribute('uv') as BufferAttribute
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * repeat[0] + offset[0], uv.getY(i) * repeat[1] + offset[1])
-  g.applyMatrix4(matrix)
-  return g
-}
 
 function glue(pieces: { square: Square; geometry: BufferGeometry }[]): Part {
   const ranges: Part['ranges'] = []
@@ -62,21 +59,13 @@ function glue(pieces: { square: Square; geometry: BufferGeometry }[]): Part {
   return { geometry, ranges }
 }
 
-const seeded = (n: number) => (n % 10) / 10
-
-/**
- * Slabs, one per square. `gap` leaves a narrow groove between squares (the carved board in
- * the mine: the rock shows through the grooves).
- */
-function buildSlabs(squares: Square[], textured: boolean, gap = 0): Part {
+/** Plain slabs, one per square (the training hall) */
+function buildSlabs(): Part {
   const m = new Matrix4()
   return glue(
-    squares.map((sq) => {
-      const index = ALL_SQUARES.indexOf(sq)
+    ALL_SQUARES.map((sq) => {
       const [x, z] = squareToPosition(sq)
-      m.makeTranslation(x, 0.05, z)
-      const repeat: [number, number] = textured ? [0.35, 0.35] : [1, 1]
-      return { square: sq, geometry: box(SQUARE - gap, 0.1, SQUARE - gap, m, repeat, [seeded(index * 37), seeded(index * 53)]) }
+      return { square: sq, geometry: new BoxGeometry(SQUARE, 0.1, SQUARE).applyMatrix4(m.makeTranslation(x, 0.05, z)) }
     }),
   )
 }
@@ -94,56 +83,125 @@ function useSquareColors(part: Part, colors: Record<string, string>) {
   }, [part, colors])
 }
 
-/** The board carved into the floating rock: light squares of pale stone, dark ones of slate, grooves between. */
-function StoneBoard({ colors }: { colors: Record<string, string> }) {
-  const light = useMemo(() => buildSlabs(ALL_SQUARES.filter((s) => !isDarkSquare(s)), true, 0.07), [])
-  const dark = useMemo(() => buildSlabs(ALL_SQUARES.filter(isDarkSquare), true, 0.07), [])
-  useSquareColors(light, colors)
-  useSquareColors(dark, colors)
-  const pale = usePbr('Rock030')
-  const slate = usePbr('Rock030')
-  return (
-    <>
-      <mesh geometry={light.geometry} receiveShadow>
-        {/* Pale stone: only the rock's bumps and roughness, its own light colour (the rock photo is too dark) */}
-        <meshStandardMaterial normalMap={pale.normalMap} roughnessMap={pale.roughnessMap} vertexColors normalScale={[1.4, 1.4]} />
-      </mesh>
-      <mesh geometry={dark.geometry} receiveShadow>
-        <meshStandardMaterial {...slate} vertexColors roughness={1} normalScale={[1.2, 1.2]} />
-      </mesh>
-    </>
-  )
+/** Widest gap between squares in each style, and how rounded their edges are */
+const TILE_SHAPE: Record<TileStyle, { gap: number; bevel: number; shine: number }> = {
+  stone: { gap: 0.055, bevel: 0.035, shine: 0.75 },
+  grave: { gap: 0.07, bevel: 0.04, shine: 0.85 },
+  plank: { gap: 0.045, bevel: 0.028, shine: 0.85 },
+  marble: { gap: 0.03, bevel: 0.022, shine: 0.42 },
 }
 
-/** Orc war camp: each square three rough planks' worth of wood, with narrow gaps between squares */
-function PlankBoard({ colors }: { colors: Record<string, string> }) {
-  const slabs = useMemo(() => buildSlabs(ALL_SQUARES, true, 0.05), [])
-  useSquareColors(slabs, colors)
-  const wood = usePbr('Wood098')
+/** A block with rounded edges whose painted picture is laid on it from above (`cell`: column and row in the picture) */
+function paintedBlock(w: number, d: number, bevel: number, cell: [number, number], part: (u: number, v: number) => [number, number]) {
+  const g = new RoundedBoxGeometry(w, 0.1, d, 1, bevel)
+  const p = g.attributes.position
+  const uv = g.attributes.uv as BufferAttribute
+  for (let i = 0; i < p.count; i++) {
+    const [u, v] = part(p.getX(i) / w + 0.5, p.getZ(i) / d + 0.5)
+    uv.setXY(i, (cell[0] + 0.006 + 0.988 * u) / 4, 1 - (cell[1] + 0.006 + 0.988 * v) / 2)
+  }
+  return g
+}
+
+/** Every square as its own painted slab (planks: three boards), a hair higher or lower than its neighbours */
+function buildPaintedTiles(style: TileStyle): Part {
+  const { gap, bevel } = TILE_SHAPE[style]
+  const size = SQUARE - gap
+  const part = glue(
+    ALL_SQUARES.flatMap((square, i) => {
+      const [x, z] = squareToPosition(square)
+      const dark = isDarkSquare(square)
+      const cell: [number, number] = [Math.floor(rand(i * 1.9) * 4), dark ? 1 : 0]
+      if (style === 'plank') {
+        // Boards of the dark squares run across, of the light ones along, like a woven floor
+        const third = size / 3
+        return [0, 1, 2].map((k) => {
+          const geometry = paintedBlock(size, third - 0.012, bevel, cell, (u, v) => [u, (k + v) / 3])
+          geometry.translate(0, 0.05 - rand(i * 3 + k) * 0.008, (k - 1) * third)
+          if (!dark) geometry.rotateY(Math.PI / 2)
+          return { square, geometry: geometry.translate(x, 0, z) }
+        })
+      }
+      const geometry = paintedBlock(size, size, bevel, cell, (u, v) => [u, v])
+      const tilt = style === 'grave' ? 0.006 : 0
+      geometry.rotateX((rand(i * 5) - 0.5) * tilt).rotateZ((rand(i * 7) - 0.5) * tilt)
+      if (style !== 'marble') geometry.rotateY((Math.floor(rand(i * 11) * 4) * Math.PI) / 2)
+      return [{ square, geometry: geometry.translate(x, 0.05 - (style === 'marble' ? 0 : rand(i * 13) * 0.006), z) }]
+    }),
+  )
+  part.geometry.setAttribute('color', new BufferAttribute(new Float32Array(part.geometry.attributes.position.count * 4), 4))
+  return part
+}
+
+/**
+ * The squares of an arena: painted slabs with worn, rounded edges. A highlight (last move, selected, check)
+ * dyes the whole square but keeps its painted cracks and grain: the corner colours hold the dye and its strength.
+ */
+function PaintedBoard({ style, highlights }: { style: TileStyle; highlights: Record<string, string> }) {
+  const tiles = useMemo(() => buildPaintedTiles(style), [style])
+  useEffect(() => {
+    const attr = tiles.geometry.getAttribute('color') as BufferAttribute
+    const c = new Color()
+    for (const r of tiles.ranges) {
+      const dye = highlights[r.square]
+      c.set(dye || '#000000')
+      for (let i = r.start; i < r.start + r.count; i++) attr.setXYZW(i, c.r, c.g, c.b, dye ? 0.82 : 0)
+    }
+    attr.needsUpdate = true
+  }, [tiles, highlights])
   return (
-    <mesh geometry={slabs.geometry} receiveShadow>
-      <meshStandardMaterial map={wood.map} normalMap={wood.normalMap} roughnessMap={wood.roughnessMap} vertexColors normalScale={[1.3, 1.3]} />
+    <mesh geometry={tiles.geometry} receiveShadow>
+      <meshStandardMaterial map={tilePicture(style)} vertexColors roughness={TILE_SHAPE[style].shine} envMapIntensity={style === 'marble' ? 0.8 : 0.4} onBeforeCompile={dyeSquares} />
     </mesh>
   )
 }
 
+function dyeSquares(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    `float paint = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+     diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * (0.5 + 0.9 * paint), vColor.a);`,
+  )
+}
+
 /**
- * Dark elves: polished, slightly shiny stone squares, white and violet-black. A pale veined stone is used
- * for both and tinted (a black marble photo would make the highlights of dark squares invisible).
+ * Letters and digits painted in the corners of the edge squares, readable from both sides of the board:
+ * letters along each player's first row, digits up the left-hand side.
  */
-function MarbleBoard({ colors }: { colors: Record<string, string> }) {
-  const slabs = useMemo(() => buildSlabs(ALL_SQUARES, true, 0.03), [])
-  useSquareColors(slabs, colors)
-  const stone = usePbr('Travertine009')
+function Coordinates({ ink }: { ink: [string, string] }) {
+  const geometry = useMemo(() => {
+    const parts: BufferGeometry[] = []
+    const c = new Color()
+    const add = (square: Square, cell: [number, number], corner: [number, number], turned: boolean) => {
+      const g = new PlaneGeometry(0.2, 0.2)
+      const uv = g.attributes.uv as BufferAttribute
+      for (let i = 0; i < 4; i++) uv.setXY(i, (cell[0] + uv.getX(i)) / 8, (1 - cell[1] + uv.getY(i)) / 2)
+      c.set(ink[isDarkSquare(square) ? 1 : 0])
+      g.setAttribute('color', new BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => [c.r, c.g, c.b])), 3))
+      g.rotateX(-Math.PI / 2).translate(corner[0], 0, corner[1])
+      if (turned) g.rotateY(Math.PI)
+      const [x, z] = squareToPosition(square)
+      parts.push(g.translate(x, 0.108, z))
+    }
+    const o = SQUARE / 2 - 0.235
+    for (let i = 0; i < 8; i++) {
+      const j = 7 - i
+      add(`${FILES[i]}1` as Square, [i, 0], [o, o], false)
+      add(`${FILES[i]}8` as Square, [i, 0], [o, o], true)
+      add(`a${j + 1}` as Square, [j, 1], [-o, -o], false)
+      add(`h${j + 1}` as Square, [j, 1], [-o, -o], true)
+    }
+    return mergeGeometries(parts)!
+  }, [ink])
   return (
-    <mesh geometry={slabs.geometry} receiveShadow>
-      <meshStandardMaterial map={stone.map} normalMap={stone.normalMap} vertexColors roughness={0.3} metalness={0.05} envMapIntensity={1.1} />
+    <mesh geometry={geometry} receiveShadow raycast={() => null}>
+      <meshStandardMaterial map={glyphPicture()} vertexColors transparent depthWrite={false} roughness={0.8} polygonOffset polygonOffsetFactor={-1} />
     </mesh>
   )
 }
 
 function WoodBoard({ colors }: { colors: Record<string, string> }) {
-  const slabs = useMemo(() => buildSlabs(ALL_SQUARES, false), [])
+  const slabs = useMemo(buildSlabs, [])
   useSquareColors(slabs, colors)
   return (
     <mesh geometry={slabs.geometry} receiveShadow>
@@ -172,7 +230,7 @@ function MoveDots({ targets }: { targets: Square[] }) {
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, 64]} raycast={() => null} frustumCulled={false}>
       <circleGeometry args={[0.16 * SQUARE, 24]} />
-      <meshBasicMaterial color="#7fe07a" transparent opacity={0.85} />
+      <meshBasicMaterial color="#35b833" transparent opacity={0.88} />
     </instancedMesh>
   )
 }
@@ -204,15 +262,8 @@ export function Board({ selected, legalTargets, lastMove, checkedKingSquare, onS
 
   return (
     <group>
-      {style === 'stone' ? (
-        <StoneBoard colors={colors} />
-      ) : style === 'plank' ? (
-        <PlankBoard colors={colors} />
-      ) : style === 'marble' ? (
-        <MarbleBoard colors={colors} />
-      ) : (
-        <WoodBoard colors={colors} />
-      )}
+      {style === 'wood' ? <WoodBoard colors={colors} /> : <PaintedBoard style={style} highlights={colors} />}
+      <Coordinates ink={c.ink} />
       <MoveDots targets={legalTargets} />
       {/* Invisible surface that catches taps on the board and works out which square was hit */}
       <mesh

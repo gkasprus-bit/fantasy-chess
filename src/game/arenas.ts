@@ -20,7 +20,7 @@ export type ArenaInfo = {
 export const ARENAS: Record<ArenaId, ArenaInfo> = {
   default: { id: 'default', name: 'Sala treningowa', board: 'wood', entrance: null },
   mine: { id: 'mine', name: 'Kopalnia krasnoludów', board: 'stone', entrance: 'bridges' },
-  graveyard: { id: 'graveyard', name: 'Cmentarz nieumarłych', board: 'stone', entrance: 'crypts' },
+  graveyard: { id: 'graveyard', name: 'Cmentarz nieumarłych', board: 'grave', entrance: 'crypts' },
   camp: { id: 'camp', name: 'Obóz wojenny orków', board: 'plank', entrance: 'gates' },
   castle: { id: 'castle', name: 'Zamek mrocznych elfów', board: 'marble', entrance: 'portals' },
 }

@@ -11,6 +11,8 @@ import {
   PlaneGeometry,
   Quaternion,
   ShaderMaterial,
+  Shape,
+  ShapeGeometry,
   SRGBColorSpace,
   Vector3,
   type BufferAttribute,
@@ -240,6 +242,55 @@ export function Flame({ position, size = 1, kind = 'fire' }: { position: V3; siz
     material.uniforms.time.value = clock.elapsedTime * TIME_SCALE
   })
   return <mesh geometry={flameShape} material={material} position={position} scale={[size * 0.8, size, 1]} raycast={noRay} frustumCulled={false} renderOrder={2} />
+}
+
+/**
+ * Glowing mist filling a doorway: thick and bright at the ground, dark at the top, slowly rolling. It hides the
+ * pieces waiting behind it. `colors`: the dark, the mist, its brightest wisps; `arch` rounds off the top.
+ */
+export function DoorGlow({ size, position, colors, arch = false }: { size: [number, number]; position: V3; colors: [string, string, string]; arch?: boolean }) {
+  const [w, h] = size
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        toneMapped: false,
+        side: DoubleSide,
+        uniforms: { time: { value: 0 }, seed: { value: position[0] + position[2] }, low: { value: new Color(colors[0]) }, mist: { value: new Color(colors[1]) }, high: { value: new Color(colors[2]) } },
+        vertexShader: `varying vec2 vP; void main(){ vP = vec2(position.x / ${(w / 2).toFixed(3)}, position.y / ${h.toFixed(3)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform float time, seed; uniform vec3 low, mist, high;
+          varying vec2 vP;
+          float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+          float noise(vec2 p){
+            vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+          }
+          void main(){
+            float n = noise(vec2(vP.x * 1.7 + seed, vP.y * 2.6 - time * 0.45)) * 0.6 + noise(vec2(vP.x * 4.0 - time * 0.2, vP.y * 6.0 - time * 0.9 + seed)) * 0.4;
+            float thick = 1.12 - vP.y * 1.05 + (n - 0.5) * 0.95 - vP.x * vP.x * 0.35;
+            vec3 c = mix(low, mist, smoothstep(0.1, 0.65, thick));
+            c = mix(c, high, smoothstep(0.72, 1.15, thick));
+            gl_FragColor = vec4(c, 1.0);
+            #include <colorspace_fragment>
+          }`,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [w, h, ...colors],
+  )
+  const geometry = useMemo(() => {
+    const o = new Shape()
+    const r = arch ? w / 2 : 0
+    o.moveTo(-w / 2, 0)
+    o.lineTo(-w / 2, h - r)
+    if (arch) o.absarc(0, h - r, r, Math.PI, 0, true)
+    else o.lineTo(w / 2, h)
+    o.lineTo(w / 2, 0)
+    return new ShapeGeometry(o, 12)
+  }, [w, h, arch])
+  useFrame(({ clock }) => {
+    material.uniforms.time.value = clock.elapsedTime * TIME_SCALE
+  })
+  return <mesh geometry={geometry} material={material} position={position} raycast={noRay} />
 }
 
 /** A cloth hanging from its upper edge (at `position`) and moving in the wind */

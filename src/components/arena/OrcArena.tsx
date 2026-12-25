@@ -20,8 +20,9 @@ import { ENTRANCE, GATES } from '../../game/choreography'
 import { clanMark, OrcTents, type TentSpot } from './OrcTent'
 import { SkyPanorama } from './SkyPanorama'
 import { asset } from '../../assetUrl'
-import { usePbr } from './pbr'
-import { Flame, Glowing, HangingCloth, Painted, Scatter, type Spot } from './painted'
+import { CAMP_EARTH, groundPicture } from './ground'
+import { OrcRoads } from './Roads'
+import { DoorGlow, Flame, Glowing, HangingCloth, Painted, Scatter, type Spot } from './painted'
 import { alongRim, rand, Sculpt, v3, type V3 } from './sculpt'
 import { dot } from '../Effects'
 
@@ -186,6 +187,13 @@ function gateGeometry(): BufferGeometry {
   for (const side of [-1, 1]) s.horn(v3(side * 3, 4.3, 0.45), v3(side * 3.9, 4.3, 0.5), v3(side * 3.9, 5.2, 0.6), 0.22)
   s.skull([0, 4.35, 0.85], 1.5, { horns: 1.15 })
   for (const x of [-1, 1]) s.skull([x, 3.72, 0.72], 0.6)
+  // Torn strips of hide hanging in the passage, above the heads of the marching army
+  for (let i = 0; i < 8; i++) {
+    const h = 0.75 + rand(i * 3 + 2) * 0.55
+    s.block([0.36, h, 0.05], [-1.26 + i * 0.36, 3.6 - h / 2, 0.36 + (i % 2) * 0.05], i % 2 ? ['#4a2418', '#8a4c2e'] : ['#3a1c14', '#74402a'], { grain: 'plain', bevel: 0.02, crooked: 0.05, turn: [0.05, 0, (rand(i) - 0.5) * 0.12] })
+  }
+  // Sharpened stakes leaning out beside the entrance
+  for (const e of [-1, 1]) for (let i = 0; i < 3; i++) s.log(v3(e * (3 + i * 0.42), 0, 0.7), v3(e * (3.1 + i * 0.46), 1.25 - i * 0.16, 1.9 - i * 0.1), 0.11, { color: '#7a4c2c', sharp: 0.32, sides: 6 })
   return s.build()
 }
 
@@ -197,7 +205,8 @@ function Gates() {
       <Scatter geometry={geometry} spots={GATE_SPOTS} shadow={false} />
       {GATE_SPOTS.map(({ at }) => (
         <group key={at[0]} position={at}>
-          {/* Dark passage behind (the pieces wait in there) */}
+          {/* Dark passage behind, full of fiery smoke (the pieces wait in there) */}
+          <DoorGlow size={[3, 3.6]} position={[0, 0, 0.2]} colors={['#1c0604', '#d8420e', '#ffc050']} />
           <mesh position={[0, 1.9, -1.2]}>
             <boxGeometry args={[3.4, 4.2, 0.2]} />
             <meshStandardMaterial color="#120a06" roughness={1} />
@@ -295,7 +304,7 @@ function Sparks() {
 const TOTEMS: [number, number][] = [[-12.5, -4], [12.5, -4], [-5, -15], [5, -15]]
 const BANNERS: [number, number][] = [[-14, 6], [14, 6], [-3.2, -18.5], [3.2, -18.5]]
 const BONFIRES: [number, number][] = [[-15, -10], [15, -10]]
-const GEAR: [number, number, 'rack' | 'crates'][] = [[-9.6, -3.2, 'crates'], [9.8, 3.4, 'rack'], [-11.5, 4.2, 'rack'], [10.6, -9.6, 'crates'], [-1.6, -11.2, 'rack']]
+const GEAR: [number, number, 'rack' | 'crates'][] = [[-12.4, -0.2, 'crates'], [9.8, 3.4, 'rack'], [-12.2, 5.4, 'rack'], [12.6, -8.6, 'crates'], [-1.6, -11.2, 'rack']]
 
 /** War tents scattered around the camp (their look: OrcTent.tsx) */
 function Tents() {
@@ -471,22 +480,22 @@ function groundFadeTexture() {
 }
 
 export function OrcArena() {
-  const ground = usePbr('Ground068', [18, 18])
+  const ground = useMemo(() => groundPicture(CAMP_EARTH, 15), [])
   const fade = useMemo(groundFadeTexture, [])
   const totem = useMemo(totemGeometry, [])
   const totems = useMemo(() => TOTEMS.map(facing), [])
   return (
     <>
       <color attach="background" args={['#1a0e0a']} />
-      <fog attach="fog" args={['#4a2a20', 28, 75]} />
+      <fog attach="fog" args={['#6a3c2a', 32, 85]} />
 
-      <ambientLight intensity={0.55} color="#e8dccf" />
-      <hemisphereLight args={['#ffd8b0', '#3a2a22', 1.0]} />
+      <ambientLight intensity={0.85} color="#f0e2d2" />
+      <hemisphereLight args={['#ffd8b0', '#6a4632', 1.5]} />
       {/* The setting sun: low, red-orange, long shadows */}
       <directionalLight
         position={[10, 9, -18]}
-        intensity={2.6}
-        color="#ffbf8a"
+        intensity={3}
+        color="#ffc896"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-8 * SQUARE}
@@ -506,7 +515,7 @@ export function OrcArena() {
       <SkyPanorama url={asset('/arenas/oboz-panorama.jpg')} horizonRow={0.65} copies={4} offset={0.5} horizonDrop={4} brightness={0.95} topColor="#2a1238" bottomColor="#6a3420" />
       <mesh position={[0, GROUND, 0]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
         <circleGeometry args={[GROUND_RADIUS, 64]} />
-        <meshStandardMaterial map={ground.map} normalMap={ground.normalMap} transparent color="#a88a70" roughness={1} envMapIntensity={0.25}>
+        <meshStandardMaterial map={ground} transparent roughness={1} envMapIntensity={0.25}>
           <canvasTexture attach="alphaMap" args={[fade]} />
         </meshStandardMaterial>
       </mesh>
@@ -581,7 +590,7 @@ function platformGeometry(): BufferGeometry {
   return s.build()
 }
 
-/** A trodden path: earth strokes fading out towards ragged edges */
+/** The mud around the log road: earth strokes fading out towards ragged edges */
 function pathTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = 128
@@ -602,7 +611,7 @@ function pathTexture() {
   return tex
 }
 
-/** The raised platform under the board, its fires, and trodden paths from the gates */
+/** The raised platform under the board, its fires, and the roads from the gates */
 export function OrcPlatform() {
   const geometry = useMemo(platformGeometry, [])
   const path = useMemo(pathTexture, [])
@@ -614,6 +623,7 @@ export function OrcPlatform() {
         <meshStandardMaterial color="#3a2417" roughness={1} />
       </mesh>
       <Painted geometry={geometry} />
+      <OrcRoads />
       {CORNERS.map(([x, z]) => (
         <Fire key={`${x}${z}`} position={[x, 0.5, z]} size={1} light={14} />
       ))}
@@ -622,7 +632,7 @@ export function OrcPlatform() {
         const to = ENTRANCE.laneZ[color] + 1.4
         return (
           <mesh key={color} position={[GATES.x[color], GROUND + 0.015, (from + to) / 2]} rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
-            <planeGeometry args={[3, to - from]} />
+            <planeGeometry args={[4.6, to - from]} />
             <meshStandardMaterial map={path} transparent depthWrite={false} roughness={1} />
           </mesh>
         )
