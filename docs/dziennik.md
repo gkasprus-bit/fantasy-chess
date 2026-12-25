@@ -4,6 +4,18 @@ Krótki zapis każdej sesji: co zrobiliśmy i co dalej. Najnowsze wpisy na górz
 
 ---
 
+## 2026-12-25: nowe namioty orków
+
+- Autor: namioty „za bardzo kwadratowe”, mają być bardziej w stylu dużych gier fantasy. Zrobione od nowa w kodzie
+  (`src/components/arena/OrcTent.tsx`), na wzór namiotów namalowanych na panoramie obozu: okrągłe, czerwone płótno,
+  dach wygięty do góry w szpic, postrzępiony brzeg, wielkie kły przy wejściu, czaszka, rogi na szczycie, liny z kołkami,
+  kamienie, blask ognia w środku. Tekstura „malowana” w kodzie: pociągnięcia pędzla, grube szwy, łaty, znak klanu.
+- Namioty nie wchodzą już na sztandary, totemy i ogniska. 3 rysowania na wszystkie 12 namiotów, na komputerze 60 FPS
+  (na telefonie nie mierzone).
+- **Muzyka:** autor robi utwory w ACE Music i podeśle wszystkie linki naraz. Utwór do menu jest już pobrany
+  (`modele-zrodlowe/muzyka/menu.mp3`, tylko na komputerze autora). Do gry w sklepie nadają się darmowe utwory
+  tylko z modelu **ACE-Step v1.5** (regulamin, punkt 4.2). Autor ma sprawdzić, którym modelem powstał utwór do menu.
+
 ## 2026-12-19 (noc): wygoda gry
 
 - **Wygodne dotykanie palcem** (punkt z etapu 2):
